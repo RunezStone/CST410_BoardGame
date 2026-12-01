@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 491072718}
   - component: {fileID: 491072717}
   - component: {fileID: 491072716}
+  - component: {fileID: 491072719}
   m_Layer: 5
   m_Name: Monk
   m_TagString: Untagged
@@ -200,7 +201,55 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 491072717}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 491072719}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Pressed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1693986943}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1435888152}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1301364612}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &491072717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -221,7 +270,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a97526bb4d1964c1491326cda92d8fdf, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ac6d71809f2e14b7dba523eca03bae29, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -239,6 +288,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 491072714}
   m_CullTransparentMesh: 1
+--- !u!114 &491072719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491072714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c919f9a7f4e2465ba5648819ee3758d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEntry
+  isSelected: 0
+  isEntered: 0
+  characterID: 3
+  selectionManager: {fileID: 1879767704}
 --- !u!1 &530373622
 GameObject:
   m_ObjectHideFlags: 0
@@ -655,6 +720,7 @@ GameObject:
   - component: {fileID: 1301364611}
   - component: {fileID: 1301364610}
   - component: {fileID: 1301364609}
+  - component: {fileID: 1301364612}
   m_Layer: 5
   m_Name: Cleric
   m_TagString: Untagged
@@ -724,7 +790,55 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1301364610}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1301364612}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Pressed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1693986943}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1435888152}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 491072719}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1301364610
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -745,7 +859,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 5ec8cff70641d4208b3efe8b20839c82, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d4b94bc4a6a694ca79778c5c4ff6de1b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -763,6 +877,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1301364607}
   m_CullTransparentMesh: 1
+--- !u!114 &1301364612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1301364607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c919f9a7f4e2465ba5648819ee3758d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEntry
+  isSelected: 0
+  isEntered: 0
+  characterID: 2
+  selectionManager: {fileID: 1879767704}
 --- !u!1 &1435888147
 GameObject:
   m_ObjectHideFlags: 0
@@ -775,6 +905,7 @@ GameObject:
   - component: {fileID: 1435888151}
   - component: {fileID: 1435888150}
   - component: {fileID: 1435888149}
+  - component: {fileID: 1435888152}
   m_Layer: 5
   m_Name: Wizard
   m_TagString: Untagged
@@ -844,7 +975,55 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1435888150}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1435888152}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Pressed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1693986943}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1301364612}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 491072719}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1435888150
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -865,7 +1044,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 8cd9206204d68480b86480acb76eae82, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f6169fd9af2d54df99262b0bf2dae8d1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -883,6 +1062,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1435888147}
   m_CullTransparentMesh: 1
+--- !u!114 &1435888152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435888147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c919f9a7f4e2465ba5648819ee3758d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEntry
+  isSelected: 0
+  isEntered: 0
+  characterID: 1
+  selectionManager: {fileID: 1879767704}
 --- !u!1 &1509798895
 GameObject:
   m_ObjectHideFlags: 0
@@ -1060,7 +1255,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7320df59794dc47779774f15e6e02749, type: 3}
+  m_Sprite: {fileID: 21300000, guid: aebecc50dc9b448aca85277afc00d6ac, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1090,6 +1285,7 @@ GameObject:
   - component: {fileID: 1693986942}
   - component: {fileID: 1693986941}
   - component: {fileID: 1693986940}
+  - component: {fileID: 1693986943}
   m_Layer: 5
   m_Name: Fighter
   m_TagString: Untagged
@@ -1159,7 +1355,55 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1693986941}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1693986943}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Pressed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1435888152}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1301364612}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 491072719}
+        m_TargetAssemblyTypeName: CharacterEntry, Assembly-CSharp
+        m_MethodName: Deselect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1693986941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1180,7 +1424,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3cdd0f4fc350a4a2fa4afca8fc969e5b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8c13a31979c2f4d29876ef784029a8ac, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1198,6 +1442,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1693986938}
   m_CullTransparentMesh: 1
+--- !u!114 &1693986943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1693986938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c919f9a7f4e2465ba5648819ee3758d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterEntry
+  isSelected: 0
+  isEntered: 0
+  characterID: 0
+  selectionManager: {fileID: 1879767704}
 --- !u!1 &1760249042
 GameObject:
   m_ObjectHideFlags: 0
@@ -1364,6 +1624,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0289d10f81204fbaa7f5b40562921c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  playerStats: {fileID: 1509798895}
+  statSprites:
+  - {fileID: 21300000, guid: 850f2adb1628340818b4da9341ecb2c1, type: 3}
+  - {fileID: 21300000, guid: db219ea91fcba472aa61d686d35fcebf, type: 3}
+  - {fileID: 21300000, guid: 74f343c60098e4a919b1c9736ee28b8c, type: 3}
+  - {fileID: 21300000, guid: 40f72dca5178d4fb2bef112916b7f663, type: 3}
+  - {fileID: 21300000, guid: e71139deecbc74b088a7db334af685b0, type: 3}
 --- !u!4 &1879767705
 Transform:
   m_ObjectHideFlags: 0
