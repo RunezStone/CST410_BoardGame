@@ -39,10 +39,12 @@ public static class TerrainRules
 
 // Victory-condition dial (GDD 5.1). Standard: heroes win when the Villain reaches 0 HP.
 // NoHeroDowned: heroes win only if no hero is downed at the Check on which the Villain reaches 0 HP.
+// CollectAll: heroes win when a hero has stood on every collectable square (the obstacle course).
 public enum VictoryCondition
 {
     Standard,
-    NoHeroDowned
+    NoHeroDowned,
+    CollectAll      // obstacle course: heroes win when every collectable is picked up
 }
 
 // One tile placed on the board before turn one (map-shape dial). Coordinates are (column, row), row 0 on the heroes' edge.
@@ -73,4 +75,7 @@ public class CharacterStart
 
     [Tooltip("Action points at the start of the game. -1 = start at the character's maximum.")]
     public int startingPoints = -1;
+
+    [Tooltip("Squares this figure can move per turn in this scenario. -1 = the character's own Movement stat.")]
+    public int movementOverride = -1;
 }

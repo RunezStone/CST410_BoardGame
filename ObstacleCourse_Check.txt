@@ -1,0 +1,17 @@
+Obstacle course check - 2026-12-01 12:55
+  [PASS] scene loaded and GameManager ready
+  [PASS] scenario 'Obstacle Course', win: Collect all 10 collectables
+  [PASS] a Unity Terrain is in the scene
+  [PASS] 3 tiling textures painted: Grass_Base_Color, Dirt_Seamless, Rock_Seamless
+  [PASS] textures blend: 79% of the terrain mixes two or more layers
+   most visible layer by area: 93%, 1%, 6%
+  [PASS] sculpted: hills rise to 11.8 m around a flat play area
+  [PASS] 1 figure on the board (Player_Fighter)
+  [PASS] Fighter moves 4 squares a turn (tuned for the course)
+  [PASS] maze: 59 board tiles as walls, 93 open squares
+  [PASS] 10 collectables placed
+  [PASS] 10/10 collectables reachable from the start through the maze
+  [PASS] counter UI reads "Collected 0 / 10   -   10 remaining"
+  [PASS] after the first pickup the counter reads "Collected 1 / 10   -   9 remaining"
+  [PASS] all 10 collected: "All 10 collectables found!", game over: The Heroes win!
+ALL CHECKS PASSED

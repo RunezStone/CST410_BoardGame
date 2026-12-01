@@ -40,6 +40,8 @@ public class ScenarioConfig : ScriptableObject
     public List<CharacterStart> starts = new List<CharacterStart>();
     [Tooltip("Squares where minions stand at the start. Empty = the Villain starts with no minions on the board.")]
     public List<Vector2Int> startingMinions = new List<Vector2Int>();
+    [Tooltip("Squares holding a collectable. A hero that ends a move on one picks it up. Empty = no collectables.")]
+    public List<Vector2Int> collectables = new List<Vector2Int>();
 
     [Header("Cards in play (component-budget dial)")]
     [Tooltip("Cards the Villain always starts with in hand (Summon, Must Have).")]
@@ -74,9 +76,15 @@ public class ScenarioConfig : ScriptableObject
         return board.columns * board.rows - blocked;
     }
 
-    public string VictoryText() => victoryCondition == VictoryCondition.NoHeroDowned
-        ? "Villain to 0 HP with no hero downed"
-        : "Villain to 0 HP";
+    public string VictoryText()
+    {
+        switch (victoryCondition)
+        {
+            case VictoryCondition.NoHeroDowned: return "Villain to 0 HP with no hero downed";
+            case VictoryCondition.CollectAll: return $"Collect all {collectables.Count} collectables";
+            default: return "Villain to 0 HP";
+        }
+    }
 
     public string RoundLimitText() => roundLimit > 0 ? $"{roundLimit} rounds" : "No limit";
 
@@ -103,6 +111,16 @@ public class ScenarioConfig : ScriptableObject
         }
         foreach (Vector2Int m in startingMinions)
             if (!taken.Add(m)) problems.Add($"Starting minion on an occupied square {m}.");
+
+        HashSet<Vector2Int> coins = new HashSet<Vector2Int>();
+        foreach (Vector2Int c in collectables)
+        {
+            if (!board.InBounds(c)) problems.Add($"Collectable at {c} is off the board.");
+            else if (TerrainRules.BlocksMovement(TileAt(c))) problems.Add($"Collectable at {c} is on a blocked tile.");
+            if (!coins.Add(c)) problems.Add($"Two collectables on {c}.");
+        }
+        if (victoryCondition == VictoryCondition.CollectAll && collectables.Count == 0)
+            problems.Add("Victory is Collect All but there are no collectables.");
 
         if (starts.Count != playerCount) problems.Add($"Player count is {playerCount} but {starts.Count} starts are listed.");
         return problems;

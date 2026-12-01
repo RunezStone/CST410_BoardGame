@@ -1,4 +1,4 @@
-Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
+Build 5 smoke run - 2026-12-01 12:56 - 5 scenarios
 
 == 1. Open Field (Sprawling, lead dial: Component budget) ==
   [PASS] GamePlay scene loaded and GameManager ready
@@ -8,12 +8,12 @@ Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
    adjacency re-derived: 263 links between open squares
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 3/3 tiles on the right squares
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Tactical Shift, Great Sword Attack
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Short Rest, Eldritch Blast
+  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Great Sword Attack, Tactical Shift
+  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Eldritch Blast, Short Rest
    note: Villain's deck had fewer cards than the scenario asks to keep
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Palm Strike, Unarmed Strike, Mediation
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Acid Lick, Surge, Spitfire Cantrip
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Heal, Judgement, Greater Restore, Restore
+  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Unarmed Strike, Palm Strike, Stunning Strike
+  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Hoppy Step, Surge, Lightning Strike
+  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Judgement, Beacon Of Hope, Greater Restore, Haste
    minion cap 3 (figures available 3, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
@@ -29,12 +29,12 @@ Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Bow Shot, Secret Sword Technique
+  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Tactical Shift, Secret Sword Technique
   [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Short Rest, Eldritch Blast
    note: Villain's deck had fewer cards than the scenario asks to keep
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Swap, Stunning Strike, Defensive Stance
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Lightning Strike, Surge, Acid Lick
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Heal, Haste, Judgement, Staff Strike
+  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Palm Strike, RoundHouse Kick, Defensive Stance
+  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Acid Lick, Surge, Spitfire Cantrip
+  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Beacon Of Hope, Greater Restore, Heal, Judgement
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
@@ -50,12 +50,12 @@ Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 14/14 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Great Sword Attack, Rage
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Eldritch Blast, Short Rest
+  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Tactical Shift, Second Wind
+  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Short Rest, Eldritch Blast
    note: Villain's deck had fewer cards than the scenario asks to keep
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Stunning Strike, RoundHouse Kick, Mediation
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Acid Lick, Lightning Strike, Bubble Beam
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Heal, Greater Restore, Haste, Staff Strike
+  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Mediation, Defensive Stance, Palm Strike
+  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Lightning Strike, Spitfire Cantrip, Bubble Beam
+  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Heal, Mass Heal, Greater Restore, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
@@ -71,12 +71,12 @@ Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad - at (0,0); HP 20, pts 3/3, hand 2 (expected 2): Great Sword Attack, Secret Sword Technique
-  [PASS] Villain on pad V at (4,9); HP 20, pts 5/5, hand 3 (expected 4): Summon, Short Rest, Eldritch Blast
+  [PASS] Fighter on pad - at (0,0); HP 20, pts 3/3, hand 2 (expected 2): Bow Shot, Tactical Shift
+  [PASS] Villain on pad V at (4,9); HP 20, pts 5/5, hand 3 (expected 4): Summon, Eldritch Blast, Short Rest
    note: Villain's deck had fewer cards than the scenario asks to keep
-  [PASS] Monk on pad - at (9,0); HP 20, pts 4/4, hand 2 (expected 2): RoundHouse Kick, Palm Strike
-  [PASS] Wizard on pad - at (8,0); HP 20, pts 6/6, hand 2 (expected 2): Acid Lick, Hoppy Step
-  [PASS] Cleric on pad - at (1,0); HP 20, pts 6/6, hand 2 (expected 2): Beacon Of Hope, Greater Restore
+  [PASS] Monk on pad - at (9,0); HP 20, pts 4/4, hand 2 (expected 2): Stunning Strike, Swap
+  [PASS] Wizard on pad - at (8,0); HP 20, pts 6/6, hand 2 (expected 2): Surge, Acid Lick
+  [PASS] Cleric on pad - at (1,0); HP 20, pts 6/6, hand 2 (expected 2): Beacon Of Hope, Restore
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
@@ -92,12 +92,12 @@ Build 5 smoke run - 2026-12-01 02:31 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Secret Sword Technique, Tactical Shift
+  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 2 (expected 2): Secret Sword Technique, Great Sword Attack
   [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 3 (expected 4): Summon, Short Rest, Eldritch Blast
    note: Villain's deck had fewer cards than the scenario asks to keep
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): RoundHouse Kick, Stunning Strike, Unarmed Strike
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Acid Lick, Surge, Hoppy Step
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Beacon Of Hope, Haste, Mass Heal, Judgement
+  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 3 (expected 3): Mediation, Defensive Stance, Unarmed Strike
+  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 3 (expected 3): Surge, Acid Lick, Lightning Strike
+  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 4 (expected 4): Judgement, Haste, Beacon Of Hope, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again

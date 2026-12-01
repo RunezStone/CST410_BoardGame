@@ -103,6 +103,7 @@ public class GameManager : MonoBehaviour
             PlayerData data = player.playerData;
             data.actionPoints = start.startingPoints < 0 ? data.maxActionPoints
                               : Mathf.Min(start.startingPoints, data.maxActionPoints);
+            if (start.movementOverride >= 0) data.movement = start.movementOverride;
 
             CardInventory inventory = player.Inventory;
             if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain);
@@ -111,7 +112,21 @@ public class GameManager : MonoBehaviour
 
         if (MinionManager.instance != null)
             MinionManager.instance.FiguresAvailable = scenario.minionFiguresAvailable;
+
+        // Collectables (obstacle course): placed from the scenario, picked up by a hero ending a move on them.
+        if (scenario.collectables.Count > 0)
+        {
+            collectables = gameObject.AddComponent<CollectableManager>();
+            collectables.SetUp(scenario, tileManager, players);
+            // Picking up the last one ends the game at once, without waiting for End Turn.
+            if (scenario.victoryCondition == VictoryCondition.CollectAll)
+                collectables.OnAllCollected += OnEndTurnPressed;
+        }
     }
+
+    private CollectableManager collectables;
+    public CollectableManager Collectables => collectables;
+    bool AllCollected() => collectables != null && collectables.AllCollected;
 
     void SetUpStartingMinions()
     {
@@ -188,7 +203,9 @@ public class GameManager : MonoBehaviour
         currentPlayer = null;
         gameOver = true;
         ResultText = HeroesWin() ? "The Heroes win!" : "The Villain wins!";
-        string why = VillainDefeated() ? (HeroesWin() ? "the Villain is at 0 HP" : "the Villain fell while a hero was downed")
+        string why = AllCollected() && scenario.victoryCondition == VictoryCondition.CollectAll
+                   ? $"all {scenario.collectables.Count} collectables found"
+                   : VillainDefeated() ?(HeroesWin() ? "the Villain is at 0 HP" : "the Villain fell while a hero was downed")
                    : AllHeroesDown() ? "all four heroes are down"
                    : timeUp ? $"round {scenario.roundLimit} ended with the Villain standing" : "";
         GameLog.Action($"Game over: {ResultText} ({why})");
@@ -216,11 +233,13 @@ public class GameManager : MonoBehaviour
 
     // The end trigger (GDD 4.5): Villain at 0 HP, all heroes down at once, or (checked in the loop) the round limit.
     // NoHeroDowned scenarios also end the moment the Villain falls; HeroesWin() decides who that favours.
-    bool IsGameOver() => VillainDefeated() || AllHeroesDown();
+    bool IsGameOver() => VillainDefeated() || AllHeroesDown()
+                      || (scenario.victoryCondition == VictoryCondition.CollectAll && AllCollected());
 
     // The victory condition (GDD 4.5 and the scenario's victory dial).
     bool HeroesWin()
     {
+        if (scenario.victoryCondition == VictoryCondition.CollectAll) return AllCollected();
         if (!VillainDefeated()) return false;
         if (scenario.victoryCondition == VictoryCondition.NoHeroDowned) return !AnyHeroDown();
         return true;   // both true at the same Check: heroes win
