@@ -72,5 +72,28 @@ public class GameUIManager : MonoBehaviour
         else if (name == "Player_Monk") { playerTurnDisplay.text = "Monk's Turn"; }
         else if (name == "Player_Cleric") { playerTurnDisplay.text = "Cleric's Turn"; }
         else { playerTurnDisplay.text = $"{name}'s Turn"; }   // minions ("Minion 1"), etc.
+
+        if (!string.IsNullOrEmpty(roundLine)) playerTurnDisplay.text += "\n" + roundLine;
+    }
+
+    // ---------------- Build 5: scenario, round marker, result ----------------
+
+    string scenarioName = "";
+    string roundLine = "";
+
+    public void SetScenario(ScenarioConfig scenario)
+    {
+        scenarioName = scenario != null ? scenario.displayName : "";
+    }
+
+    // The round marker on the board edge (Siege Clock shows rounds 1 to 6).
+    public void SetRound(int round, int roundLimit)
+    {
+        roundLine = $"{scenarioName} - Round {round}" + (roundLimit > 0 ? $" / {roundLimit}" : "");
+    }
+
+    public void ShowGameOver(string result)
+    {
+        if (playerTurnDisplay != null) playerTurnDisplay.text = $"{result}\n{scenarioName}";
     }
 }

@@ -10,14 +10,30 @@ public class GameManager : MonoBehaviour
     [Header("Players")]
     public List<PlayerManager> players = new List<PlayerManager>();
 
+    [Header("Scenario (Build 5)")]
+    [Tooltip("Only used when GamePlay is played directly in the editor. Normally the Scenario Select screen picks it. " +
+             "Empty = the first scenario in teaching order.")]
+    [SerializeField] ScenarioConfig editorTestScenario;
+
     [Header("Startup")]
     [Tooltip("Extra pause after everything has loaded, before the first turn starts")]
     [SerializeField] float startDelay = 0.5f;
 
     private PlayerManager currentPlayer;
     private bool gameReady = false;
+    private ScenarioConfig scenario;
+    private int round = 1;
+    private bool timeUp = false;
+    private bool gameOver = false;
+    private int turnsStarted = 0;
 
     public bool GameReady => gameReady;
+    public ScenarioConfig Scenario => scenario;
+    public int Round => round;
+    public bool IsOver => gameOver;
+    public PlayerManager CurrentPlayer => currentPlayer;
+    public int TurnsStarted => turnsStarted;
+    public string ResultText { get; private set; } = "";
 
     // Start can be a coroutine: Unity runs it over several frames.
     IEnumerator Start()
@@ -25,32 +41,108 @@ public class GameManager : MonoBehaviour
         // Hide every player's UI so nothing is clickable while loading
         foreach (var player in players) player.HidePlayerUI();
 
-        // 1. Build the board and place the pieces
-        tileManager.InitializeBoard();
-        players[0].PlaceCharacter(tileManager.spaces[0, 0].GetComponent<Space>());
-        players[1].PlaceCharacter(tileManager.spaces[5, 5].GetComponent<Space>());
-        players[2].PlaceCharacter(tileManager.spaces[1, 0].GetComponent<Space>());
-        players[3].PlaceCharacter(tileManager.spaces[3, 0].GetComponent<Space>());
-        players[4].PlaceCharacter(tileManager.spaces[6, 0].GetComponent<Space>());
+        // 1. Which scenario? (chosen on the select screen, or the editor test one)
+        scenario = ScenarioSession.Selected != null ? ScenarioSession.Selected
+                 : editorTestScenario != null ? editorTestScenario
+                 : ScenarioSession.SelectedOrDefault();
+        if (scenario == null)
+        {
+            Debug.LogError("GameManager: no ScenarioConfig found in Resources/Scenarios.");
+            yield break;
+        }
+        foreach (string problem in scenario.Validate())
+            Debug.LogWarning($"Scenario '{scenario.displayName}': {problem}");
 
-        // 2. Tell physics about the new tiles right away, so mouse raycasts can hit them
+        // 2. Build the board and place the pieces, all from the scenario asset
+        tileManager.InitializeBoard(scenario);
+        SetUpFigures();
+
+        // 3. Tell physics about the new tiles right away, so mouse raycasts can hit them
         Physics.SyncTransforms();
 
-        // 3. Let every other script finish its own Start(), then one physics step
+        // 4. Let every other script finish its own Start(), then one physics step
         yield return null;
         yield return new WaitForFixedUpdate();
 
-        // 4. Short breather so the first click isn't swallowed by the scene loading
+        // Minions placed by the scenario (if any) need MinionManager awake, so they come after the first frame
+        SetUpStartingMinions();
+        LogSetup();
+
+        // 5. Short breather so the first click isn't swallowed by the scene loading
         if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
 
         gameReady = true;
         StartCoroutine(GameLoop());
     }
 
+    // Every figure goes to the square its scenario start names, with the points and opening hand it lists.
+    void SetUpFigures()
+    {
+        if (gameUIManager != null) gameUIManager.SetScenario(scenario);
+
+        foreach (PlayerManager player in new List<PlayerManager>(players))
+        {
+            CharacterStart start = scenario.StartFor(player.Role);
+            if (start == null)
+            {
+                // Player-count dial: a figure the scenario doesn't use sits this game out.
+                GameLog.Action($"{player.name} is not in {scenario.displayName}.");
+                players.Remove(player);
+                player.gameObject.SetActive(false);
+                continue;
+            }
+
+            Space space = tileManager.GetSpace(start.square);
+            if (space == null || space.IsBlocked() || space.CharacterExistsInSpace())
+            {
+                Debug.LogError($"{scenario.displayName}: {player.Role} cannot start at {start.square}.");
+                continue;
+            }
+            player.PlaceCharacter(space);
+
+            PlayerData data = player.playerData;
+            data.actionPoints = start.startingPoints < 0 ? data.maxActionPoints
+                              : Mathf.Min(start.startingPoints, data.maxActionPoints);
+
+            CardInventory inventory = player.Inventory;
+            if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain);
+            else Debug.LogWarning($"{player.name} has no CardInventory; opening hand skipped.");
+        }
+
+        if (MinionManager.instance != null)
+            MinionManager.instance.FiguresAvailable = scenario.minionFiguresAvailable;
+    }
+
+    void SetUpStartingMinions()
+    {
+        if (MinionManager.instance == null) return;
+        foreach (Vector2Int sq in scenario.startingMinions)
+            MinionManager.instance.Spawn(tileManager.GetSpace(sq));
+    }
+
+    void LogSetup()
+    {
+        GameLog.Action($"Scenario: {scenario.displayName} ({scenario.experience}). {scenario.fourWords}");
+        GameLog.Action($"Board: {tileManager.Columns}x{tileManager.Rows} = {tileManager.Columns * tileManager.Rows} spaces, " +
+                       $"{scenario.tiles.Count} tiles, {tileManager.OpenSquares} open, {tileManager.AdjacencyEdges} links. " +
+                       $"Win: {scenario.VictoryText()}. Limit: {scenario.RoundLimitText()}.");
+        foreach (PlayerManager p in players)
+        {
+            CharacterStart s = scenario.StartFor(p.Role);
+            string hand = p.Inventory != null ? p.Inventory.HandText() : "-";
+            Debug.Log($"[Setup] {p.name} pad {s.padLabel} at ({s.square.x},{s.square.y}), " +
+                      $"HP {p.playerData.hitPoints}, pts {p.playerData.actionPoints}/{p.playerData.maxActionPoints}, hand: {hand}");
+        }
+    }
+
     IEnumerator GameLoop()
     {
-        while (!IsGameOver())
+        round = 1;
+        while (true)
         {
+            if (gameUIManager != null) gameUIManager.SetRound(round, scenario.roundLimit);
+            GameLog.Action($"Round {round}" + (scenario.roundLimit > 0 ? $" of {scenario.roundLimit}" : ""));
+
             foreach (var player in players)
             {
                 // Downed heroes still get their turn: PlayerTurn starts it with a self-revive roll.
@@ -58,6 +150,7 @@ public class GameManager : MonoBehaviour
                 if (player.playerData.IsDead && !ReviveCard.CanBeRevived(player)) continue;
 
                 currentPlayer = player;
+                turnsStarted++;
                 gameUIManager.ChangePlayerTurnDisplay(player.gameObject.name);
 
                 // Waits here until this player presses End Turn (PlayerTurn shows/hides its own UI)
@@ -78,10 +171,40 @@ public class GameManager : MonoBehaviour
                     if (IsGameOver()) break;
                 }
             }
+
+            if (IsGameOver()) break;
+
+            // Scenario time limit: the Check after the last turn of the last round (GDD 4.5).
+            if (scenario.roundLimit > 0 && round >= scenario.roundLimit)
+            {
+                timeUp = true;
+                break;
+            }
+
+            EndOfRound();
+            round++;
         }
 
         currentPlayer = null;
-        GameLog.Action(VillainDefeated() ? "Game over: the Heroes win!" : "Game over: the Villain wins!");   // replace with your game-over screen
+        gameOver = true;
+        ResultText = HeroesWin() ? "The Heroes win!" : "The Villain wins!";
+        string why = VillainDefeated() ? (HeroesWin() ? "the Villain is at 0 HP" : "the Villain fell while a hero was downed")
+                   : AllHeroesDown() ? "all four heroes are down"
+                   : timeUp ? $"round {scenario.roundLimit} ended with the Villain standing" : "";
+        GameLog.Action($"Game over: {ResultText} ({why})");
+        if (gameUIManager != null) gameUIManager.ShowGameOver(ResultText);
+    }
+
+    // GDD 4.4: if you were the last player in the round, every player regains points and draws.
+    void EndOfRound()
+    {
+        foreach (PlayerManager p in players)
+        {
+            if (p.isMinion) continue;
+            p.playerData.RestorePoints(scenario.pointsPerRound);
+            if (p.Inventory != null) p.Inventory.Draw(scenario.cardsPerRound, scenario.handLimit);
+        }
+        GameLog.Action($"End of round {round}: everyone regains {scenario.pointsPerRound} point and draws {scenario.cardsPerRound} card.");
     }
 
     // Hook a shared End Turn button's OnClick to this
@@ -91,14 +214,29 @@ public class GameManager : MonoBehaviour
             currentPlayer.EndTurn();
     }
 
-    // Heroes win the instant the Villain hits 0 HP (minions don't matter, no revive).
-    // Villain wins only when every hero is at 0 HP at the same time.
+    // The end trigger (GDD 4.5): Villain at 0 HP, all heroes down at once, or (checked in the loop) the round limit.
+    // NoHeroDowned scenarios also end the moment the Villain falls; HeroesWin() decides who that favours.
     bool IsGameOver() => VillainDefeated() || AllHeroesDown();
+
+    // The victory condition (GDD 4.5 and the scenario's victory dial).
+    bool HeroesWin()
+    {
+        if (!VillainDefeated()) return false;
+        if (scenario.victoryCondition == VictoryCondition.NoHeroDowned) return !AnyHeroDown();
+        return true;   // both true at the same Check: heroes win
+    }
 
     bool VillainDefeated()
     {
         foreach (var player in players)
             if (player.team == Team.VILLAIN && !player.isMinion && player.playerData.IsDead) return true;
+        return false;
+    }
+
+    bool AnyHeroDown()
+    {
+        foreach (var player in players)
+            if (player.team == Team.HERO && player.playerData.IsDead) return true;
         return false;
     }
 

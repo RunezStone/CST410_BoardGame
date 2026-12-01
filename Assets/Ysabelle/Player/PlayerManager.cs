@@ -14,6 +14,24 @@ public class PlayerManager : MonoBehaviour
     [Tooltip("Set this per character in the Inspector (Wizard, Fighter, Monk, Cleric = HERO; Warlock = VILLAIN)")]
     public Team team;
 
+    [Tooltip("Build 5: which figure this is, so a scenario can place it. None = read it from the GameObject name (Player_Fighter, ...).")]
+    [SerializeField] CharacterRole role = CharacterRole.None;
+
+    public CharacterRole Role
+    {
+        get
+        {
+            if (role != CharacterRole.None || isMinion) return role;
+            string n = gameObject.name.ToLowerInvariant();
+            if (n.Contains("fighter")) return CharacterRole.Fighter;
+            if (n.Contains("monk")) return CharacterRole.Monk;
+            if (n.Contains("cleric")) return CharacterRole.Cleric;
+            if (n.Contains("wizard")) return CharacterRole.Wizard;
+            if (n.Contains("warlock") || n.Contains("villain")) return CharacterRole.Villain;
+            return CharacterRole.None;
+        }
+    }
+
     [Tooltip("Set by MinionManager when it spawns a minion. Minions take their turns right after the Villain's.")]
     public bool isMinion = false;
 
@@ -53,6 +71,20 @@ public class PlayerManager : MonoBehaviour
     private List<Space> validMovementSpaces = new List<Space>();
     private List<Space> validTargetSpaces = new List<Space>();
     private System.Action<Space, PlayerManager> targetingCallback;
+
+    public CardInventory Inventory
+    {
+        get
+        {
+            if (inventory == null) inventory = GetComponentInChildren<CardInventory>(true);
+            if (inventory == null)
+            {
+                CardUIManager ui = GetComponentInChildren<CardUIManager>(true);
+                if (ui != null) inventory = ui.Inventory;
+            }
+            return inventory;
+        }
+    }
 
     public bool IsTurn => isTurn;
     public int ActionsLeft => actionsLeft;
@@ -324,8 +356,9 @@ public class PlayerManager : MonoBehaviour
         foreach (Space space in spaces)
         {
             if (space == null) continue;
-            Renderer r = space.GetComponent<Renderer>();
-            if (r != null) r.material.color = color;
+            // Build 5: "normal" means the square's own colour (river, start zone, ...), not plain white.
+            if (color == normalColor) space.ClearHighlight();
+            else space.Highlight(color);
         }
     }
 

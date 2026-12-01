@@ -12,6 +12,8 @@ public class CardUIManager : MonoBehaviour
              "Player Inventory can stay empty. Build it with Convergence > Minions > Build Minion Canvas.")]
     [SerializeField] private bool useActiveMinion = false;
 
+    public CardInventory Inventory => playerInventory;
+
     private List<ActionCard> currentCards = new List<ActionCard>();
     private int currentCardIndex = 0;
 
