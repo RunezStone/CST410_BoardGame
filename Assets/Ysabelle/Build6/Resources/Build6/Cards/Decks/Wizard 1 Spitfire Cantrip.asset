@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0841fc196c526a4ab690d24574a743f, type: 3}
+  m_Name: Wizard 1 Spitfire Cantrip
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Spitfire Cantrip
+  cost: 0
+  character: 2
+  art: {fileID: 0}
+  type: 0
+  icons: 06000000080000000b000000i
+  effect: Attack 1 character within range 7. 1d12 damage.
+  cardNumber: 1
+  deckSize: 7
+  faceNumber: 0

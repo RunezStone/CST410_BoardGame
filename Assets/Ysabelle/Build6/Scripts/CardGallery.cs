@@ -37,7 +37,7 @@ public class CardGallery : MonoBehaviour
     public List<CardData> Ordered()
     {
         IEnumerable<CardData> src = cards.Count > 0 ? cards : Resources.LoadAll<CardData>(CardsResourcePath);
-        return src.Where(c => c != null && c.character != CardCharacter.Template).OrderBy(c => c.faceNumber).ToList();
+        return src.Where(c => c != null && c.IsWorkshopFace).OrderBy(c => c.faceNumber).ToList();
     }
 
     public void Build()

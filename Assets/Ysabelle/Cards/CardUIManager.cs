@@ -97,7 +97,7 @@ public class CardUIManager : MonoBehaviour
                 continue;
             }
 
-            cardDisplays[i].ChangeDisplay(card.cardName, card.cardDescription, card.points);
+            cardDisplays[i].Show(card);   // Build 6: CardView with icons when the card has a Card asset
         }
     }
 

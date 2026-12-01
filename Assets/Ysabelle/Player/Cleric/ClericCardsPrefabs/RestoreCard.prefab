@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RestoreCard
   cardName: Restore
   cardDescription: The Fighter, Monk, or Wizard within range 5 regains 1 action point.
+  face: {fileID: 11400000, guid: 9ed2b38bf352da9489b7f09a47529795, type: 2}
   points: 0
   costsAction: 1
   range: 5

@@ -20,7 +20,7 @@ public static class Build6Tools
     const string ResDir = Root + "/Resources/Build6";
     const string CardsDir = ResDir + "/Cards";
     const string PrefabDir = Root + "/Prefabs";
-    public const string CardPrefabPath = PrefabDir + "/CardView.prefab";
+    public const string CardPrefabPath = ResDir + "/CardView.prefab";   // in Resources so the in-game hand can load it
     public const string HelpPrefabPath = PrefabDir + "/HelpPanel.prefab";
     public const string GalleryScenePath = Root + "/CardGallery.unity";
     const string GameScenePath = "Assets/Ysabelle/GamePlay.unity";
@@ -38,6 +38,9 @@ public static class Build6Tools
         ImportIcons();
         IconSet set = CreateIconSet();
         CreateCards();
+        CreateDeckCards();
+        AssetDatabase.SaveAssets();
+        LinkCardPrefabs();
         PlayerAid aid = CreatePlayerAid();
         CardView prefab = BuildCardPrefab();
         HelpPanel help = BuildHelpPrefab(aid);
@@ -136,10 +139,127 @@ public static class Build6Tools
              "Line 4; stops at the first character. 4d4 damage. Full hit: push 7.", 2, 7);
     }
 
+    // The rest of every deck, so the in-game hand can draw each card with CardView.
+    // Effect text is Appendix A (Cards.xlsx), the source the eight faces were built from. The workshop only
+    // rebuilt eight faces, so the type word and icons below are assigned the way those eight were, and are
+    // chosen so that every icon appears on exactly the cards the icon sheet's appearance table counts
+    // (GDD §6.2: Range 15, Adjacent 10, Allies only 8, Duration 7 ...). The parity check verifies the counts.
+    [MenuItem("Convergence/Build 6/3b Create the Deck Card Assets")]
+    public static void CreateDeckCards()
+    {
+        var F = CardCharacter.Fighter; var M = CardCharacter.Monk; var W = CardCharacter.Wizard;
+        var C = CardCharacter.Cleric; var V = CardCharacter.Villain;
+        IconId AR = IconId.AttackRoll, Dm = IconId.Damage, Ad = IconId.Adjacent, Rg = IconId.Range, Ln = IconId.Line,
+               Tp = IconId.Teleport, Hl = IconId.Heal, Al = IconId.AlliesOnly, Du = IconId.Duration, Ck = IconId.Check,
+               Pu = IconId.Push, He = IconId.HitsEveryone, Rp = IconId.RestorePoints;
+
+        Deck(F, 2, 6, "Second Wind", 1, CardType.HEAL, new[] { Hl }, "Heal yourself 1d12.");
+        Deck(F, 3, 6, "Tactical Shift", 1, CardType.MOVE, new[] { Tp, Rg }, "Teleport to an empty square within range 5. Keep your move.");
+        Deck(F, 4, 6, "Bow Shot", 0, CardType.ATTACK, new[] { AR, Dm, Ln }, "Line 5; stops at the first character. 1d4 damage.");
+        Deck(F, 6, 6, "Secret Sword Technique", 3, CardType.ATTACK, new[] { AR, Dm, Ad }, "Attack 1 adjacent character. 4d6 damage.");
+
+        Deck(M, 1, 7, "Unarmed Strike", 0, CardType.ATTACK, new[] { AR, Dm, Ad }, "Attack 1 adjacent character. 2d4 damage.");
+        Deck(M, 2, 7, "Defensive Stance", 1, CardType.BUFF, new[] { Du, IconId.Defense }, "+3 Defense for 3 rounds. Refreshes, does not stack.");
+        Deck(M, 3, 7, "Stunning Strike", 1, CardType.CONTROL, new[] { Ad, Ck }, "1 adjacent character: Constitution check. Below 15: Stunned, loses its next turn.");
+        Deck(M, 4, 7, "Meditation", 1, CardType.HEAL, new[] { Hl }, "Heal yourself 2d6. Not at full HP.");
+        Deck(M, 7, 7, "Swap", 1, CardType.MOVE, new[] { Tp, Al }, "Trade squares with 1 ally anywhere. Neither of you uses your move.");
+
+        Deck(W, 1, 7, "Spitfire Cantrip", 0, CardType.ATTACK, new[] { AR, Dm, Rg }, "Attack 1 character within range 7. 1d12 damage.");
+        Deck(W, 2, 7, "Acid Lick", 0, CardType.ATTACK, new[] { AR, Dm, Rg }, "Attack 1 character within range 4. 2d6 damage.");
+        Deck(W, 3, 7, "Misty Step", 1, CardType.MOVE, new[] { Tp, Rg }, "Teleport to an empty square within range 5. Keep your move.");
+        Deck(W, 4, 7, "Bubble Beam", 1, CardType.ATTACK, new[] { AR, Dm, Ln, Pu, He }, "Line 5, passes through. 1d8 to everyone hit; push each 1, farthest first.");
+        Deck(W, 6, 7, "Ribbit", 3, CardType.ATTACK, new[] { AR, Dm, Ad, He }, "Attack every character on the 8 squares around you, allies too. 3d6 damage.");
+        Deck(W, 7, 7, "Surge", 1, CardType.SUPPORT, new[] { Dm, Al, Rg, Du }, "1 ally within range 6: +3 damage until the end of its next turn.");
+
+        Deck(C, 1, 8, "Staff Strike", 0, CardType.ATTACK, new[] { AR, Dm, Ad }, "Attack 1 adjacent character. 1d4 damage.");
+        Deck(C, 3, 8, "Mass Heal", 3, CardType.HEAL, new[] { Hl, Al }, "Roll 3d12 once; every living hero heals that much.");
+        Deck(C, 4, 8, "Haste", 0, CardType.SUPPORT, new[] { IconId.Movement, IconId.Actions, Al, Rg, Du }, "1 ally or yourself within range 5: +2 Movement and +1 action for 3 of its turns.");
+        Deck(C, 6, 8, "Beacon of Hope", 1, CardType.SUPPORT, new[] { Dm, Al, Rg, Du }, "1 hero or yourself within range 5: +2 damage for 4 turns.");
+        Deck(C, 7, 8, "Restore", 0, CardType.SUPPORT, new[] { Rp, Al, Rg }, "The Fighter, Monk or Wizard within range 5 regains 1 action point.");
+        Deck(C, 8, 8, "Greater Restore", 2, CardType.SUPPORT, new[] { Rp, Al, Rg }, "Roll 1d4; the Fighter, Monk or Wizard within range 4 regains that many action points.");
+
+        Deck(V, 1, 7, "Eldritch Blast", 0, CardType.ATTACK, new[] { AR, Dm, Rg }, "Range 7; ignores pieces and characters between. 1d12 damage.");
+        Deck(V, 3, 7, "Short Rest", 0, CardType.BUFF, new[] { Rp }, "Regain 2 action points. Not at full.");
+        Deck(V, 4, 7, "Summon (Must Have)", 4, CardType.SUMMON, new[] { Rg }, "Summon 1d4 minions within range 4. Cap: heroes on the board.");
+        Deck(V, 5, 7, "Absorb", 2, CardType.ATTACK, new[] { AR, Dm, Ad, Hl, He }, "Drain 1d6 from each character on the 8 squares around you. Heal the total.");
+        Deck(V, 6, 7, "Shadow Veil", 1, CardType.MOVE, new[] { Tp, Rg }, "Teleport to an empty square within range 7. Keep your move.");
+        Deck(V, 7, 7, "Steal", 2, CardType.CONTROL, new[] { Du }, "Take 1 random card from a hero's hand for 2 turns. Pay its cost yourself.");
+
+        Deck(CardCharacter.Minion, 1, 1, "Bite", 0, CardType.ATTACK, new[] { AR, Dm, Ad }, "Attack 1 adjacent character. 2d4 damage.");
+    }
+
+    static void Deck(CardCharacter who, int number, int deck, string name, int cost, CardType type, IconId[] icons, string effect)
+    {
+        string file = name.Replace("(", "").Replace(")", "");
+        CardData c = LoadOrCreate<CardData>($"{CardsDir}/Decks/{who} {number} {file}.asset");
+        Fill(c, 0, name, cost, who, type, icons, effect, number, deck);
+    }
+
+    // How many times each icon is printed across all 36 action cards (+ Bite), from the icon sheet's
+    // appearance table (GDD §6.2) with the 6 character cards taken off where the table counts them.
+    // Action point = circles: 38 on 25 action cards.
+    public static readonly Dictionary<IconId, int> TableAppearancesOnActionCards = new Dictionary<IconId, int>
+    {
+        { IconId.HitPoints, 0 }, { IconId.Defense, 1 }, { IconId.Movement, 2 }, { IconId.Actions, 1 },
+        { IconId.ActionPoint, 38 }, { IconId.AttackRoll, 16 }, { IconId.Check, 3 }, { IconId.Damage, 19 },
+        { IconId.Heal, 5 }, { IconId.Adjacent, 10 }, { IconId.Range, 15 }, { IconId.Line, 3 }, { IconId.Push, 3 },
+        { IconId.Teleport, 4 }, { IconId.Duration, 7 }, { IconId.AlliesOnly, 8 }, { IconId.HitsEveryone, 5 },
+        { IconId.RestorePoints, 3 },
+    };
+
+    // ================================================================== link the card prefabs
+
+    // Code names that differ from the card's printed name (the table is right; see Build6_NOTES.md).
+    static readonly Dictionary<string, string> ScriptToCard = new Dictionary<string, string>
+    {
+        { "summon", "Summon (Must Have)" },
+    };
+
+    static string Norm(string s) => new string((s ?? "").ToLowerInvariant().Where(char.IsLetter).ToArray());
+
+    public static CardData FaceFor(ActionCard card, List<CardData> all)
+    {
+        string key = Norm(card.GetType().Name);
+        if (key.EndsWith("card")) key = key.Substring(0, key.Length - 4);
+        if (ScriptToCard.TryGetValue(key, out string alias)) key = Norm(alias);
+        return all.FirstOrDefault(c => Norm(c.cardName) == key);
+    }
+
+    // Sets ActionCard.face on every card prefab (matched by script class, not cardName, because several
+    // cardName strings in the prefabs differ from the printed card: "Mediation", "Hoppy Step", "Summon").
+    [MenuItem("Convergence/Build 6/Link Card Prefabs to Card Assets")]
+    public static void LinkCardPrefabs()
+    {
+        List<CardData> all = AllCards();
+        foreach (string path in CardPrefabPaths())
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            bool changed = false;
+            foreach (ActionCard card in root.GetComponentsInChildren<ActionCard>(true))
+            {
+                CardData face = FaceFor(card, all);
+                if (face == null) { Debug.LogWarning($"No Card asset for {card.GetType().Name} in {path}"); continue; }
+                if (card.face != face) { card.face = face; changed = true; }
+            }
+            if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    static IEnumerable<string> CardPrefabPaths() =>
+        AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Ysabelle/Player" }).Select(AssetDatabase.GUIDToAssetPath)
+            .Where(p => AssetDatabase.LoadAssetAtPath<GameObject>(p).GetComponentInChildren<ActionCard>(true) != null);
+
     static void Card(int face, string name, int cost, CardCharacter who, CardType type, IconId[] icons,
                      string effect, int number, int deck)
     {
         CardData c = LoadOrCreate<CardData>($"{CardsDir}/{face} {name}.asset");
+        Fill(c, face, name, cost, who, type, icons, effect, number, deck);
+    }
+
+    static void Fill(CardData c, int face, string name, int cost, CardCharacter who, CardType type, IconId[] icons,
+                     string effect, int number, int deck)
+    {
         c.faceNumber = face;
         c.cardName = name;
         c.cost = cost;
@@ -152,10 +272,13 @@ public static class Build6Tools
         EditorUtility.SetDirty(c);
     }
 
+    // Every Card asset (faces and decks), and just the eight workshop faces in face order.
     static List<CardData> AllCards() =>
         AssetDatabase.FindAssets("t:CardData", new[] { CardsDir })
             .Select(g => AssetDatabase.LoadAssetAtPath<CardData>(AssetDatabase.GUIDToAssetPath(g)))
-            .OrderBy(c => c.faceNumber).ToList();
+            .OrderBy(c => c.character).ThenBy(c => c.cardNumber).ToList();
+
+    static List<CardData> Faces() => AllCards().Where(c => c.IsWorkshopFace).OrderBy(c => c.faceNumber).ToList();
 
     // ================================================================== player aid
 
@@ -358,7 +481,7 @@ public static class Build6Tools
         var galleryGo = new GameObject("Card Gallery", typeof(RectTransform));
         var gallery = galleryGo.AddComponent<CardGallery>();
         gallery.cardPrefab = prefab;
-        gallery.cards = AllCards();
+        gallery.cards = Faces();
 
         PrefabUtility.InstantiatePrefab(help.gameObject, scene);
         EditorSceneManager.SaveScene(scene, GalleryScenePath);
@@ -468,9 +591,11 @@ public static class Build6Tools
         log.AppendLine();
 
         // ---- 3. Eight cards, every region from the asset
-        log.AppendLine("3. The eight card faces, bound from Card assets");
-        List<CardData> cards = AllCards();
-        Check(cards.Count == 8 && cards.Select(c => c.faceNumber).SequenceEqual(Enumerable.Range(1, 8)), $"{cards.Count} card assets, faces 1-8");
+        log.AppendLine("3. Card assets bound into the one prefab (the eight workshop faces first, then the rest of every deck)");
+        List<CardData> faces = Faces();
+        Check(faces.Count == 8 && faces.Select(c => c.faceNumber).SequenceEqual(Enumerable.Range(1, 8)), $"{faces.Count} workshop face assets, faces 1-8");
+        List<CardData> cards = faces.Concat(AllCards().Where(c => !c.IsWorkshopFace)).ToList();
+        Check(cards.Count == 36, $"{cards.Count} card assets in all: the 36 action cards of Appendix A (35 in the five decks + Bite)");
         foreach (CardData c in cards)
         {
             CardView v = Object.Instantiate(prefab, canvasGo.transform);
@@ -492,10 +617,32 @@ public static class Build6Tools
             if (v.border.color != CardData.BorderColor(c.character)) issues.Add("border colour");
             issues.AddRange(v.OverflowingZones());
             string icons = string.Join(" ", c.icons.Select(IconNames.SpriteName));
-            Check(issues.Count == 0, $"{c.faceNumber} {c.cardName,-19} cost {c.cost}  {c.type,-7} [{icons}]  {c.FooterText}" +
+            string tag = c.IsWorkshopFace ? c.faceNumber.ToString() : "-";
+            Check(issues.Count == 0, $"{tag} {c.cardName,-22} cost {c.cost}  {c.type,-7} [{icons}]  {c.FooterText}" +
                                      (issues.Count > 0 ? "  -> " + string.Join("; ", issues) : ""));
             Object.DestroyImmediate(v.gameObject);
         }
+        log.AppendLine();
+
+        // ---- 3b. Icon appearances against the icon sheet's table
+        log.AppendLine("3b. Icon appearances on the action cards against the icon sheet's appearance table (GDD §6.2)");
+        foreach (var kv in TableAppearancesOnActionCards)
+        {
+            int got = kv.Key == IconId.ActionPoint ? cards.Sum(c => c.cost) : cards.Count(c => c.icons.Contains(kv.Key));
+            Check(got == kv.Value, $"{IconNames.SpriteName(kv.Key),-20} on {got} (table: {kv.Value})");
+        }
+        log.AppendLine();
+
+        // ---- 3c. The in-game hand
+        log.AppendLine("3c. In-game hand: every card prefab is linked to its Card asset, so the hand draws it with CardView");
+        foreach (string path in CardPrefabPaths())
+            foreach (ActionCard ac in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<ActionCard>(true))
+            {
+                bool renamed = ac.face != null && Norm(ac.cardName) != Norm(ac.face.cardName);
+                Check(ac.face != null, $"{ac.GetType().Name,-26} -> {(ac.face ? ac.face.cardName : "NO CARD ASSET")}" +
+                                       (renamed ? $"   (code calls it \"{ac.cardName}\")" : ""));
+            }
+        Check(Resources.Load<CardView>(CardDisplay.CardViewResource) != null, "CardDisplay can load the CardView prefab from Resources");
         log.AppendLine();
 
         // ---- 4. Help panel
@@ -554,7 +701,7 @@ public static class Build6Tools
         var prefab = AssetDatabase.LoadAssetAtPath<CardView>(CardPrefabPath);
         var gallery = new GameObject("Gallery", typeof(RectTransform)).AddComponent<CardGallery>();
         gallery.cardPrefab = prefab;
-        gallery.cards = AllCards();
+        gallery.cards = Faces();
         gallery.Build();
         Shoot(cam, gallery.GetComponent<Canvas>(), 1920, 1080, "CardGallery.png");
         gallery.gameObject.SetActive(false);
@@ -572,13 +719,29 @@ public static class Build6Tools
         // Each card at the prefab's own 630 x 880 px (10 px per mm)
         var cardCanvasGo = new GameObject("CardCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         var cardCanvas = cardCanvasGo.GetComponent<Canvas>();
-        foreach (CardData c in AllCards())
+        foreach (CardData c in Faces())
         {
             CardView v = Object.Instantiate(prefab, cardCanvasGo.transform);
             v.Bind(c);
             Shoot(cam, cardCanvas, 630, 880, $"Card_{c.faceNumber}_{c.cardName.Replace(" ", "")}.png");
             Object.DestroyImmediate(v.gameObject);
         }
+        cardCanvasGo.SetActive(false);
+
+        // The in-game hand: three 750 x 1050 slots, as in GamePlay, drawn by CardDisplay.Show from the
+        // Fighter's real card prefabs, so this is the same path the hand takes in play.
+        var handGo = new GameObject("Hand", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        var hand = (RectTransform)handGo.transform;
+        string[] fighter = { "RageCard", "SecondWindCard", "TacticalShiftCard" };
+        for (int i = 0; i < fighter.Length; i++)
+        {
+            RectTransform slot = UIKit.Rect(hand, "Card" + (i + 1), 60 + i * 810, 45, 750, 1050);
+            UIKit.Image(slot, Color.white);
+            var display = slot.gameObject.AddComponent<CardDisplay>();
+            string path = CardPrefabPaths().First(p => Path.GetFileNameWithoutExtension(p) == fighter[i]);
+            display.Show(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<ActionCard>());
+        }
+        Shoot(cam, handGo.GetComponent<Canvas>(), 2520, 1140, "Hand_Fighter.png");
         Debug.Log("Build 6 evidence written to " + EvidenceDir);
     }
 

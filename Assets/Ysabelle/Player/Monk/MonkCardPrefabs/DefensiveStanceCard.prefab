@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DefensiveStanceCard
   cardName: Defensive Stance
   cardDescription: +3 defense for 3 rounds of combat.
+  face: {fileID: 11400000, guid: 7723e819b3bbcc84da6f625d71f923fe, type: 2}
   points: 1
   costsAction: 1
   defenseBonus: 3

@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MistyStepCard
   cardName: Hoppy Step
   cardDescription: The wizard hops away teleports to an empty space up to 8 squares away.
+  face: {fileID: 11400000, guid: e5e15e95f4865ba478d5aa3463f1dbe8, type: 2}
   points: 1
   costsAction: 1
   range: 5

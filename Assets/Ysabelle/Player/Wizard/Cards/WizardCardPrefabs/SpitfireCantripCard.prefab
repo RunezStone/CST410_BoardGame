@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpitfireCantripCard
   cardName: Spitfire Cantrip
   cardDescription: The wizard spits a small ball of fire at an enemy for 1d4 damage within 6 tiles.
+  face: {fileID: 11400000, guid: 6c6bd0036ca1f6342b2414784851d43e, type: 2}
   points: 0
   costsAction: 1
   range: 7

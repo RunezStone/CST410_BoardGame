@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum CardCharacter { Fighter, Monk, Wizard, Cleric, Villain, Template }
+public enum CardCharacter { Fighter, Monk, Wizard, Cleric, Villain, Template, Minion }
 
 // The seven type words the type line allows (GDD v6.0 §6.3, zone 4).
 public enum CardType { ATTACK, HEAL, BUFF, MOVE, CONTROL, SUPPORT, SUMMON }
@@ -38,8 +38,10 @@ public class CardData : ScriptableObject
     public int deckSize = 1;
 
     [Header("Workshop")]
-    [Tooltip("The number written on the face at the Card Anatomy Workshop (Figure 14: 1-8). Sets gallery order.")]
+    [Tooltip("The number written on the face at the Card Anatomy Workshop (Figure 14: 1-8). 0 = a deck card the workshop did not rebuild. Sets gallery order.")]
     public int faceNumber;
+
+    public bool IsWorkshopFace => faceNumber > 0;
 
     public const int MaxIcons = 5;
     public const int MaxCost = 4;
@@ -58,6 +60,7 @@ public class CardData : ScriptableObject
         CardCharacter.Wizard => new Color32(0x00, 0x47, 0xAB, 0xFF),   // blue
         CardCharacter.Cleric => new Color32(0xD8, 0x9B, 0xE6, 0xFF),   // lilac
         CardCharacter.Villain => new Color32(0xA5, 0x00, 0x30, 0xFF),  // crimson
+        CardCharacter.Minion => new Color32(0x5E, 0x10, 0x26, 0xFF),   // dark crimson: the Villain's side, not the Villain
         _ => new Color32(0x9C, 0xA3, 0xAE, 0xFF),                      // template grey
     };
 

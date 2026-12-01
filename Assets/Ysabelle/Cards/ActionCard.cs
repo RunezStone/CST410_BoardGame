@@ -8,6 +8,10 @@ public abstract class ActionCard : MonoBehaviour
     public string cardName;
     [TextArea] public string cardDescription;
 
+    [Tooltip("Build 6: this card's face (Resources/Build6/Cards). The hand draws it with the CardView prefab. " +
+             "Set by Convergence > Build 6 > Link Card Prefabs to Card Assets.")]
+    public CardData face;
+
     [Tooltip("Points this card costs (Fighter = action points, Monk = focus, Warlock = spell points, etc.)")]
     public int points;
 

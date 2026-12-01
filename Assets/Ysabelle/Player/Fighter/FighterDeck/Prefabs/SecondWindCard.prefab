@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SecondWindCard
   cardName: Second Wind
   cardDescription: Heal yourself 1d12 HP.
+  face: {fileID: 11400000, guid: f89e7c7516958844a98f7a91528de4e8, type: 2}
   points: 1
   costsAction: 1
   flatHeal: 0

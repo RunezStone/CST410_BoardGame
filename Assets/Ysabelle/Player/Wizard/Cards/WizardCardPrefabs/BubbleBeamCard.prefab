@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BubbleBeamCard
   cardName: Bubble Beam
   cardDescription: The Wizard shoots a beam of bubbles in a cardinal direction, pushing players back 1 square and dealing 1d8 damage.
+  face: {fileID: 11400000, guid: 07e27fccb2e44984ebe18bd6a74b260f, type: 2}
   points: 1
   costsAction: 1
   range: 5

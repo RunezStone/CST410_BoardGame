@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AcidLickCard
   cardName: Acid Lick
   cardDescription: The wizard licks an enemy for 1d6 damage within 2 squares
+  face: {fileID: 11400000, guid: cd2c38c336d49f9418f4a914abb594b3, type: 2}
   points: 0
   costsAction: 1
   range: 4

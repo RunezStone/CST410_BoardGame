@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ForceBlastCard
   cardName: Force Blast
   cardDescription: Straight line, range 4; stops at the first character. 4d4 damage; on a hit, push the target 7 squares away.
+  face: {fileID: 11400000, guid: 732c603862825094e8f3b2f56ae5daab, type: 2}
   points: 1
   costsAction: 1
   range: 4

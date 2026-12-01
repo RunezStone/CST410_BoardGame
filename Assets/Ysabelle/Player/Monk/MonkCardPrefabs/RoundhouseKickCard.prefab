@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoundhouseKickCard
   cardName: RoundHouse Kick
   cardDescription: The Monk attacks surrounding tiles for 10 damage.
+  face: {fileID: 11400000, guid: 675ab66c6fe3db6418bb0c1f3012eec1, type: 2}
   points: 2
   costsAction: 1
   flatDamage: 0
