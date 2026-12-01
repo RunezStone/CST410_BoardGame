@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ObstacleCourse/ObstacleCourse.unity
     guid: f6bb5273e3cecd743896b6176f7675b9
+  - enabled: 1
+    path: Assets/Ysabelle/Build6/CardGallery.unity
+    guid: acee368617cd9f1418da299e84069c65
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
