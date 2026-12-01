@@ -1,0 +1,440 @@
+Headless run (.NET 10.0.401, same source files as Assets/Ysabelle/Build4/Rules and Build7/Rules), 2026-12-01 15:25
+In Unity: Convergence > Build 7 > Run Rule Checks writes this same report.
+Build 7 rule checks: the rewritten Convergence rulesheet as code that refuses illegal moves
+43 rules on the list (25 legality, 6 setup, 12 resolution); 3 left out (end of file).
+Path 1 = not offered by LegalMoves.For. Path 2 = TurnStateMachine.Attempt refuses it and names the rule.
+
+== R-01 Players and sides (Setup, rulesheet section 1)
+   "2 to 5 players. Exactly 1 player is the Villain. The other players share the 4 Heroes as evenly as possible: 1 Hero player controls all 4; 2 control 2 each; 3 split 2-1-1; 4 control 1 each."
+   PASS  6 players and 1 player refused (R-01)
+   PASS  Hero split 2p: 4 | 3p: 2,2 | 4p: 2,1,1 | 5p: 1,1,1,1
+   PASS  NewGame refuses a 6-player game
+   PASS  3-player game: Villain seat + two seats of 2 Heroes
+
+== R-02 Trackers start full (Setup, rulesheet section 3 (steps 6-7), 2)
+   "Each tracker starts at the HP and Action Points printed on its character card (section 2 table)."
+   PASS  every tracker starts at the printed HP/AP: Villain 40/5, Fighter 30/3, Monk 24/4, Wizard 18/3, Cleric 24/3
+   PASS  a Fighter tracker at 20 HP is refused: REFUSED R-02 (Trackers start full): Fighter starts at 20 HP; the character card says 30.
+
+== R-03 Opening hands (Setup, rulesheet section 3 (steps 8-14))
+   "Villain: Summon (Must Have) plus the top 3 cards, a hand of 4. Each Hero: draw 4, keep exactly 2, shuffle 2 back."
+   PASS  opening hands: Villain 4, Fighter 2, Monk 2, Wizard 2, Cleric 2
+   PASS  the Villain holds Summon (Must Have)
+   PASS  a Hero keeping 3 is refused: REFUSED R-03 (Opening hands): Monk kept 3 cards; a Hero draws 4 and keeps exactly 2.
+   PASS  a Villain hand without Summon is refused
+
+== R-04 Environment pieces (Setup, rulesheet section 3 (steps 18-21))
+   "Place exactly as many environment pieces as the d6 shows, on empty squares, never in a start zone."
+   PASS  a piece in the Hero start zone is refused: REFUSED R-04 (Environment pieces): Environment pieces may not go in a start zone.
+   PASS  a piece in the Villain start zone is refused
+   PASS  a piece on [3,7] is legal
+   PASS  a piece on an occupied square is refused
+   PASS  a 3rd piece after a d6 of 2 is refused: REFUSED R-04 (Environment pieces): The d6 showed 2; 2 pieces are already on the board.
+   PASS  NewGame placed exactly the 2 pieces the d6 showed
+
+== R-05 Path between start zones (Setup, rulesheet section 3 (step 20))
+   "After each piece is placed there must still be a path of open squares, up/down/left/right, from one start zone to the other."
+   PASS  a wall with a gap still leaves a path
+   PASS  plugging the last gap is refused: REFUSED R-05 (Path between start zones): That piece would cut every up/down/left/right path between the two start zones.
+   PASS  the refused piece was not left on the board
+   PASS  a piece elsewhere is legal
+
+== R-06 Starting squares (Setup, rulesheet section 3 (steps 22-23))
+   "Each Hero starts on an empty square of the Hero start zone, the Villain on an empty square of the Villain start zone. Minions start off the board."
+   PASS  a Hero in the Villain start zone is refused: REFUSED R-06 (Starting squares): Fighter must start in its own start zone (the 2 rows nearest its edge).
+   PASS  the Villain outside its start zone is refused
+   PASS  own start zones are legal
+   PASS  NewGame: every figure in its own zone, no minions on the board
+
+== R-07 Game over (Legality, rulesheet section 1 (End trigger))
+   "The game ends the moment either win condition is met, even in the middle of a turn. Nothing else may be done."
+   PASS  the Villain at 0 HP ends the game in the middle of the Fighter's turn
+   PASS  path 1, not offered: Fighter Move to [4,3]
+   PASS  path 2, refused: REFUSED R-07 (Game over): The game is over. A win condition has been met.
+   PASS  path 1, not offered: Fighter End turn
+   PASS  path 2, refused: REFUSED R-07 (Game over): The game is over. A win condition has been met.
+   PASS  LegalMoves is empty once the game is over
+
+== R-08 Only on your turn (Legality, rulesheet section 4)
+   "Only the character whose turn it is may move or act. A player with several Heroes takes a separate turn for each and may not pool action points or cards between them."
+   PASS  path 1, not offered: Villain Strike - Eldritch Blast -> Fighter [4,4]
+   PASS  path 2, refused: REFUSED R-08 (Only on your turn): It is not Villain's turn.
+   PASS  path 1, not offered: Villain End turn
+   PASS  path 2, refused: REFUSED R-08 (Only on your turn): It is not Villain's turn.
+   PASS  LegalMoves lists nothing for a character whose turn it is not
+
+== R-09 Downed can't act (Legality, rulesheet section 4 (Downed characters))
+   "A downed character (0 HP) cannot move or take actions."
+   PASS  path 1, not offered: Fighter Move to [4,5]
+   PASS  path 2, refused: REFUSED R-09 (Downed can't act): Fighter is downed (0 HP) and cannot move or take actions.
+   PASS  path 1, not offered: Fighter Support - Second Wind (1 AP)
+   PASS  path 2, refused: REFUSED R-09 (Downed can't act): Fighter is downed (0 HP) and cannot move or take actions.
+   PASS  legal and offered: Fighter End turn
+
+== R-10 Stunned loses its turn (Legality, rulesheet section 5 (Stunning Strike))
+   "A character that failed against Stunning Strike loses its next turn."
+   PASS  path 1, not offered: Fighter Move to [4,5]
+   PASS  path 2, refused: REFUSED R-10 (Stunned loses its turn): Fighter is stunned and loses this turn.
+   PASS  a stunned Villain loses its turn: after the Fighter, play passes straight to the Monk
+
+== R-11 End turn is always legal (Legality, rulesheet section 7 (No legal move))
+   "You may always skip your move, take no actions and say "done.""
+   PASS  boxed in with 0 AP: no move, End turn still listed
+   PASS  End turn is accepted
+
+== R-12 One move per turn (Legality, rulesheet section 4 (Move))
+   "You may move once per turn, and you may skip moving."
+   PASS  legal and offered: Fighter Move to [4,6]
+   PASS  path 1, not offered: Fighter Move to [4,7]
+   PASS  path 2, refused: REFUSED R-12 (One move per turn): Fighter has already moved this turn.
+   PASS  no Move left in the legal list after moving
+
+== R-13 Movement squares, no diagonals (Legality, rulesheet section 4 (Move))
+   "Move up to your Movement in squares, up, down, left or right. You may not move diagonally."
+   PASS  legal and offered: Fighter Move to [4,9]
+   PASS  path 1, not offered: Fighter Move to [4,10]
+   PASS  path 2, refused: REFUSED R-13 (Movement squares, no diagonals): That square is 6 squares away counting up/down/left/right (no diagonals); Fighter's Movement is 5.
+   PASS  path 1, not offered: Fighter Move to [7,7]
+   PASS  path 2, refused: REFUSED R-13 (Movement squares, no diagonals): That square is 6 squares away counting up/down/left/right (no diagonals); Fighter's Movement is 5.
+   PASS  legal and offered: Fighter Move to [5,5]
+
+== R-14 Blocked squares (Legality, rulesheet section 4 (Move))
+   "You may not move onto or through a square with an environment piece or another figure. A downed figure still occupies its square."
+   PASS  path 1, not offered: Fighter Move to [5,4]
+   PASS  path 2, refused: REFUSED R-14 (Blocked squares): That square has an environment piece on it.
+   PASS  path 1, not offered: Fighter Move to [4,5]
+   PASS  path 2, refused: REFUSED R-14 (Blocked squares): That square has another figure on it.
+   PASS  path 1, not offered: Fighter Move to [4,6]
+   PASS  path 2, refused: REFUSED R-14 (Blocked squares): Every path there goes through an environment piece or another figure.
+   PASS  path 1, not offered: Fighter Move to [4,5]
+   PASS  path 2, refused: REFUSED R-14 (Blocked squares): That square has another figure on it.
+
+== R-15 Frozen (Legality, rulesheet section 5 (Judgement))
+   "A Frozen character cannot move or teleport (Tactical Shift, Misty Step, Shadow Veil, Swap) for 2 of its turns."
+   PASS  path 1, not offered: Fighter Move to [3,4]
+   PASS  path 2, refused: REFUSED R-15 (Frozen): Fighter is Frozen and cannot move.
+   PASS  path 1, not offered: Fighter Reposition - Tactical Shift -> [4,7] (1 AP)
+   PASS  path 2, refused: REFUSED R-15 (Frozen): Fighter is Frozen and cannot teleport or swap.
+   PASS  legal and offered: Fighter Strike - Great Sword Attack -> Villain [4,5]
+   PASS  path 1, not offered: Monk Reposition - Swap -> Wizard [6,2] (1 AP)
+   PASS  path 2, refused: REFUSED R-15 (Frozen): Wizard is Frozen and cannot be swapped.
+
+== R-16 Actions per turn (Legality, rulesheet section 4 (Act), 5)
+   "Playing a card or Helping a downed ally uses 1 action. You get your character card's Actions number of actions each turn (1, +1 while Hasted). Unused actions do not carry over."
+   PASS  path 1, not offered: Fighter Strike - Bow Shot -> Villain [4,5]
+   PASS  path 2, refused: REFUSED R-16 (Actions per turn): Fighter has used 1 of 1 action(s) this turn.
+   PASS  legal and offered: Cleric Strike - Staff Strike -> Villain [8,3]
+
+== R-17 Pay the full cost (Legality, rulesheet section 5 (Play an action card))
+   "Playing a card costs the action points shown as circles. If you cannot pay the full cost, you cannot play the card."
+   PASS  path 1, not offered: Fighter Strike - Secret Sword Technique -> Villain [4,5] (3 AP)
+   PASS  path 2, refused: REFUSED R-17 (Pay the full cost): Secret Sword Technique costs 3 action point(s); Fighter has 2.
+   PASS  legal and offered: Fighter Strike - Great Sword Attack -> Villain [4,5]
+
+== R-18 Your own hand (Legality, rulesheet section 4, 7 (One player, several Heroes))
+   "A character plays only cards in its own hand (a stolen card only while Steal allows it)."
+   PASS  path 1, not offered: Fighter Strike - Unarmed Strike -> Villain [4,5]
+   PASS  path 2, refused: REFUSED R-18 (Your own hand): Unarmed Strike is not in Fighter's hand.
+   PASS  path 1, not offered: Fighter Support - Rage (1 AP)
+   PASS  path 2, refused: REFUSED R-18 (Your own hand): Rage is not in Fighter's hand.
+
+== R-19 Range (Legality, rulesheet section 5 (Range))
+   "Range is counted in squares up, down, left or right, around environment pieces like movement. The target must be within the card's range. Eldritch Blast and teleports count straight through pieces."
+   PASS  path 1, not offered: Wizard Strike - Spitfire Cantrip -> Villain [2,11]
+   PASS  path 2, refused: REFUSED R-19 (Range): That target is 8 squares away; Spitfire Cantrip has range 7.
+   PASS  legal and offered: Wizard Strike - Spitfire Cantrip -> Monk [2,2]
+   PASS  path 1, not offered: Wizard Strike - Spitfire Cantrip -> Villain [2,11]
+   PASS  path 2, refused: REFUSED R-19 (Range): That target is 20 squares away; Spitfire Cantrip has range 7.
+   PASS  legal and offered: Villain Strike - Eldritch Blast -> Wizard [2,5]
+
+== R-20 Adjacent (Legality, rulesheet section 5 (Adjacent))
+   "Adjacent means any of the 8 squares touching yours, diagonals included. A card that says adjacent needs the target there."
+   PASS  legal and offered: Fighter Strike - Great Sword Attack -> Villain [5,5]
+   PASS  path 1, not offered: Fighter Strike - Great Sword Attack -> Villain [4,6]
+   PASS  path 2, refused: REFUSED R-20 (Adjacent): Great Sword Attack needs a target on one of the 8 squares touching yours.
+
+== R-21 Lines (Legality, rulesheet section 5 (Line cards))
+   "Line cards fire in one of the 4 straight directions and stop at an environment piece or the edge. Bow Shot and Force Blast hit only the first character they reach."
+   PASS  path 1, not offered: Fighter Strike - Bow Shot -> Villain [4,8]
+   PASS  path 2, refused: REFUSED R-21 (Lines): Bow Shot stops at the first character it reaches; another character is in the way.
+   PASS  legal and offered: Fighter Strike - Bow Shot -> Minion 1 [4,6]
+   PASS  path 1, not offered: Fighter Strike - Bow Shot -> Monk [6,6]
+   PASS  path 2, refused: REFUSED R-21 (Lines): Bow Shot fires up, down, left or right only.
+   PASS  path 1, not offered: Fighter Strike - Bow Shot -> Villain [4,7]
+   PASS  path 2, refused: REFUSED R-21 (Lines): Bow Shot stops at the environment piece in the way.
+
+== R-22 Who a card may target (Legality, rulesheet section 5 (Friendly fire), card text)
+   "Cards that help (Heal, Surge, Haste, Swap, Beacon of Hope, Restore, Greater Restore) work on allies only, as each card says: Heal and Haste an ally or yourself; Surge and Swap an ally; Beacon of Hope a Hero or yourself; Restore and Greater Restore the Fighter, Monk or Wizard. Judgement targets one enemy."
+   PASS  path 1, not offered: Cleric Support - Heal -> Villain [8,5] (1 AP)
+   PASS  path 2, refused: REFUSED R-22 (Who a card may target): Heal can only target an ally.
+   PASS  path 1, not offered: Cleric Support - Restore -> Cleric [8,2]
+   PASS  path 2, refused: REFUSED R-22 (Who a card may target): Restore can only target an ally, not yourself.
+   PASS  legal and offered: Cleric Support - Restore -> Wizard [6,2]
+   PASS  path 1, not offered: Cleric Disable - Judgement -> Fighter [4,4] (1 AP)
+   PASS  path 2, refused: REFUSED R-22 (Who a card may target): Judgement can only target an enemy.
+   PASS  path 1, not offered: Wizard Support - Surge -> Wizard [6,2] (1 AP)
+   PASS  path 2, refused: REFUSED R-22 (Who a card may target): Surge can only target an ally, not yourself.
+   PASS  legal and offered: Wizard Support - Surge -> Monk [2,2] (1 AP)
+
+== R-23 Empty destination (Legality, rulesheet section 5 (Teleport), Summon)
+   "A teleport or a summoned minion goes on an empty square within the card's range."
+   PASS  path 1, not offered: Wizard Reposition - Misty Step -> [8,2] (1 AP)
+   PASS  path 2, refused: REFUSED R-23 (Empty destination): Misty Step must land on an empty square.
+   PASS  path 1, not offered: Wizard Reposition - Misty Step -> [6,5] (1 AP)
+   PASS  path 2, refused: REFUSED R-23 (Empty destination): Misty Step must land on an empty square.
+   PASS  legal and offered: Wizard Reposition - Misty Step -> [6,6] (1 AP)
+
+== R-24 Meditation not at full HP (Legality, rulesheet section 5 (Meditation))
+   "Meditation cannot be played at full HP."
+   PASS  path 1, not offered: Monk Support - Meditation (1 AP)
+   PASS  path 2, refused: REFUSED R-24 (Meditation not at full HP): Meditation cannot be played at full HP (24/24).
+   PASS  legal and offered: Monk Support - Meditation (1 AP)
+
+== R-25 Short Rest not at full points (Legality, rulesheet section 5 (Short Rest))
+   "Short Rest cannot be played at full action points."
+   PASS  path 1, not offered: Villain Rest - Short Rest
+   PASS  path 2, refused: REFUSED R-25 (Short Rest not at full points): Short Rest cannot be played at full action points (5/5).
+   PASS  legal and offered: Villain Rest - Short Rest
+
+== R-26 Rage while raging (Legality, rulesheet section 5 (Rage), 7)
+   "Rage cannot be played while Rage is active (the one exception to "a buff that is already active resets")."
+   PASS  path 1, not offered: Fighter Support - Rage (1 AP)
+   PASS  path 2, refused: REFUSED R-26 (Rage while raging): Rage is already active; it cannot be played again until it ends.
+   PASS  legal and offered: Monk Support - Defensive Stance (1 AP)
+
+== R-27 Minion limit (Legality, rulesheet section 5 (Summon))
+   "There can never be more minions on the board than Heroes who are not downed. Summon places only up to that limit."
+   PASS  legal and offered: Villain Summon - Summon (Must Have) onto [4,11] [3,12] [5,12] [4,13] ... (4 AP)
+   PASS  path 1, not offered: Villain Summon - Summon (Must Have) onto [5,11] (4 AP)
+   PASS  path 2, refused: REFUSED R-27 (Minion limit): 3 minions on the board and 3 Heroes not downed; there can never be more minions than that.
+   PASS  after Summon: 4 minions, 4 Heroes standing (never more)
+
+== R-28 Steal (Legality, rulesheet section 5 (Steal))
+   "Steal takes a random card from a Hero who holds at least one. The Villain may play it, paying with its own action points, only during its next 2 turns; then it goes back."
+   PASS  path 1, not offered: Villain Steal - Steal -> Minion 1 [1,10] (2 AP)
+   PASS  path 2, refused: REFUSED R-28 (Steal): Steal takes a card from a Hero's hand.
+   PASS  path 1, not offered: Villain Steal - Steal -> Fighter [4,4] (2 AP)
+   PASS  path 2, refused: REFUSED R-28 (Steal): That Hero has no cards in hand to steal.
+   PASS  the Monk no longer holds Unarmed Strike
+   PASS  the stolen card is refused on the turn it was stolen: REFUSED R-28 (Steal): The stolen Unarmed Strike can be played on the Villain's next 2 turns, not the turn it was stolen.
+   PASS  Villain turn +1: stolen card still held, usable
+   PASS  Villain turn +2: stolen card still held, usable
+   PASS  Villain turn +3: stolen card returned to the Monk
+   PASS  the Monk has it back after the Villain's 2 turns
+
+== R-29 Help a downed ally (Legality, rulesheet section 5 (Help a downed ally))
+   "Costs 1 action and 0 action points. Your figure must be adjacent to a downed Hero. The Villain cannot be helped."
+   PASS  path 1, not offered: Cleric Help -> Fighter [4,6]
+   PASS  path 2, refused: REFUSED R-29 (Help a downed ally): That Hero is not downed.
+   PASS  path 1, not offered: Cleric Help -> Fighter [4,6]
+   PASS  path 2, refused: REFUSED R-29 (Help a downed ally): Your figure must be adjacent to the downed Hero.
+   PASS  path 1, not offered: Cleric Help -> Villain [7,7]
+   PASS  path 2, refused: REFUSED R-29 (Help a downed ally): Only a downed Hero can be helped. The Villain cannot be helped.
+   PASS  legal and offered: Cleric Help -> Fighter [4,6]
+
+== R-30 Minion turns (Legality, rulesheet section 4 (Minions))
+   "Minions act during the Villain's turn, after the Villain finishes. Each minion may move up to 5 squares and then Bite once; it cannot move after it Bites. Minions do not use the Villain's actions or action points."
+   PASS  path 1, not offered: Minion 1 Bite -> Fighter [4,4]
+   PASS  path 2, refused: REFUSED R-30 (Minion turns): Minions act after the Villain finishes its turn.
+   PASS  after the Villain says done, the minion acts
+   PASS  path 1, not offered: Minion 1 Move to [9,6]
+   PASS  path 2, refused: REFUSED R-13 (Movement squares, no diagonals): That square is 6 squares away counting up/down/left/right (no diagonals); Minion 1's Movement is 5.
+   PASS  path 1, not offered: Minion 1 Strike - Eldritch Blast -> Fighter [4,4]
+   PASS  path 2, refused: REFUSED R-30 (Minion turns): A minion may only move and Bite; it does not use the Villain's cards, actions or action points.
+   PASS  path 1, not offered: Minion 1 Move to [4,7]
+   PASS  path 2, refused: REFUSED R-30 (Minion turns): A minion moves and then Bites; it cannot move after it Bites.
+   PASS  path 1, not offered: Minion 1 Bite -> Fighter [4,4]
+   PASS  path 2, refused: REFUSED R-30 (Minion turns): Each minion may Bite once.
+   PASS  the minion used none of the Villain's action points
+
+== R-31 Bite (Legality, rulesheet section 5 (Bite))
+   "Only minions Bite. A Bite attacks one adjacent character."
+   PASS  path 1, not offered: Fighter Bite -> Villain [4,5]
+   PASS  path 2, refused: REFUSED R-31 (Bite): Only minions Bite.
+
+== R-32 Full and half hits (Resolution, rulesheet section 5 (How attacks work))
+   "d20 + Attack Bonus higher than Defense is a full hit; equal or lower is a half hit (half the damage, rounded down, which can be 0). A natural 20 is always full, a natural 1 always half."
+   PASS  total 13 vs Defense 13: half hit (equal is not higher)
+   PASS  total 14 vs Defense 13: full hit
+   PASS  natural 20: full hit even below Defense
+   PASS  natural 1: half hit even above Defense
+   PASS  half of 7 = 3; half of 1 = 0 ("unless half of the roll rounds down to 0")
+
+== R-33 One roll for many targets (Resolution, rulesheet section 5 (How attacks work))
+   "A card that attacks several characters rolls 1 d20 and compares it with each target's Defense, then rolls damage once for everyone hit. Damage bonuses are added to the damage roll."
+   PASS  Roundhouse Kick on 3 characters threw 3 dice: one d20 and one 2d12, not one per target
+
+== R-34 Extras on full hits only (Resolution, rulesheet section 5 (How attacks work))
+   "Pushes, stuns and other extra effects (Lightning Strike's arc, Palm Strike's push) happen only on a full hit."
+   PASS  Lightning Strike over 40 seeds: 20 full hits all arced, 20 half hits never arced, 0 wrong
+
+== R-35 Push (Resolution, rulesheet section 5 (Push))
+   "A pushed figure moves straight away from the attacker one square at a time and stops at the edge, a piece or a figure, with no extra damage. Several pushed at once: farthest first."
+   PASS  Force Blast (push 7) from [4,12] stops the Fighter at [4,7], in front of the piece on [4,6]
+
+== R-36 Downed and getting up (Resolution, rulesheet section 4 (Downed characters))
+   "At 0 HP a character is downed; further damage has no effect. At the start of a downed Hero's turn it rolls d20 + Constitution: 10 or higher stands up with 1 HP and plays the turn; 9 or lower ends the turn. The Villain never rolls."
+   PASS  d20 + Con: 10 stands up, 9 stays down
+   PASS  damage to a downed character has no effect
+   PASS  start of a downed Fighter's turn: stood up with 1 HP in 1 run(s), stayed down and lost the turn in 1
+
+== R-37 Help roll (Resolution, rulesheet section 5 (Help a downed ally))
+   "The downed Hero rolls d20 + Constitution. 10 or higher stands up with half its maximum HP, rounded down."
+   PASS  helped up: Fighter 15, Wizard 9, Monk/Cleric 12 (half of max, rounded down)
+
+== R-38 Healing caps (Resolution, rulesheet section 7 (Healing caps))
+   "Healing never raises HP above the character card's maximum, and it does not stand up a downed Hero."
+   PASS  28/30 healed 6 -> 30, not 34
+   PASS  a downed Hero healed 6 stays at 0
+   PASS  Mass Heal skips the downed Monk and heals the Wizard
+
+== R-39 Buffs reset, never stack (Resolution, rulesheet section 7 (Same buff twice))
+   "A buff that is already active resets to its full duration. Two copies never stack."
+   PASS  played again: one copy, reset to 3, Defense 15 (12 + 3, not + 6)
+
+== R-40 End of round (Resolution, rulesheet section 4 (End of round), 7)
+   "After the last turn of a round every character regains 1 action point (up to its maximum), draws 1 card (nothing if its deck is empty), and returns cards to the bottom of its deck until it holds 5."
+   PASS  Fighter: AP 1 -> 2, hand 3 -> 4
+   PASS  Villain already at max stays at 5
+   PASS  Villain's empty deck: draws nothing
+   PASS  Monk held 7 + drew 1 = 8, returned 3: hand 5
+
+== R-41 Cards stay in hand (Resolution, rulesheet section 4 (Action cards stay))
+   "Playing a card does not discard it. You may play it again on a later action if you can pay."
+   PASS  Great Sword Attack is still in the Fighter's hand after it is played
+
+== R-42 Who wins (Resolution, rulesheet section 1 (Win condition, Tiebreaker))
+   "The Heroes win when the Villain is downed. The Villain wins when all four Heroes are downed at the same time. If one effect does both, the Heroes win."
+   PASS  Villain and last Hero downed by one effect: the Heroes win
+   PASS  all Heroes downed: the Villain wins; otherwise nobody yet
+   PASS  the Villain's Force Blast downs the last Hero: Villain wins at once
+
+== R-43 Turn order (Resolution, rulesheet section 3 (steps 24-25), 4)
+   "Every player rolls a d20 (reroll ties for the highest); the highest goes first and play passes clockwise. A player with several Heroes takes a turn for each, one after the other."
+   PASS  3 players: Wizard -> Cleric -> Villain -> Fighter -> Monk (the 2-Hero player's turns are back to back)
+
+== Playtest reproductions (the same situations as the Rules Lab scene)
+-- P1: The Heroes box the Villain into a corner
+   Stranger test confusions #1 and #2 (Dominant Strategy): "Heroes would box the villain", "Villain had no way to move out of the way after being boxed into the corner."
+       0 1 2 3 4 5 6 7 8 9
+   14  V F . . . . . . . . 
+   13  M W . . . . . . . . 
+   12  . . . . . . . . . . 
+   11  . . . . . . . . . . 
+   10  . . . C . . . . . . 
+    9  . . . . . . . . . . 
+   F Fighter  M Monk  W Wizard  C Cleric  V Villain  m minion  # environment piece  (lower case = downed)
+  The Fighter, Monk and Wizard stand on all three squares next to the Villain's corner.
+  > Villain tries: Move to [0,12]
+      REFUSED R-14 (Blocked squares): Every path there goes through an environment piece or another figure.   [offered in the legal list: no]
+  > Villain tries: Move to [1,14]
+      REFUSED R-14 (Blocked squares): That square has another figure on it.   [offered in the legal list: no]
+  Legal for the Villain now (LegalMoves.For, filtered by RuleChecks):
+    Move: none
+    End turn
+    Strike - Eldritch Blast -> Fighter [1,14]
+    Strike - Eldritch Blast -> Monk [0,13]
+    Strike - Eldritch Blast -> Wizard [1,13]
+    Strike - Eldritch Blast -> Cleric [3,10]
+    Strike - Force Blast -> Fighter [1,14] (1 AP)
+    Strike - Force Blast -> Monk [0,13] (1 AP)
+    Strike - Absorb (2 AP)
+    Steal - Steal -> Fighter [1,14] (2 AP)
+    Steal - Steal -> Monk [0,13] (2 AP)
+    Steal - Steal -> Wizard [1,13] (2 AP)
+    Steal - Steal -> Cleric [3,10] (2 AP)
+    Summon - Summon (Must Have) onto [0,12] [2,14] [0,11] [1,12] ... (4 AP)
+    Reposition - Shadow Veil to any of 31 squares (1 AP)
+  Rulesheet section 7 now says a boxed-in Villain may still play Shadow Veil, Force Blast or Eldritch Blast.
+  The build agrees: none of the three needs an open square beside the Villain.
+  > Villain: Reposition - Shadow Veil -> [4,11] (1 AP)  -> OK
+       0 1 2 3 4 5 6 7 8 9
+   14  . F . . . . . . . . 
+   13  M W . . . . . . . . 
+   12  . . . . . . . . . . 
+   11  . . . . V . . . . . 
+   10  . . . C . . . . . . 
+    9  . . . . . . . . . . 
+   F Fighter  M Monk  W Wizard  C Cleric  V Villain  m minion  # environment piece  (lower case = downed)
+
+-- P2: A downed Fighter and the revive line
+   Stranger test confusion #4 (Dominant Strategy): "Revival Mechanic is too broken." The draft said "higher than 10" in one place and "equal to or greater than 10" in another.
+       0 1 2 3 4 5 6 7 8 9
+    8  . . . . . . . . . . 
+    7  . . . . . . . . . . 
+    6  . . . . f . C . . . 
+    5  . . . . . . . . . . 
+    4  . . . . . . . . . . 
+   F Fighter  M Monk  W Wizard  C Cleric  V Villain  m minion  # environment piece  (lower case = downed)
+  The Fighter is downed at [4,6]. The Cleric is 2 squares away.
+  > Cleric tries: Help -> Fighter [4,6]
+      REFUSED R-29 (Help a downed ally): Your figure must be adjacent to the downed Hero.   [offered in the legal list: no]
+  > Cleric: Move to [5,6]  -> OK
+  Now adjacent. Help costs 1 action and 0 action points (R-29); the Fighter rolls d20 + Constitution (+2).
+      Cleric helps Fighter: d20 17 + Con 2 = 19 -> 10 or higher, stands up
+          Fighter is back up with 15 HP (half of 30, rounded down)
+      Cleric: 0 action(s) left
+  > Cleric: Help -> Fighter [4,6]  -> OK
+  Fighter: 15/30 HP (half of 30, rounded down, R-37)
+  The line the team settled on, used for BOTH the self-revive (R-36) and Help (R-37): d20 + Constitution, 10 or higher.
+      total  8: stays down
+      total  9: stays down
+      total 10: stands up   <- the draft's "higher than 10" kept this one down; the GamePlay code did too until Build 7
+      total 11: stands up
+
+-- P3: Actions are not action points; cards stay in hand
+   November 12 playtest: action points were hard to track, and players were not sure whether a played card is discarded (the hands-only setup check caught players discarding after one use).
+       0 1 2 3 4 5 6 7 8 9
+   11  . . . . . . . . . . 
+   10  . . . . . . . . . . 
+    9  . . . . V . . . . . 
+    8  . . . . F . . . . . 
+    7  . . . . . . . . . . 
+    6  . . . . . . . . . . 
+   F Fighter  M Monk  W Wizard  C Cleric  V Villain  m minion  # environment piece  (lower case = downed)
+  Fighter: 1 action, 3/3 action points.
+  > Fighter: Strike - Great Sword Attack -> Villain [4,9]  -> OK
+  Great Sword Attack cost 0 action points but used the Fighter's 1 action. Hand: Great Sword Attack, Bow Shot, Second Wind, Tactical Shift, Rage, Secret Sword Technique
+  > Fighter tries: Strike - Bow Shot -> Villain [4,9]
+      REFUSED R-16 (Actions per turn): Fighter has used 1 of 1 action(s) this turn.   [offered in the legal list: no]
+  > Fighter tries: Strike - Great Sword Attack -> Villain [4,9]
+      REFUSED R-16 (Actions per turn): Fighter has used 1 of 1 action(s) this turn.   [offered in the legal list: no]
+  Both refusals are R-16: the action is spent, even though the card costs 0 points and is still in hand (R-41).
+  > Fighter: End turn  -> OK
+  > Fighter tries: Strike - Great Sword Attack -> Villain [4,9]
+      REFUSED R-08 (Only on your turn): It is not Fighter's turn.   [offered in the legal list: no]
+  It is now the Villain's turn.
+
+-- P4: Range around a wall (the rule the code needed stated exactly)
+   Found while writing the R-19 check: "Range is counted ... the same way as movement", and Eldritch Blast "ignores environment pieces". The testers never shot around a piece, so nobody had asked what that means.
+       0 1 2 3 4 5 6 7 8 9
+   12  . . . . . . . . . . 
+   11  . . V . . . . . . . 
+   10  . . . . . . . . . . 
+    9  . . . . . . . . . . 
+    8  # # # # # # # # # . 
+    7  . . . . . . . . . . 
+    6  . . . . . . . . . . 
+    5  . . W . . . . . . . 
+    4  . . . . . . . . . . 
+    3  . . . . . . . . . . 
+   F Fighter  M Monk  W Wizard  C Cleric  V Villain  m minion  # environment piece  (lower case = downed)
+  A wall of pieces on row 8 with a gap at [9,8]. Wizard at [2,5], Villain at [2,11]: 6 squares straight through the wall,
+  20 squares around it through the gap.
+  > Wizard tries: Strike - Spitfire Cantrip -> Villain [2,11]
+      REFUSED R-19 (Range): That target is 20 squares away; Spitfire Cantrip has range 7.   [offered in the legal list: no]
+  > Wizard tries: Strike - Lightning Strike -> Villain [2,11] (1 AP)
+      REFUSED R-19 (Range): That target is 20 squares away; Lightning Strike has range 6.   [offered in the legal list: no]
+  Settled wording (R-19): range is counted around environment pieces, the way you would walk. Eldritch Blast and teleports count straight.
+  > Wizard: End turn  -> OK
+  > Villain: Strike - Eldritch Blast -> Wizard [2,5]  -> OK
+
+== Left off the list (depends on something the table has not designed)
+- Section 3, step 19: "If the piece is a river, the other team immediately places 1 bridge on a square of that river ... If no bridge square keeps a path open, move the river."
+  Why: The rulesheet does not yet say what a river is: section 2 lists the environment pieces as "[Describe each type.]". Without a river's shape and size there is no way to decide which squares are "that river" or where a bridge may go. The build places one-square pieces only, and R-05 (the path rule) still applies to every piece.
+- Section 5, Palm Strike: "the target rolls 1 d20 + Athletics; on 12 or lower, push it 6 squares"
+  Why: Kept as a resolution rule, but the Athletics number is not designed: the section 2 table prints Constitution only, and Brain and Athletics are named in the glossary without values. The build uses Athletics 0 for everyone until the table prints the numbers. No value was invented.
+- Section 2, component counts marked [Confirm] (dice counts, minion figures, board colour)
+  Why: These describe the box, not play. Nothing a player does can violate them.
+
+RESULT: 180 passed, 0 failed, 43/43 rule ids checked.
