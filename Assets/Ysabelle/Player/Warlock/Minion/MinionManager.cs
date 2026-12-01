@@ -41,7 +41,10 @@ public class MinionManager : MonoBehaviour
 
     public int Count { get { RemoveDeadMinions(); return minions.Count; } }
 
-    // Max minions on the board = number of heroes on the board.
+    // Build 5: minion figures in the box for this scenario (component-budget dial). Set by GameManager.
+    public int FiguresAvailable { get; set; } = int.MaxValue;
+
+    // Max minions on the board = number of heroes on the board, but never more figures than the scenario provides.
     // Downed heroes still stand on the board, so they count too.
     public int Cap
     {
@@ -50,7 +53,7 @@ public class MinionManager : MonoBehaviour
             int heroes = 0;
             foreach (PlayerManager p in Object.FindObjectsByType<PlayerManager>())
                 if (p.team == Team.HERO && p.currSpace != null) heroes++;
-            return heroes;
+            return Mathf.Min(heroes, FiguresAvailable);
         }
     }
 

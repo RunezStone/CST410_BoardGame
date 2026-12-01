@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc900b2ecd914a2bb25196512309ae50, type: 3}
+  m_Name: No One Left Behind
+  m_EditorClassIdentifier: 
+  displayName: No One Left Behind
+  description: 'The Last Bridge plus two houses for cover on the heroes side. The heroes win only if no hero is downed when the Villain reaches 0 HP, so Revive, Swap and defending allies matter.'
+  experience: Cerebral
+  leadDial: Victory condition
+  fourWords: Every hero must stand.
+  teachingOrder: 3
+  rank: 4
+  playerCount: 5
+  board: {fileID: 11400000, guid: aa01057814464a9192422f95dd171971, type: 2}
+  tiles:
+  - type: 1
+    square: {x: 0, y: 7}
+  - type: 1
+    square: {x: 1, y: 7}
+  - type: 1
+    square: {x: 2, y: 7}
+  - type: 1
+    square: {x: 3, y: 7}
+  - type: 1
+    square: {x: 5, y: 7}
+  - type: 1
+    square: {x: 6, y: 7}
+  - type: 1
+    square: {x: 7, y: 7}
+  - type: 1
+    square: {x: 8, y: 7}
+  - type: 1
+    square: {x: 9, y: 7}
+  - type: 2
+    square: {x: 4, y: 7}
+  - type: 3
+    square: {x: 3, y: 9}
+  - type: 3
+    square: {x: 5, y: 9}
+  - type: 4
+    square: {x: 2, y: 4}
+  - type: 4
+    square: {x: 7, y: 4}
+  chokepoint: {x: 4, y: 7}
+  starts:
+  - role: 1
+    padLabel: A
+    square: {x: 4, y: 1}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+  - role: 2
+    padLabel: B
+    square: {x: 2, y: 0}
+    openingDraw: 4
+    cardsKept: 3
+    startingPoints: -1
+  - role: 4
+    padLabel: C
+    square: {x: 7, y: 0}
+    openingDraw: 4
+    cardsKept: 3
+    startingPoints: -1
+  - role: 3
+    padLabel: D
+    square: {x: 0, y: 0}
+    openingDraw: 4
+    cardsKept: 4
+    startingPoints: -1
+  - role: 5
+    padLabel: V
+    square: {x: 4, y: 13}
+    openingDraw: 3
+    cardsKept: 3
+    startingPoints: -1
+  startingMinions: []
+  villainMustHave:
+  - Summon
+  removedCards: []
+  minionFiguresAvailable: 4
+  handLimit: 5
+  pointsPerRound: 1
+  cardsPerRound: 1
+  victoryCondition: 1
+  roundLimit: 10
