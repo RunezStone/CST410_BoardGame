@@ -9,13 +9,12 @@ public class RageCard : ActionCard
 
     void Reset() { points = 1; }
 
+    // R-26: Rage cannot be played while Rage is active.
+    protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
+        Convergence.Rules.Rulings.RageNotActive(p.GetComponent<RageEffect>() != null);
+
     public override void InitiateAction(PlayerManager player)
     {
-        if (player.GetComponent<RageEffect>() != null)
-        {
-            Debug.Log($"{player.name} is already raging.");
-            return;
-        }
         if (!TrySpend(player)) return;
 
         player.gameObject.AddComponent<RageEffect>().Begin(player, damageBonus, movementBonus, durationTurns);

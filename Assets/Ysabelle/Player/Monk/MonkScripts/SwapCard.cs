@@ -11,19 +11,23 @@ public class SwapCard : ActionCard
 
     void Reset() { points = 1; }
 
+    // R-15: a Frozen Monk cannot swap.
+    protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
+        Convergence.Rules.Rulings.NotFrozen(p.name, p.IsFrozen, "swap");
+
     public override void InitiateAction(PlayerManager player)
     {
         List<Space> spaces = new List<Space>();
 
         foreach (PlayerManager p in Object.FindObjectsByType<PlayerManager>(FindObjectsSortMode.None))
         {
-            if (p == player || !player.IsAllyOf(p) || p.currSpace == null || p.playerData.IsDead) continue;
+            if (p == player || !player.IsAllyOf(p) || p.currSpace == null || p.playerData.IsDead || p.IsFrozen) continue;   // R-15: a Frozen ally is not offered
             if (range > 0 && !InRange(player.currSpace, p.currSpace)) continue;
             spaces.Add(p.currSpace);
         }
 
-        if (spaces.Count == 0) { Debug.Log("No teammate to swap with."); return; }
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        if (spaces.Count == 0) { RuleRefusals.Show("R-22", "Swap needs an ally who is standing and not Frozen."); return; }
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
     }
 
     bool InRange(Space a, Space b)
@@ -36,8 +40,8 @@ public class SwapCard : ActionCard
     private void OnTargetChosen(Space space, PlayerManager player)
     {
         PlayerManager ally = FindCharacterOn(space, player);
-        if (!player.IsAllyOf(ally)) { Debug.Log("Swap only works with teammates."); return; }
-        if (player.IsFrozen || ally.IsFrozen) { Debug.Log("A frozen character can't be swapped."); return; }   // free
+        if (RuleRefusals.Show(Convergence.Rules.Rulings.HelpTarget("Swap", player.IsAllyOf(ally) && ally != player, "an ally"))) return;
+        if (RuleRefusals.Show(Convergence.Rules.Rulings.NotFrozen(ally.name, ally.IsFrozen, "be swapped"))) return;   // free
         if (!TrySpend(player)) return;
 
         player.SwapPlaces(ally);

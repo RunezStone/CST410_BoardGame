@@ -35,7 +35,7 @@ public class SurgeCard : ActionCard
             return;
         }
 
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
     }
 
     private void OnTargetChosen(Space space, PlayerManager caster)

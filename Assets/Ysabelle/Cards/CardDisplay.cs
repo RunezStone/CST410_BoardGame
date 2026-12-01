@@ -25,8 +25,44 @@ public class CardDisplay : MonoBehaviour
     CardView view;
     Image ownImage;
 
+    // ---------------- Build 7: legal-or-not, shown on the card ----------------
+    // A card that cannot be played right now (wrong turn, no action left, too few points, Meditation at full HP...)
+    // is dimmed and badged with the rule id. It stays clickable on purpose: a click is a direct attempt,
+    // and ActionCard.Play refuses it with the same rule on screen.
+    ActionCard shown;
+    System.Func<PlayerManager> owner;
+    CanvasGroup group;
+    TextMeshProUGUI badge;
+    float nextCheck;
+
+    public void SetOwner(System.Func<PlayerManager> who) => owner = who;
+
+    void Update()
+    {
+        if (shown == null || owner == null || Time.unscaledTime < nextCheck) return;
+        nextCheck = Time.unscaledTime + 0.2f;
+        PlayerManager p = owner();
+        var refusal = p != null ? shown.WhyNot(p) : null;
+        if (group == null) { group = GetComponent<CanvasGroup>(); if (group == null) group = gameObject.AddComponent<CanvasGroup>(); }
+        group.alpha = refusal == null ? 1f : 0.45f;
+        if (badge == null)
+        {
+            var go = new GameObject("Rule badge (Build 7)", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f); rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(0f, 26f); rt.anchoredPosition = new Vector2(0f, 2f);
+            badge = go.AddComponent<TextMeshProUGUI>();
+            badge.fontSize = 18; badge.fontStyle = FontStyles.Bold; badge.alignment = TextAlignmentOptions.Center;
+            badge.color = new Color(1f, 0.35f, 0.3f); badge.raycastTarget = false;
+        }
+        badge.text = refusal == null ? "" : $"not legal: {refusal.ruleId} {refusal.Rule?.title}";
+    }
+
     public void Show(ActionCard card)
     {
+        shown = card;
+        nextCheck = 0f;
         CardData face = card != null ? card.face : null;
         if (face == null || !EnsureView())
         {

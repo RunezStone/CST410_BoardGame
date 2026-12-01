@@ -27,6 +27,7 @@ public class CardUIManager : MonoBehaviour
         {
             int index = i;
             cardDisplays[i].myButton.onClick.AddListener(() => UseCard(index));
+            cardDisplays[i].SetOwner(() => CurrentPlayer);   // Build 7: dim cards that are not legal right now
         }
     }
 
