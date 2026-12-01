@@ -44,32 +44,20 @@ For each scenario `Build5_SmokeRun.txt` checks that the scene loads with that sc
 
 - **Steal is in the table's Villain deck but not in the code.** Open Field says "the Steal card is removed from the Villain deck (6 cards)", but the Unity Villain only has Summon, Eldritch Blast and Short Rest in its inventory, and Steal has never been built. We kept it as configuration rather than a special case: `removedCards: [Steal]` on Open Field, which is harmless until Steal exists. The smoke run also shows that the Villain draws only 2 extra cards instead of 3 because its deck is short.
 - **Players choose at the table; the code needs a rule.** At the table, heroes pick their own pads, and each hero picks which 2 of its 4 drawn cards to keep. The asset fixes a default pad assignment (Fighter A, Monk B, Wizard C, Cleric D), and the code keeps the first cards drawn. A keep/discard choice screen would be a later feature.
-- **Character numbers in `GamePlay.unity` don't match the GDD statistics table.** Every figure has 20 HP (the GDD says Fighter 30, Monk 24, Cleric 24, Wizard 18, Villain 40), and the Wizard and Cleric have 6 max points instead of 3. Scenarios say "starts at its maximum action points (Fighter 3, Monk 4, Cleric 3, Wizard 3)". The code does start everyone at their maximum, but those maximums come from the scene. [TEAM: fix the `PlayerData` values or say why.]
+- **Character numbers in `GamePlay.unity` don't match the GDD statistics table.** Every figure has 20 HP (the GDD says Fighter 30, Monk 24, Cleric 24, Wizard 18, Villain 40), and the Wizard and Cleric have 6 max points instead of 3. Scenarios say "starts at its maximum action points (Fighter 3, Monk 4, Cleric 3, Wizard 3)". The code does start everyone at their maximum, but those maximums come from the scene.
 - **Turn order.** The table rolls a d20 to set turn order. The scene still uses its list order (Fighter, Warlock, Monk, Wizard, Cleric). That isn't a scenario dial, so it was left for now.
 
 ## Credit note
 
 - **Unity 6.6 (6000.6.0f1)** and its built-in packages (uGUI/TextMesh Pro, Input System, Test Framework). Scenario Select is built from uGUI and TextMesh Pro components; tile pieces are Unity primitive shapes.
 - **QuickOutline** (`Assets/QuickOutline`), Chris Nolet, Unity Asset Store (free), MIT license (carried over).
-- **Hand Painted Grass Texture** (`Assets/Art/Textures/Hand Painted Grass  Texture`), Unity Asset Store (carried over). [TEAM: confirm publisher]
+- **Hand Painted Grass Texture** (`Assets/Art/Textures/Hand Painted Grass  Texture`), Unity Asset Store (carried over).
 - **Claude Code (Anthropic)** helped draft the Build 5 scripts in `Assets/Ysabelle/Build5/` and the changes to `TileManager`, `Space`, `GameManager`, `CardInventory`, `MinionManager`, `PlayerManager` and `GameUIManager`; the team reviewed, tested and owns the result.
 - Scenario values come from the team's own GDD v5.0 Part 5 and Index Cards Padlet.
-- [TEAM: add any tutorials, forum snippets or sample code used this week]
 
 ## Contribution note
 
-[TEAM: one sentence each, naming branches / scripts / assets. Edit before submitting.]
-
 - **Ysabelle Trinidad** — Build 5 scenario system on branch `build-5-scenarios`: `ScenarioConfig`, `BoardDefinition`, the five scenario assets, `ScenarioSelectMenu` and the ScenarioSelect scene, the scenario-driven `GameManager`/`TileManager` rebuild, the smoke run, and the merge to `main` with the `build-5` tag.
-- **Jacob Napoles** — Start Screen scene (`Assets/Jacob/Start Screen.unity`, now leads to Scenario Select); [this week: …]
-- **Jorge Salzar** — [this week: scenarios / foam-board repair at the table …]
-- **Gabriel Veltri** — original board code (`Assets/Scripts/TileManager.cs`, `Space.cs`), rebuilt this week for the repaired board; [this week: …]
-
-## Video outline (3–5 min)
-
-1. Start Screen → Scenario Select: show the five scenarios in teaching order and their papermaps (0:00–0:45).
-2. Play The Last Bridge: river, bridge chokepoint at (4,7), rocks, pads A–D, round marker "Round 1 / 12" (0:45–1:45).
-3. Back out and play Ambush at the Ford: split corners and the Villain at (4,9). Same code, different asset (1:45–2:30).
-4. Open a scenario asset in the Inspector: point out the five dials and that a new scenario is a new asset (2:30–3:15).
-5. What broke (hard-coded positions, white repaint, bush blocking lines) and the disagreement (Steal / table choices) (3:15–4:15).
-6. `Build5_SmokeRun.txt`: all five load, render, and run a full round (4:15–4:45).
+- **Jacob Napoles** — Start Screen scene (`Assets/Jacob/Start Screen.unity`, now leads to Scenario Select).
+- **Jorge Salzar** — physical prototype work at the table: the five scenarios and the foam-board repair.
+- **Gabriel Veltri** — original board code (`Assets/Scripts/TileManager.cs`, `Space.cs`), rebuilt this week for the repaired board.
