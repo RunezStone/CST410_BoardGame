@@ -37,7 +37,8 @@ public class GameManager : MonoBehaviour
     public bool GameReady => gameReady;
     public ScenarioConfig Scenario => scenario;
     public int Round => round;
-    public bool IsOver => gameOver;
+    // Build 7 (R-07): over the moment a win condition is met, even in the middle of a turn, not only at the Check.
+    public bool IsOver => gameOver || (gameReady && IsGameOver());
     public PlayerManager CurrentPlayer => currentPlayer;
     public int TurnsStarted => turnsStarted;
     public string ResultText { get; private set; } = "";
@@ -256,6 +257,13 @@ public class GameManager : MonoBehaviour
             if (p.Inventory != null) p.Inventory.Draw(scenario.cardsPerRound, wholeDeckInHand ? 0 : scenario.handLimit);
         }
         GameLog.Action($"End of round {round}: everyone regains {scenario.pointsPerRound} point and draws {scenario.cardsPerRound} card.");
+    }
+
+    // Build 7 (R-07): the moment a win condition is met, the turn in progress ends; the loop then declares the result.
+    void Update()
+    {
+        if (gameReady && !gameOver && currentPlayer != null && currentPlayer.IsTurn && IsGameOver())
+            currentPlayer.EndTurn();
     }
 
     // Hook a shared End Turn button's OnClick to this
