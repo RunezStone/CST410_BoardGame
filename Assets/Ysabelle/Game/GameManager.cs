@@ -86,6 +86,7 @@ public class GameManager : MonoBehaviour
     void SetUpFigures()
     {
         if (gameUIManager != null) gameUIManager.SetScenario(scenario);
+        HelpDownedAllyButton.Ensure(this);
 
         foreach (PlayerManager player in new List<PlayerManager>(players))
         {
@@ -116,6 +117,7 @@ public class GameManager : MonoBehaviour
             else RuleRefusals.Show(Convergence.Rules.Rulings.TrackerStart(player.name, data.hitPoints, data.maxHitPoints,
                      data.actionPoints, start.startingPoints < 0 ? data.maxActionPoints : data.actionPoints));
 
+            if (player.team == Team.HERO && !player.isMinion) HelpDownedAllyButton.GiveTo(player);   // Build 7: R-29
             CardInventory inventory = player.Inventory;
             if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain, wholeDeckInHand);
             else Debug.LogWarning($"{player.name} has no CardInventory; opening hand skipped.");
