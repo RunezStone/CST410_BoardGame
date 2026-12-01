@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EldritchBlastCard
   cardName: Eldritch Blast
   cardDescription: Attack one character within range 7 for 1d12. Ignores walls and characters in between.
+  face: {fileID: 11400000, guid: 13526cecb5f4c364388dec25ca02f673, type: 2}
   points: 0
   costsAction: 1
   range: 7

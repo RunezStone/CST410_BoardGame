@@ -62,6 +62,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -83,9 +88,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!136 &5100000000000000005
 CapsuleCollider:
@@ -147,6 +154,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   team: 1
+  role: 0
   isMinion: 1
   isTurn: 0
   hasMoved: 0
@@ -155,6 +163,8 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
+  selfReviveBeat: 10
+  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 0}
   playerData: {fileID: 5100000000000000006}
@@ -177,6 +187,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BiteCard
   cardName: Bite
   cardDescription: Attack one adjacent character for 2d4 damage.
+  face: {fileID: 11400000, guid: 105b10ae98632ca4ca2c0cd2c2642069, type: 2}
   points: 0
   costsAction: 1
   flatDamage: 0

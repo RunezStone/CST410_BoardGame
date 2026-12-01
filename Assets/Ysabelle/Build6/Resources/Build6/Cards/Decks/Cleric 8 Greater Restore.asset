@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0841fc196c526a4ab690d24574a743f, type: 3}
+  m_Name: Cleric 8 Greater Restore
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Greater Restore
+  cost: 2
+  character: 3
+  art: {fileID: 0}
+  type: 5
+  icons: 12000000100000000b000000i
+  effect: Roll 1d4; the Fighter, Monk or Wizard within range 4 regains that many action points.
+  cardNumber: 8
+  deckSize: 8
+  faceNumber: 0

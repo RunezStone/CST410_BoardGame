@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SummonCard
   cardName: Summon
   cardDescription: 'Summon 1d4 minions onto empty squares within range 4. Minions act on the Villain''s turn: each one moves and takes its own action (Bite). Max minions on the board = number of heroes on the board.'
+  face: {fileID: 11400000, guid: 47660970a21fbdc4db46a9439eb84b5c, type: 2}
   points: 4
   costsAction: 1
   range: 4

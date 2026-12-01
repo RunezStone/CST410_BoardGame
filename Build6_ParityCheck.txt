@@ -1,8 +1,8 @@
 Build 6 parity check: digital card and help panel against the table artifacts (GDD v6.0 Part 6)
-Unity 6000.6.0f1, 2026-12-01 13:19
+Unity 6000.6.0f1, 2026-12-01 13:37
 
 1. Card layout grid (template 63 x 88 mm, 10 px per mm)
-PASS  one card prefab exists: Assets/Ysabelle/Build6/Prefabs/CardView.prefab
+PASS  one card prefab exists: Assets/Ysabelle/Build6/Resources/Build6/CardView.prefab
 PASS  exactly one CardView prefab in the project (1)
 PASS  aspect 630:880 = 0.7159, paper 63:88 = 0.7159
 PASS  Zone 1 Name       at (3, 3) mm, 40 x 12 mm  (paper: (3, 3), 40 x 12)
@@ -34,16 +34,102 @@ PASS  #16 Icon_AlliesOnly      "Allies only"  256x256
 PASS  #17 Icon_HitsEveryone    "Hits everyone"  256x256
 PASS  #18 Icon_RestorePoints   "Restore points"  256x256
 
-3. The eight card faces, bound from Card assets
-PASS  8 card assets, faces 1-8
-PASS  1 Great Sword Attack  cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  FIGHTER  ·  1/6
-PASS  2 Rage                cost 1  BUFF    [Icon_Duration Icon_Damage Icon_Movement]  FIGHTER  ·  5/6
-PASS  3 Palm Strike         cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_Check Icon_Push]  MONK  ·  6/7
-PASS  4 Roundhouse Kick     cost 2  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_HitsEveryone]  MONK  ·  5/7
-PASS  5 Lightning Strike    cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range Icon_HitsEveryone]  WIZARD  ·  5/7
-PASS  6 Heal                cost 1  HEAL    [Icon_Heal Icon_AlliesOnly Icon_Range]  CLERIC  ·  2/8
-PASS  7 Judgement           cost 1  CONTROL [Icon_Range Icon_Check Icon_Duration]  CLERIC  ·  5/8
-PASS  8 Force Blast         cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Line Icon_Push]  VILLAIN  ·  2/7
+3. Card assets bound into the one prefab (the eight workshop faces first, then the rest of every deck)
+PASS  8 workshop face assets, faces 1-8
+PASS  36 card assets in all: the 36 action cards of Appendix A (35 in the five decks + Bite)
+PASS  1 Great Sword Attack     cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  FIGHTER  ·  1/6
+PASS  2 Rage                   cost 1  BUFF    [Icon_Duration Icon_Damage Icon_Movement]  FIGHTER  ·  5/6
+PASS  3 Palm Strike            cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_Check Icon_Push]  MONK  ·  6/7
+PASS  4 Roundhouse Kick        cost 2  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_HitsEveryone]  MONK  ·  5/7
+PASS  5 Lightning Strike       cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range Icon_HitsEveryone]  WIZARD  ·  5/7
+PASS  6 Heal                   cost 1  HEAL    [Icon_Heal Icon_AlliesOnly Icon_Range]  CLERIC  ·  2/8
+PASS  7 Judgement              cost 1  CONTROL [Icon_Range Icon_Check Icon_Duration]  CLERIC  ·  5/8
+PASS  8 Force Blast            cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Line Icon_Push]  VILLAIN  ·  2/7
+PASS  - Second Wind            cost 1  HEAL    [Icon_Heal]  FIGHTER  ·  2/6
+PASS  - Tactical Shift         cost 1  MOVE    [Icon_Teleport Icon_Range]  FIGHTER  ·  3/6
+PASS  - Bow Shot               cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Line]  FIGHTER  ·  4/6
+PASS  - Secret Sword Technique cost 3  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  FIGHTER  ·  6/6
+PASS  - Unarmed Strike         cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  MONK  ·  1/7
+PASS  - Defensive Stance       cost 1  BUFF    [Icon_Duration Icon_Defense]  MONK  ·  2/7
+PASS  - Stunning Strike        cost 1  CONTROL [Icon_Adjacent Icon_Check]  MONK  ·  3/7
+PASS  - Meditation             cost 1  HEAL    [Icon_Heal]  MONK  ·  4/7
+PASS  - Swap                   cost 1  MOVE    [Icon_Teleport Icon_AlliesOnly]  MONK  ·  7/7
+PASS  - Spitfire Cantrip       cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range]  WIZARD  ·  1/7
+PASS  - Acid Lick              cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range]  WIZARD  ·  2/7
+PASS  - Misty Step             cost 1  MOVE    [Icon_Teleport Icon_Range]  WIZARD  ·  3/7
+PASS  - Bubble Beam            cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Line Icon_Push Icon_HitsEveryone]  WIZARD  ·  4/7
+PASS  - Ribbit                 cost 3  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_HitsEveryone]  WIZARD  ·  6/7
+PASS  - Surge                  cost 1  SUPPORT [Icon_Damage Icon_AlliesOnly Icon_Range Icon_Duration]  WIZARD  ·  7/7
+PASS  - Staff Strike           cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  CLERIC  ·  1/8
+PASS  - Mass Heal              cost 3  HEAL    [Icon_Heal Icon_AlliesOnly]  CLERIC  ·  3/8
+PASS  - Haste                  cost 0  SUPPORT [Icon_Movement Icon_Actions Icon_AlliesOnly Icon_Range Icon_Duration]  CLERIC  ·  4/8
+PASS  - Beacon of Hope         cost 1  SUPPORT [Icon_Damage Icon_AlliesOnly Icon_Range Icon_Duration]  CLERIC  ·  6/8
+PASS  - Restore                cost 0  SUPPORT [Icon_RestorePoints Icon_AlliesOnly Icon_Range]  CLERIC  ·  7/8
+PASS  - Greater Restore        cost 2  SUPPORT [Icon_RestorePoints Icon_AlliesOnly Icon_Range]  CLERIC  ·  8/8
+PASS  - Eldritch Blast         cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range]  VILLAIN  ·  1/7
+PASS  - Short Rest             cost 0  BUFF    [Icon_RestorePoints]  VILLAIN  ·  3/7
+PASS  - Summon (Must Have)     cost 4  SUMMON  [Icon_Range]  VILLAIN  ·  4/7
+PASS  - Absorb                 cost 2  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_Heal Icon_HitsEveryone]  VILLAIN  ·  5/7
+PASS  - Shadow Veil            cost 1  MOVE    [Icon_Teleport Icon_Range]  VILLAIN  ·  6/7
+PASS  - Steal                  cost 2  CONTROL [Icon_Duration]  VILLAIN  ·  7/7
+PASS  - Bite                   cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  MINION  ·  1/1
+
+3b. Icon appearances on the action cards against the icon sheet's appearance table (GDD §6.2)
+PASS  Icon_HitPoints       on 0 (table: 0)
+PASS  Icon_Defense         on 1 (table: 1)
+PASS  Icon_Movement        on 2 (table: 2)
+PASS  Icon_Actions         on 1 (table: 1)
+PASS  Icon_ActionPoint     on 38 (table: 38)
+PASS  Icon_AttackRoll      on 16 (table: 16)
+PASS  Icon_Check           on 3 (table: 3)
+PASS  Icon_Damage          on 19 (table: 19)
+PASS  Icon_Heal            on 5 (table: 5)
+PASS  Icon_Adjacent        on 10 (table: 10)
+PASS  Icon_Range           on 15 (table: 15)
+PASS  Icon_Line            on 3 (table: 3)
+PASS  Icon_Push            on 3 (table: 3)
+PASS  Icon_Teleport        on 4 (table: 4)
+PASS  Icon_Duration        on 7 (table: 7)
+PASS  Icon_AlliesOnly      on 8 (table: 8)
+PASS  Icon_HitsEveryone    on 5 (table: 5)
+PASS  Icon_RestorePoints   on 3 (table: 3)
+
+3c. In-game hand: every card prefab is linked to its Card asset, so the hand draws it with CardView
+PASS  BeaconOfHopeCard           -> Beacon of Hope
+PASS  GreaterRestoreCard         -> Greater Restore
+PASS  HasteCard                  -> Haste
+PASS  HealCard                   -> Heal
+PASS  JudgementCard              -> Judgement
+PASS  MassHealCard               -> Mass Heal
+PASS  RestoreCard                -> Restore
+PASS  StaffStrikeCard            -> Staff Strike
+PASS  BowShotCard                -> Bow Shot
+PASS  GreatSwordAttack           -> Great Sword Attack
+PASS  RageCard                   -> Rage
+PASS  SecondWindCard             -> Second Wind
+PASS  SecretSwordTechniqueCard   -> Secret Sword Technique
+PASS  TacticalShiftCard          -> Tactical Shift
+PASS  DefensiveStanceCard        -> Defensive Stance
+PASS  MeditationCard             -> Meditation   (code calls it "Mediation")
+PASS  PalmStrikeCard             -> Palm Strike
+PASS  RoundhouseKickCard         -> Roundhouse Kick
+PASS  StunningStrikeCard         -> Stunning Strike
+PASS  SwapCard                   -> Swap
+PASS  UnarmedStrikeCard          -> Unarmed Strike
+PASS  AbsorbCard                 -> Absorb
+PASS  EldritchBlastCard          -> Eldritch Blast
+PASS  ForceBlastCard             -> Force Blast
+PASS  ShadowVeilCard             -> Shadow Veil
+PASS  ShortRestCard              -> Short Rest
+PASS  SummonCard                 -> Summon (Must Have)   (code calls it "Summon")
+PASS  BiteCard                   -> Bite
+PASS  AcidLickCard               -> Acid Lick
+PASS  BubbleBeamCard             -> Bubble Beam
+PASS  LightningStrikeCard        -> Lightning Strike
+PASS  MistyStepCard              -> Misty Step   (code calls it "Hoppy Step")
+PASS  SpitfireCantripCard        -> Spitfire Cantrip
+PASS  SurgeCard                  -> Surge
+PASS  CardDisplay can load the CardView prefab from Resources
 
 4. Help panel = player aid
 PASS  every line fits its box and sits inside the panel at 1920 x 1080, no scrolling

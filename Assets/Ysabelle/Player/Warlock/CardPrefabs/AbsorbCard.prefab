@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AbsorbCard
   cardName: Absorb
   cardDescription: Drain 1d6 HP from each character on the 8 squares around you (roll separately for each). Enemies need an attack roll; allies (minions) don't. The Villain heals the total drained.
+  face: {fileID: 11400000, guid: 3f1f226aa0972eb4cbfaae5e904b5ec7, type: 2}
   points: 2
   costsAction: 1
   drainDieSides: 6

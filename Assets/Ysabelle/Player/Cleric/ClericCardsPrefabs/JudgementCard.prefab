@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JudgementCard
   cardName: Judgement
   cardDescription: One enemy within range 6 makes a Constitution check. Below 13, it cannot Move or Reposition for 2 of its turns.
+  face: {fileID: 11400000, guid: ba11b710d0e127c4e9791224762b44f1, type: 2}
   points: 1
   costsAction: 1
   range: 6
