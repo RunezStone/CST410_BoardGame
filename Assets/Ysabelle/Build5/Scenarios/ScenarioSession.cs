@@ -12,6 +12,11 @@ public static class ScenarioSession
     // Set by the select screen; read by GameManager. Null when GamePlay is played directly from the editor.
     public static ScenarioConfig Selected;
 
+    // This project has "Reload Domain" off in Enter Play Mode Options, so statics survive between Play sessions.
+    // Clear the choice at the start of every Play session (the select screen sets it again before GamePlay loads).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnPlay() => Selected = null;
+
     // All scenario assets, in teaching order (GDD 5.4).
     public static List<ScenarioConfig> All()
     {
