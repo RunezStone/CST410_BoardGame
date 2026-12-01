@@ -36,31 +36,37 @@ MonoBehaviour:
     openingDraw: 4
     cardsKept: 2
     startingPoints: -1
+    movementOverride: -1
   - role: 2
     padLabel: B
     square: {x: 2, y: 0}
     openingDraw: 4
     cardsKept: 3
     startingPoints: -1
+    movementOverride: -1
   - role: 4
     padLabel: C
     square: {x: 7, y: 0}
     openingDraw: 4
     cardsKept: 3
     startingPoints: -1
+    movementOverride: -1
   - role: 3
     padLabel: D
     square: {x: 0, y: 0}
     openingDraw: 4
     cardsKept: 4
     startingPoints: -1
+    movementOverride: -1
   - role: 5
     padLabel: V
     square: {x: 4, y: 13}
     openingDraw: 3
     cardsKept: 3
     startingPoints: -1
+    movementOverride: -1
   startingMinions: []
+  collectables: []
   villainMustHave:
   - Summon
   removedCards: 

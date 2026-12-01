@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc900b2ecd914a2bb25196512309ae50, type: 3}
+  m_Name: Obstacle Course
+  m_EditorClassIdentifier: 
+  displayName: Obstacle Course
+  description: 'The Fighter runs a maze built from the board tiles (rock and house walls, bushes, a river with two bridges) and hunts down 10 collectables hidden in its pockets. Move 4 squares a turn; a collectable is picked up by ending a move on its square.'
+  experience: Scavenger hunt
+  leadDial: Map shape
+  fourWords: Ten coins, one maze.
+  teachingOrder: 6
+  rank: 0
+  playerCount: 1
+  board: {fileID: 11400000, guid: aa01057814464a9192422f95dd171971, type: 2}
+  tiles:
+  - type: 3
+    square: {x: 1, y: 13}
+  - type: 3
+    square: {x: 2, y: 13}
+  - type: 3
+    square: {x: 3, y: 13}
+  - type: 3
+    square: {x: 4, y: 13}
+  - type: 3
+    square: {x: 6, y: 13}
+  - type: 3
+    square: {x: 7, y: 13}
+  - type: 3
+    square: {x: 8, y: 13}
+  - type: 3
+    square: {x: 4, y: 12}
+  - type: 3
+    square: {x: 8, y: 12}
+  - type: 3
+    square: {x: 0, y: 11}
+  - type: 3
+    square: {x: 1, y: 11}
+  - type: 3
+    square: {x: 2, y: 11}
+  - type: 3
+    square: {x: 4, y: 11}
+  - type: 3
+    square: {x: 5, y: 11}
+  - type: 3
+    square: {x: 6, y: 11}
+  - type: 3
+    square: {x: 8, y: 11}
+  - type: 4
+    square: {x: 2, y: 10}
+  - type: 4
+    square: {x: 6, y: 10}
+  - type: 4
+    square: {x: 2, y: 9}
+  - type: 4
+    square: {x: 3, y: 9}
+  - type: 4
+    square: {x: 4, y: 9}
+  - type: 4
+    square: {x: 6, y: 9}
+  - type: 4
+    square: {x: 7, y: 9}
+  - type: 4
+    square: {x: 8, y: 9}
+  - type: 3
+    square: {x: 9, y: 9}
+  - type: 5
+    square: {x: 1, y: 6}
+  - type: 5
+    square: {x: 8, y: 8}
+  - type: 1
+    square: {x: 0, y: 7}
+  - type: 1
+    square: {x: 1, y: 7}
+  - type: 1
+    square: {x: 2, y: 7}
+  - type: 2
+    square: {x: 3, y: 7}
+  - type: 1
+    square: {x: 4, y: 7}
+  - type: 1
+    square: {x: 5, y: 7}
+  - type: 1
+    square: {x: 6, y: 7}
+  - type: 1
+    square: {x: 7, y: 7}
+  - type: 2
+    square: {x: 8, y: 7}
+  - type: 1
+    square: {x: 9, y: 7}
+  - type: 5
+    square: {x: 0, y: 5}
+  - type: 5
+    square: {x: 1, y: 5}
+  - type: 4
+    square: {x: 3, y: 5}
+  - type: 4
+    square: {x: 4, y: 5}
+  - type: 4
+    square: {x: 5, y: 5}
+  - type: 4
+    square: {x: 6, y: 5}
+  - type: 5
+    square: {x: 8, y: 5}
+  - type: 5
+    square: {x: 9, y: 5}
+  - type: 4
+    square: {x: 3, y: 4}
+  - type: 4
+    square: {x: 6, y: 4}
+  - type: 3
+    square: {x: 1, y: 3}
+  - type: 3
+    square: {x: 2, y: 3}
+  - type: 4
+    square: {x: 3, y: 3}
+  - type: 4
+    square: {x: 6, y: 3}
+  - type: 3
+    square: {x: 7, y: 3}
+  - type: 3
+    square: {x: 8, y: 3}
+  - type: 3
+    square: {x: 8, y: 2}
+  - type: 3
+    square: {x: 1, y: 1}
+  - type: 3
+    square: {x: 2, y: 1}
+  - type: 3
+    square: {x: 3, y: 1}
+  - type: 3
+    square: {x: 6, y: 1}
+  - type: 3
+    square: {x: 8, y: 1}
+  chokepoint: {x: -1, y: -1}
+  starts:
+  - role: 1
+    padLabel: S
+    square: {x: 4, y: 0}
+    openingDraw: 0
+    cardsKept: 0
+    startingPoints: -1
+    movementOverride: 4
+  startingMinions: []
+  collectables:
+  - {x: 2, y: 14}
+  - {x: 8, y: 14}
+  - {x: 9, y: 12}
+  - {x: 0, y: 10}
+  - {x: 4, y: 8}
+  - {x: 9, y: 6}
+  - {x: 0, y: 4}
+  - {x: 5, y: 4}
+  - {x: 9, y: 2}
+  - {x: 0, y: 0}
+  villainMustHave: []
+  removedCards: []
+  minionFiguresAvailable: 0
+  handLimit: 5
+  pointsPerRound: 0
+  cardsPerRound: 0
+  victoryCondition: 2
+  roundLimit: 40
