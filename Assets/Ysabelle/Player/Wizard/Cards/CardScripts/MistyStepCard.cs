@@ -21,6 +21,6 @@ public class MistyStepCard : ActionCard
         if (player.IsFrozen) return;
         if (!TrySpend(player)) return;
         player.Teleport(space);
-        Debug.Log($"{player.name} misty-steps to [{space.id[0]}, {space.id[1]}].");
+        GameLog.Action($"{player.name} misty-steps to [{space.id[0]}, {space.id[1]}].");
     }
 }

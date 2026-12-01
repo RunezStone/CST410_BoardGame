@@ -27,7 +27,7 @@ public class RoundhouseKickCard : ActionCard
         if (targets.Count == 0) { Debug.Log("Nobody close enough to kick."); return; }   // free
         if (!TrySpend(player)) return;
 
-        Debug.Log($"{player.name} spins into a roundhouse kick!");
+        GameLog.Action($"{player.name} spins into a roundhouse kick!");
         ResolveAreaAttack(player, targets, flatDamage, damageDieSides, damageDiceCount);
     }
 }

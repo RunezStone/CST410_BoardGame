@@ -49,17 +49,21 @@ public class GameManager : MonoBehaviour
 
     IEnumerator GameLoop()
     {
-        while (!SomeoneDead())
+        while (!IsGameOver())
         {
             foreach (var player in players)
             {
+                // Downed heroes still get their turn: PlayerTurn starts it with a self-revive roll.
+                // Anyone else at 0 HP (shouldn't happen: the Villain ends the game) is skipped.
+                if (player.playerData.IsDead && !ReviveCard.CanBeRevived(player)) continue;
+
                 currentPlayer = player;
                 gameUIManager.ChangePlayerTurnDisplay(player.gameObject.name);
 
                 // Waits here until this player presses End Turn (PlayerTurn shows/hides its own UI)
                 yield return StartCoroutine(player.PlayerTurn());
 
-                if (SomeoneDead()) break;
+                if (IsGameOver()) break;
 
                 // Minions act as part of the Villain's turn, right after the Villain ends it.
                 // They aren't in `players`, so a minion dying never ends the game.
@@ -69,15 +73,15 @@ public class GameManager : MonoBehaviour
                     {
                         currentPlayer = minion;   // so the shared End Turn button ends the minion's turn
                         gameUIManager.ChangePlayerTurnDisplay(minion.gameObject.name);
-                    }, SomeoneDead));
+                    }, IsGameOver));
 
-                    if (SomeoneDead()) break;
+                    if (IsGameOver()) break;
                 }
             }
         }
 
         currentPlayer = null;
-        Debug.Log("Game over");   // replace with your game-over screen
+        GameLog.Action(VillainDefeated() ? "Game over: the Heroes win!" : "Game over: the Villain wins!");   // replace with your game-over screen
     }
 
     // Hook a shared End Turn button's OnClick to this
@@ -87,12 +91,26 @@ public class GameManager : MonoBehaviour
             currentPlayer.EndTurn();
     }
 
-    bool SomeoneDead()
+    // Heroes win the instant the Villain hits 0 HP (minions don't matter, no revive).
+    // Villain wins only when every hero is at 0 HP at the same time.
+    bool IsGameOver() => VillainDefeated() || AllHeroesDown();
+
+    bool VillainDefeated()
     {
         foreach (var player in players)
-        {
-            if (player.playerData.hitPoints <= 0) return true;
-        }
+            if (player.team == Team.VILLAIN && !player.isMinion && player.playerData.IsDead) return true;
         return false;
+    }
+
+    bool AllHeroesDown()
+    {
+        bool anyHero = false;
+        foreach (var player in players)
+        {
+            if (player.team != Team.HERO) continue;
+            anyHero = true;
+            if (!player.playerData.IsDead) return false;
+        }
+        return anyHero;
     }
 }

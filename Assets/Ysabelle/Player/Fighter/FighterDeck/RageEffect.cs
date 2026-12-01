@@ -25,7 +25,7 @@ public class RageEffect : MonoBehaviour, ITurnEffect
         player.playerData.movement += movementBonus;
         player.RefreshMovementSpaces();   // +1 square right away if they haven't moved yet
 
-        Debug.Log($"{player.name} is raging for {turnsLeft} turns!");
+        GameLog.Action($"{player.name} is raging for {turnsLeft} turns!");
     }
 
     public void OnTurnStart() { }
@@ -40,7 +40,7 @@ public class RageEffect : MonoBehaviour, ITurnEffect
     {
         player.playerData.damageBonus -= damageBonus;
         player.playerData.movement -= movementBonus;
-        Debug.Log($"{player.name}'s rage fades.");
+        GameLog.Action($"{player.name}'s rage fades.");
         Destroy(this);
     }
 }

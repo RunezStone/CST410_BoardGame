@@ -14,7 +14,7 @@ public class FrozenEffect : MonoBehaviour, ITurnEffect
         FrozenEffect effect = target.GetComponent<FrozenEffect>();
         if (effect == null) effect = target.gameObject.AddComponent<FrozenEffect>();
         effect.turnsLeft = Mathf.Max(effect.turnsLeft, turns);
-        Debug.Log($"{target.name} is frozen for {effect.turnsLeft} of their turn(s).");
+        GameLog.Action($"{target.name} is frozen for {effect.turnsLeft} of their turn(s).");
         return effect;
     }
 
@@ -26,7 +26,7 @@ public class FrozenEffect : MonoBehaviour, ITurnEffect
     public void OnTurnEnd()
     {
         if (turnsLeft > 0) return;
-        Debug.Log($"{name} thaws out.");
+        GameLog.Action($"{name} thaws out.");
         Destroy(this);
     }
 }

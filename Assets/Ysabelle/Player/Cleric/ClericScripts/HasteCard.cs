@@ -31,6 +31,6 @@ public class HasteCard : ActionCard
         if (!TrySpend(caster)) return;
 
         StatModifierEffect.Apply(target, "Haste", durationTurns, movement: movementBonus, actions: extraActions);
-        Debug.Log($"{caster.name} hastes {target.name}: +{movementBonus} movement, +{extraActions} action per turn.");
+        GameLog.Action($"{caster.name} hastes {target.name}: +{movementBonus} movement, +{extraActions} action per turn.");
     }
 }

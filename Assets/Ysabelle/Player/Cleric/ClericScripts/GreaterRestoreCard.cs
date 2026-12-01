@@ -30,7 +30,7 @@ public class GreaterRestoreCard : ActionCard
         RollDice(restoreDiceCount, restoreDieSides, roll =>
         {
             int gained = d.RestorePoints(roll);
-            Debug.Log($"{caster.name} greater-restores {target.name}: rolled {roll}, +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
+            GameLog.Action($"{caster.name} greater-restores {target.name}: rolled {roll}, +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
         });
     }
 }

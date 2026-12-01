@@ -22,7 +22,7 @@ public class SecondWindCard : ActionCard
         RollDice(healDiceCount, healDieSides, roll =>
         {
             int healed = player.playerData.Heal(roll + flat);
-            Debug.Log($"{player.name} used Second Wind: +{healed} HP ({player.playerData.hitPoints} HP).");
+            GameLog.Action($"{player.name} used Second Wind: +{healed} HP ({player.playerData.hitPoints} HP).");
         });
     }
 }

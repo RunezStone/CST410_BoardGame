@@ -25,7 +25,7 @@ public class RibbitCard : ActionCard
         if (targets.Count == 0) { Debug.Log("Nobody close enough to hear the croak."); return; }   // free
         if (!TrySpend(player)) return;
 
-        Debug.Log($"{player.name} lets out a deafening RIBBIT!");
+        GameLog.Action($"{player.name} lets out a deafening RIBBIT!");
         ResolveAreaAttack(player, targets, flatDamage, damageDieSides, damageDiceCount);
     }
 }

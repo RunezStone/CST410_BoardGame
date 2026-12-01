@@ -33,7 +33,7 @@ public class HealCard : ActionCard
         RollDice(healDiceCount, healDieSides, roll =>
         {
             int healed = target.playerData.Heal(roll + flat);
-            Debug.Log($"{caster.name} heals {target.name}: +{healed} HP ({target.playerData.hitPoints} HP).");
+            GameLog.Action($"{caster.name} heals {target.name}: +{healed} HP ({target.playerData.hitPoints} HP).");
         });
     }
 }

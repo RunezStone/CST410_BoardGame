@@ -27,6 +27,6 @@ public class RestoreCard : ActionCard
         if (!TrySpend(caster)) return;
 
         int gained = d.RestorePoints(pointsRestored);
-        Debug.Log($"{caster.name} restores {target.name}: +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
+        GameLog.Action($"{caster.name} restores {target.name}: +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
     }
 }

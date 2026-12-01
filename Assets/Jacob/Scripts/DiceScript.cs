@@ -57,7 +57,7 @@ public class DiceScript : MonoBehaviour
 
         value1 = values.Length > 0 ? values[0] : 0;
         value2 = values.Length > 1 ? values[1] : 0;
-        Debug.Log("Dice: " + string.Join(", ", values));
+        GameLog.Action("Dice: " + string.Join(", ", values));
 
         state = 2;
         StartCoroutine(ShowResultThenFinish());

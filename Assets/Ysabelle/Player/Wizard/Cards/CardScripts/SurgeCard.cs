@@ -46,6 +46,6 @@ public class SurgeCard : ActionCard
         if (!TrySpend(caster)) return;
 
         StatModifierEffect.Apply(target, "Surge", durationTurns, damage: damageBonus);
-        Debug.Log($"{caster.name} surges {target.name}: +{damageBonus} damage.");
+        GameLog.Action($"{caster.name} surges {target.name}: +{damageBonus} damage.");
     }
 }

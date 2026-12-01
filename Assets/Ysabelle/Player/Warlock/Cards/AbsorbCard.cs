@@ -46,7 +46,7 @@ public class AbsorbCard : ActionCard
         if (index >= targets.Count)
         {
             int healed = villain.playerData.Heal(totalTaken);
-            Debug.Log($"{villain.name} absorbs {totalTaken} HP and heals {healed} ({villain.playerData.hitPoints} HP).");
+            GameLog.Action($"{villain.name} absorbs {totalTaken} HP and heals {healed} ({villain.playerData.hitPoints} HP).");
             return;
         }
 

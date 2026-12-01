@@ -25,7 +25,7 @@ public class MeditationCard : ActionCard
         RollDice(count, healDieSides, roll =>
         {
             int healed = player.playerData.Heal(roll + flat);
-            Debug.Log($"{player.name} meditates: +{healed} HP ({player.playerData.hitPoints} HP).");
+            GameLog.Action($"{player.name} meditates: +{healed} HP ({player.playerData.hitPoints} HP).");
         });
     }
 }

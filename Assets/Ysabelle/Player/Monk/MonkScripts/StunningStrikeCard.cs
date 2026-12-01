@@ -31,7 +31,7 @@ public class StunningStrikeCard : ActionCard
             int total = d20 + con;
             bool resisted = total >= dc;
 
-            Debug.Log($"{target.name} constitution check: {d20} + {con} = {total} vs DC {dc} -> {(resisted ? "RESISTED" : "STUNNED")}");
+            GameLog.Action($"{target.name} constitution check: {d20} + {con} = {total} vs DC {dc} -> {(resisted ? "RESISTED" : "STUNNED")}");
             if (!resisted && target.GetComponent<StunEffect>() == null)
                 target.gameObject.AddComponent<StunEffect>();
         });

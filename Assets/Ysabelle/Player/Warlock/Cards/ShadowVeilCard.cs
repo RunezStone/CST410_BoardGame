@@ -21,6 +21,6 @@ public class ShadowVeilCard : ActionCard
         if (player.IsFrozen) return;
         if (!TrySpend(player)) return;
         player.Teleport(space);
-        Debug.Log($"{player.name} slips through the shadows to [{space.id[0]}, {space.id[1]}].");
+        GameLog.Action($"{player.name} slips through the shadows to [{space.id[0]}, {space.id[1]}].");
     }
 }

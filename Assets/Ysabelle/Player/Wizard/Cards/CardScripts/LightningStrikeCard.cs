@@ -75,7 +75,7 @@ public class LightningStrikeCard : ActionCard
 
             foreach (PlayerManager p in next)
             {
-                Debug.Log($"Lightning arcs to {p.name}!");
+                GameLog.Action($"Lightning arcs to {p.name}!");
                 ApplyDamage(caster, p, damage);
             }
             frontier = next;

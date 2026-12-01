@@ -21,6 +21,6 @@ public class TacticalShiftCard : ActionCard
         if (player.IsFrozen) return;
         if (!TrySpend(player)) return;
         player.Teleport(space);   // Teleport, not PlaceCharacter: the normal move is kept
-        Debug.Log($"{player.name} shifts to [{space.id[0]}, {space.id[1]}].");
+        GameLog.Action($"{player.name} shifts to [{space.id[0]}, {space.id[1]}].");
     }
 }

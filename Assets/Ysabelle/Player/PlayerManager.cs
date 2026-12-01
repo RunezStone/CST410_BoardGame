@@ -28,6 +28,12 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] int actionsPerTurn = 1;
     [SerializeField] int actionsLeft = 0;
 
+    [Header("Downed")]
+    [Tooltip("Self-revive at the start of a downed hero's turn succeeds when d20 + Con is HIGHER than this (rulebook: 10)")]
+    [SerializeField] int selfReviveBeat = 10;
+    [Tooltip("HP a hero comes back with after a successful self-revive (rulebook: 1)")]
+    [SerializeField] int selfReviveHp = 1;
+
     [Header("CurrentSpace")]
     public Space currSpace;
 
@@ -248,14 +254,32 @@ public class PlayerManager : MonoBehaviour
         turnEnded = false;
         actionsLeft = actionsPerTurn;
 
+        // Downed: roll to get back up first. Success = 1 HP and a normal turn; failure = the turn passes.
+        bool stillDown = false;
+        if (playerData.IsDead)
+        {
+            bool? revived = null;
+            if (ReviveCard.CanBeRevived(this))
+                ReviveCard.RollSelfRevive(this, selfReviveBeat, selfReviveHp, ok => revived = ok);
+            else
+                revived = false;   // Villain/minions never revive (GameManager shouldn't give them a turn anyway)
+
+            yield return new WaitUntil(() => revived.HasValue);
+            stillDown = !revived.Value;
+        }
+
         foreach (ITurnEffect effect in GetComponents<ITurnEffect>())
             effect.OnTurnStart();
 
-        // Stunned: show it briefly, tick end-of-turn effects, and hand over to the next player
-        if (skipNextTurn)
+        // Stunned or still downed: show it briefly, tick end-of-turn effects, and hand over to the next player
+        if (skipNextTurn || stillDown)
         {
-            skipNextTurn = false;
-            Debug.Log($"{name} is stunned and loses this turn!");
+            if (stillDown) GameLog.Action($"{name} is still downed and loses this turn.");
+            else
+            {
+                skipNextTurn = false;
+                GameLog.Action($"{name} is stunned and loses this turn!");
+            }
             yield return new WaitForSeconds(1f);
 
             foreach (ITurnEffect effect in GetComponents<ITurnEffect>())
@@ -267,7 +291,7 @@ public class PlayerManager : MonoBehaviour
 
         DisplayPlayerUI();
 
-        if (IsFrozen) Debug.Log($"{name} is frozen and can't move this turn.");
+        if (IsFrozen) GameLog.Action($"{name} is frozen and can't move this turn.");
         validMovementSpaces = ComputeMovementSpaces();
         Paint(validMovementSpaces, moveColor);
 

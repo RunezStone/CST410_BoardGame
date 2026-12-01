@@ -29,6 +29,6 @@ public class BeaconOfHopeCard : ActionCard
         if (!TrySpend(caster)) return;
 
         StatModifierEffect.Apply(target, "Beacon of Hope", durationTurns, damage: damageBonus);
-        Debug.Log($"{caster.name} lights a Beacon of Hope over {target.name}: +{damageBonus} damage.");
+        GameLog.Action($"{caster.name} lights a Beacon of Hope over {target.name}: +{damageBonus} damage.");
     }
 }

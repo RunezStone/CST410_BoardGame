@@ -16,6 +16,6 @@ public class DefensiveStanceCard : ActionCard
 
         StatModifierEffect.Apply(player, "Defensive Stance", durationRounds,
                                  defense: defenseBonus, countsDownAtTurnStart: true);
-        Debug.Log($"{player.name} takes a defensive stance (Defense {player.playerData.defense}).");
+        GameLog.Action($"{player.name} takes a defensive stance (Defense {player.playerData.defense}).");
     }
 }

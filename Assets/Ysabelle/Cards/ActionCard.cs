@@ -115,7 +115,7 @@ public abstract class ActionCard : MonoBehaviour
         else if (d20 == 1) full = false;     // natural 1: always a miss
         else full = total > defense;         // must BEAT defense; equal is a miss
 
-        Debug.Log($"{attacker.name} attacks {target.name}: {d20} + {bonus} = {total} vs Defense {defense} -> " +
+        GameLog.Action($"{attacker.name} attacks {target.name}: {d20} + {bonus} = {total} vs Defense {defense} -> " +
                   $"{(full ? "HIT (full damage)" : "MISS (half damage)")}");
         return full;
     }
@@ -152,7 +152,7 @@ public abstract class ActionCard : MonoBehaviour
             int mod = GetSaveStat(target, stat);
             int total = d20 + mod;
             bool failed = total < dc;
-            Debug.Log($"{target.name} {stat} check: {d20} + {mod} = {total} vs DC {dc} -> {(failed ? "FAILED" : "RESISTED")}");
+            GameLog.Action($"{target.name} {stat} check: {d20} + {mod} = {total} vs DC {dc} -> {(failed ? "FAILED" : "RESISTED")}");
             if (failed) onFail?.Invoke();
             else onSuccess?.Invoke();
         });
@@ -161,7 +161,7 @@ public abstract class ActionCard : MonoBehaviour
     protected static void ApplyDamage(PlayerManager attacker, PlayerManager target, int damage, string verb = "hits")
     {
         target.playerData.TakeDamage(damage);
-        Debug.Log($"{attacker.name} {verb} {target.name} for {damage}! ({target.playerData.hitPoints} HP left)");
+        GameLog.Action($"{attacker.name} {verb} {target.name} for {damage}! ({target.playerData.hitPoints} HP left)");
     }
 
     // ---------------- Ally targeting ----------------
@@ -207,7 +207,7 @@ public abstract class ActionCard : MonoBehaviour
         {
             int total = 0;
             foreach (int f in faces) total += f;
-            if (count > 1) Debug.Log($"{count}d{sides}: {string.Join(" + ", faces)} = {total}");
+            if (count > 1) GameLog.Action($"{count}d{sides}: {string.Join(" + ", faces)} = {total}");
             onTotal(total);
         }))
             return;   // onTotal runs when the dice land
@@ -314,12 +314,12 @@ public abstract class ActionCard : MonoBehaviour
 
         if (dest == start)
         {
-            Debug.Log($"{target.name} is pinned and can't be pushed.");
+            GameLog.Action($"{target.name} is pinned and can't be pushed.");
             return;
         }
 
         target.Teleport(dest, forced: true);   // being shoved still works while Frozen
-        Debug.Log($"{target.name} is pushed back to [{dest.id[0]}, {dest.id[1]}].");
+        GameLog.Action($"{target.name} is pushed back to [{dest.id[0]}, {dest.id[1]}].");
     }
 
     // For one-shot cards like Health Pot. TODO: also remove it from CardInventory once that API exists.

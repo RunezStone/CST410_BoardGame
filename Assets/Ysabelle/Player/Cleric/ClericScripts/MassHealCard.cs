@@ -30,11 +30,11 @@ public class MassHealCard : ActionCard
         RollDice(healDiceCount, healDieSides, roll =>
         {
             int amount = roll + flat;
-            Debug.Log($"{player.name} casts Mass Heal for {amount}!");
+            GameLog.Action($"{player.name} casts Mass Heal for {amount}!");
             foreach (PlayerManager t in targets)
             {
                 int healed = t.playerData.Heal(amount);
-                Debug.Log($"  {t.name}: +{healed} HP ({t.playerData.hitPoints} HP).");
+                GameLog.Action($"  {t.name}: +{healed} HP ({t.playerData.hitPoints} HP).");
             }
         });
     }

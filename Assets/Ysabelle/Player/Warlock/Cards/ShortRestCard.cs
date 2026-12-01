@@ -17,6 +17,6 @@ public class ShortRestCard : ActionCard
         if (!TrySpend(player)) return;
 
         int gained = data.RestorePoints(pointsRestored);
-        Debug.Log($"{player.name} takes a short rest: +{gained} spell points ({data.actionPoints}/{data.maxActionPoints}).");
+        GameLog.Action($"{player.name} takes a short rest: +{gained} spell points ({data.actionPoints}/{data.maxActionPoints}).");
     }
 }

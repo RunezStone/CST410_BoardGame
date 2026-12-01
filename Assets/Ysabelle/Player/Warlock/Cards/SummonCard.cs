@@ -42,7 +42,7 @@ public class SummonCard : ActionCard
         RollDice(countDiceCount, countDieSides, roll =>
         {
             int count = Mathf.Min(roll, mm.SlotsLeft);
-            Debug.Log($"{villain.name} summons: rolled {roll}, {count} minion(s) " +
+            GameLog.Action($"{villain.name} summons: rolled {roll}, {count} minion(s) " +
                       $"({(count < roll ? $"capped at {mm.Cap}" : "under the cap")}).");
 
             mm.Spawn(space);

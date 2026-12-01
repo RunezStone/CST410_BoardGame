@@ -37,7 +37,7 @@ public class PlayerData : MonoBehaviour
     public void TakeDamage(int amount)
     {
         hitPoints = Mathf.Max(0, hitPoints - amount);
-        if (IsDead) Debug.Log($"{name} has been defeated!");
+        if (IsDead) GameLog.Action($"{name} has been defeated!");
     }
 
     // Heals up to max HP. Returns how much was actually healed.
@@ -47,6 +47,16 @@ public class PlayerData : MonoBehaviour
         int before = hitPoints;
         hitPoints = Mathf.Min(maxHitPoints, hitPoints + amount);
         return hitPoints - before;
+    }
+
+    // Brings a downed character back up at `hp` (clamped to 1..max). Returns false if they weren't downed.
+    // Heal() refuses at 0 HP on purpose; only revives (self or ally) use this.
+    public bool Revive(int hp)
+    {
+        if (!IsDead) return false;
+        hitPoints = Mathf.Clamp(hp, 1, maxHitPoints);
+        GameLog.Action($"{name} is back up with {hitPoints} HP!");
+        return true;
     }
 
     // Regains card points up to the max (Short Rest, or a per-turn refill). Returns how many were gained.

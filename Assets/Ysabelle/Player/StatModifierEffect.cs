@@ -32,7 +32,7 @@ public class StatModifierEffect : MonoBehaviour, ITurnEffect
             if (existing.effectName == name)
             {
                 existing.turnsLeft = Mathf.Max(existing.turnsLeft, turns);
-                Debug.Log($"{target.name}'s {name} refreshed ({existing.turnsLeft} turn(s)).");
+                GameLog.Action($"{target.name}'s {name} refreshed ({existing.turnsLeft} turn(s)).");
                 return existing;
             }
         }
@@ -66,7 +66,7 @@ public class StatModifierEffect : MonoBehaviour, ITurnEffect
         if (actions != 0) player.ModifyActionsPerTurn(actions);   // counts this turn too if it is theirs
         if (movement != 0) player.RefreshMovementSpaces();   // only does anything during their turn
 
-        Debug.Log($"{player.name} gains {effectName} for {turnsLeft} turn(s).");
+        GameLog.Action($"{player.name} gains {effectName} for {turnsLeft} turn(s).");
     }
 
     public void OnTurnStart()
@@ -92,7 +92,7 @@ public class StatModifierEffect : MonoBehaviour, ITurnEffect
         player.playerData.defense -= defense;
         if (actions != 0) player.ModifyActionsPerTurn(-actions);
         if (movement != 0) player.RefreshMovementSpaces();
-        Debug.Log($"{player.name}'s {effectName} wears off.");
+        GameLog.Action($"{player.name}'s {effectName} wears off.");
         Destroy(this);
     }
 }

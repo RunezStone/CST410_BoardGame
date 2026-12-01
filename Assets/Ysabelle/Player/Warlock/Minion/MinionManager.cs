@@ -72,7 +72,7 @@ public class MinionManager : MonoBehaviour
         m.PlaceCharacter(space);
 
         minions.Add(m);
-        Debug.Log($"{m.name} appears at [{space.id[0]}, {space.id[1]}]. ({minions.Count}/{Cap} minions)");
+        GameLog.Action($"{m.name} appears at [{space.id[0]}, {space.id[1]}]. ({minions.Count}/{Cap} minions)");
         return m;
     }
 
@@ -139,7 +139,7 @@ public class MinionManager : MonoBehaviour
             if (!m.playerData.IsDead || m.IsTurn) continue;
 
             if (m.currSpace != null) m.currSpace.RemoveObject();
-            Debug.Log($"{m.name} is destroyed.");
+            GameLog.Action($"{m.name} is destroyed.");
             minions.RemoveAt(i);
             Destroy(m.gameObject);
         }

@@ -41,6 +41,6 @@ public class SwapCard : ActionCard
         if (!TrySpend(player)) return;
 
         player.SwapPlaces(ally);
-        Debug.Log($"{player.name} swaps places with {ally.name}.");
+        GameLog.Action($"{player.name} swaps places with {ally.name}.");
     }
 }
