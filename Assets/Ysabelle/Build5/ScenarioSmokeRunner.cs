@@ -116,7 +116,9 @@ public class ScenarioSmokeRunner : MonoBehaviour
             CharacterStart st = s.StartFor(p.Role);
             Vector2Int at = p.currSpace != null ? p.currSpace.Square : new Vector2Int(-1, -1);
             int hand = p.Inventory != null ? p.Inventory.cards.Count : -1;
-            int expected = st.cardsKept + (p.Role == CharacterRole.Villain ? s.villainMustHave.Count : 0);
+            int expected = gm.WholeDeckInHand
+                ? hand + (p.Inventory != null ? p.Inventory.deck.Count : 0)   // whole deck in hand: nothing left face down
+                : st.cardsKept + (p.Role == CharacterRole.Villain ? s.villainMustHave.Count : 0);
             Check(at == st.square, $"{p.Role} on pad {st.padLabel} at ({at.x},{at.y}); " +
                                    $"HP {p.playerData.hitPoints}, pts {p.playerData.actionPoints}/{p.playerData.maxActionPoints}, " +
                                    $"hand {hand} (expected {expected}): {p.Inventory?.HandText()}");

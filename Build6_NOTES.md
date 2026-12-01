@@ -41,6 +41,8 @@ Fixed during the check, before recording:
 
 - **The hand's cost pips were solid black squares** (GDD §6.8 interface audit, row 1). The pip images on all 18 card slots in `GamePlay` had no sprite. They now use `Icon_ActionPoint`, the same circle as the card prefab.
 
+- **Every character starts holding its whole deck.** `GameManager` has a new **Whole Deck In Hand** switch (on). It deals every card that is not removed by the scenario straight to the hand and skips the hand limit. Turning it off brings back the table rule. The Villain's inventory in `GamePlay` was also missing Force Blast, Absorb and Shadow Veil, which are built. `Convergence > Build 6 > Complete the Villain's Deck in GamePlay` added them, so the Villain now holds 6 of its 7 cards. Steal is the 7th, and it still isn't built.
+
 ## Where the table and the code disagreed
 
 - **The GDD's card table and the card faces don't match.** The faces in Figure 14 say "Attack every character on the 8 squares around you, allies too. 2d12 damage." (Roundhouse Kick), "Range 6. 2d12 damage. …" (Lightning Strike), "4d4 damage." (Force Blast) and "Frozen, no Move for 2 of its turns" (Judgement). The §6.3 table shortens these to "… 2d12.", "4d4." and leaves out "no Move". Because the physical card is the specification, the assets follow the faces. The table in §6.3 should be updated to match.
@@ -50,6 +52,7 @@ Fixed during the check, before recording:
 - **The player aid and the scenarios disagree on the opening hand.** The aid says "Heroes: draw 4, keep 2". The Build 5 scenarios give pads B–D extra cards (keep 3, 3 and 4) to make up for their position. The aid also has no round limit, but Siege Clock and the others do (§6.8 audit row 5). The aid was copied as printed. The team needs to decide which one changes.
 - **Only eight faces were rebuilt at the table, but the hand shows every card.** The other 28 Card assets take their text from Appendix A. Their type words and icons were assigned the way the eight faces were, and chosen so that every icon lands on exactly the cards the icon sheet's appearance table counts. The parity check proves the counts match. The team should still look these 28 over at the table and correct any icon they would draw differently.
 - **Several names in the code differ from the printed card.** The prefabs say "Mediation", "Hoppy Step", "RoundHouse Kick", "Beacon Of Hope" and "Summon". The cards say Meditation, Misty Step, Roundhouse Kick, Beacon of Hope and Summon (Must Have). The hand now shows the printed names from the Card assets, and prefabs are matched to assets by script, not by name. The old `cardName` strings are still used in the log.
+- **The hand no longer follows the table's card rule.** The player aid says "Heroes: draw 4, keep 2. Villain: Summon (Must Have) + draw 3", with +1 card a round and a hand limit of 5. The digital game now starts everyone with the whole deck instead (see above), so every card can be shown and played. The table rule is one switch away (`GameManager` > Whole Deck In Hand).
 - **The cost box sits outside the fan-safe strip.** The GDD leaves open whether cost stays at the top right (§6.3, "[TEAM: decide…]"). The faces put it at the top right, so the prefab does too. If the team swaps Name and Cost, only the two zone rectangles in `CardView.cs` change.
 
 ## Credit note
@@ -63,6 +66,6 @@ Fixed during the check, before recording:
 ## Contribution note
 
 - **Ysabelle Trinidad** — Build 6 on branch `build-6-ux`: `CardData`, the `CardView` prefab and layout grid, the `IconSet` and the 18 `Icon_*` sprites, the 28 deck Card assets and the in-game hand drawn with `CardView` (`CardDisplay`, `CardUIManager`, `ActionCard.face`, branch `build-6-hand`), the `PlayerAid` asset and `HelpPanel`, the `CardGallery` scene, the help panel and pip fix in `GamePlay`, `Build6Tools` and the parity check, and the merge to `main` with the `build-6` tag.
-- **Jacob Napoles** — [TEAM: this week's part, e.g. card faces / icon sheet / player aid at the table, and any branch or asset]
-- **Jorge Salzar** — [TEAM: this week's part]
-- **Gabriel Veltri** — [TEAM: this week's part]
+- **Jacob Napoles** — Player choice menu
+- **Jorge Salzar** — Lab questions
+- **Gabriel Veltri** — Card design and physical board action card piece design

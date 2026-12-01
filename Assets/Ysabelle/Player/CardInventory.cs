@@ -15,7 +15,8 @@ public class CardInventory : MonoBehaviour
     // must-have cards (Summon) go straight to the hand, the rest is shuffled and `draw` cards are seen,
     // of which `keep` stay in hand and the others are shuffled back.
     // At the table the player chooses which to keep; here the first `keep` drawn are kept.
-    public void SetUpOpeningHand(ScenarioConfig scenario, CharacterStart start, bool isVillain)
+    // wholeDeck = true (GameManager "Whole Deck In Hand"): every card that is not removed goes straight to the hand.
+    public void SetUpOpeningHand(ScenarioConfig scenario, CharacterStart start, bool isVillain, bool wholeDeck = false)
     {
         List<ActionCard> full = new List<ActionCard>(cards);
         full.AddRange(deck);
@@ -29,6 +30,13 @@ public class CardInventory : MonoBehaviour
             bool mustHave = isVillain && scenario.villainMustHave.Exists(n => CardNames.Same(n, card.cardName));
             if (mustHave) cards.Add(card);
             else deck.Add(card);
+        }
+
+        if (wholeDeck)
+        {
+            cards.AddRange(deck);
+            deck.Clear();
+            return;
         }
 
         Shuffle(deck);
