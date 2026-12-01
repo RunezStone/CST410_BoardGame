@@ -7,9 +7,10 @@ public class CharacterEntry : MonoBehaviour
     public bool isEntered = false;
     [SerializeField] public int characterID;
     [SerializeField] public SelectionManager selectionManager;
+    [SerializeField] public UnityEngine.UI.Image indicator;
     void Start()
     {
-        
+        if (characterID == 4) isEntered = true;
     }
 
     // Update is called once per frame
@@ -25,15 +26,19 @@ public class CharacterEntry : MonoBehaviour
             isSelected = true;
             selectionManager.StatsDisplay(characterID);
         }
-        else if (!isEntered)
+        else if (!isEntered && characterID != 4)
         {
             isSelected = false;
-            isEntered = true;
+            if (characterID != 4)isEntered = true;
+            selectionManager.StatsDisplay(-1);
+            indicator.color = new Color(0, 1, 0, 1);
         }
         else
         {
             isSelected = false;
-            isEntered = false;
+            if (characterID != 4)isEntered = false;
+            selectionManager.StatsDisplay(-1);
+            if (characterID != 4) indicator.color = new Color(1, 0, 0, 1);
         }
     }
 
