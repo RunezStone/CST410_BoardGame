@@ -1,0 +1,141 @@
+RULES - Convergence (Build 7). One card per rule a program can check. Ids are cited by the game when it refuses a move.
+
+R-01 - Players and sides (section 1, Setup)
+2 to 5 players. Exactly 1 player is the Villain. The other players share the 4 Heroes as evenly as possible: 1 Hero player controls all 4; 2 control 2 each; 3 split 2-1-1; 4 control 1 each.
+
+R-02 - Trackers start full (section 3 (steps 6-7), 2, Setup)
+Each tracker starts at the HP and Action Points printed on its character card (section 2 table).
+
+R-03 - Opening hands (section 3 (steps 8-14), Setup)
+Villain: Summon (Must Have) plus the top 3 cards, a hand of 4. Each Hero: draw 4, keep exactly 2, shuffle 2 back.
+
+R-04 - Environment pieces (section 3 (steps 18-21), Setup)
+Place exactly as many environment pieces as the d6 shows, on empty squares, never in a start zone.
+
+R-05 - Path between start zones (section 3 (step 20), Setup)
+After each piece is placed there must still be a path of open squares, up/down/left/right, from one start zone to the other.
+
+R-06 - Starting squares (section 3 (steps 22-23), Setup)
+Each Hero starts on an empty square of the Hero start zone, the Villain on an empty square of the Villain start zone. Minions start off the board.
+
+R-07 - Game over (section 1 (End trigger), Legality)
+The game ends the moment either win condition is met, even in the middle of a turn. Nothing else may be done.
+
+R-08 - Only on your turn (section 4, Legality)
+Only the character whose turn it is may move or act. A player with several Heroes takes a separate turn for each and may not pool action points or cards between them.
+
+R-09 - Downed can't act (section 4 (Downed characters), Legality)
+A downed character (0 HP) cannot move or take actions.
+
+R-10 - Stunned loses its turn (section 5 (Stunning Strike), Legality)
+A character that failed against Stunning Strike loses its next turn.
+
+R-11 - End turn is always legal (section 7 (No legal move), Legality)
+You may always skip your move, take no actions and say "done."
+
+R-12 - One move per turn (section 4 (Move), Legality)
+You may move once per turn, and you may skip moving.
+
+R-13 - Movement squares, no diagonals (section 4 (Move), Legality)
+Move up to your Movement in squares, up, down, left or right. You may not move diagonally.
+
+R-14 - Blocked squares (section 4 (Move), Legality)
+You may not move onto or through a square with an environment piece or another figure. A downed figure still occupies its square.
+
+R-15 - Frozen (section 5 (Judgement), Legality)
+A Frozen character cannot move or teleport (Tactical Shift, Misty Step, Shadow Veil, Swap) for 2 of its turns.
+
+R-16 - Actions per turn (section 4 (Act), 5, Legality)
+Playing a card or Helping a downed ally uses 1 action. You get your character card's Actions number of actions each turn (1, +1 while Hasted). Unused actions do not carry over.
+
+R-17 - Pay the full cost (section 5 (Play an action card), Legality)
+Playing a card costs the action points shown as circles. If you cannot pay the full cost, you cannot play the card.
+
+R-18 - Your own hand (section 4, 7 (One player, several Heroes), Legality)
+A character plays only cards in its own hand (a stolen card only while Steal allows it).
+
+R-19 - Range (section 5 (Range), Legality)
+Range is counted in squares up, down, left or right, around environment pieces like movement. The target must be within the card's range. Eldritch Blast and teleports count straight through pieces.
+
+R-20 - Adjacent (section 5 (Adjacent), Legality)
+Adjacent means any of the 8 squares touching yours, diagonals included. A card that says adjacent needs the target there.
+
+R-21 - Lines (section 5 (Line cards), Legality)
+Line cards fire in one of the 4 straight directions and stop at an environment piece or the edge. Bow Shot and Force Blast hit only the first character they reach.
+
+R-22 - Who a card may target (section 5 (Friendly fire), card text, Legality)
+Cards that help (Heal, Surge, Haste, Swap, Beacon of Hope, Restore, Greater Restore) work on allies only, as each card says: Heal and Haste an ally or yourself; Surge and Swap an ally; Beacon of Hope a Hero or yourself; Restore and Greater Restore the Fighter, Monk or Wizard. Judgement targets one enemy.
+
+R-23 - Empty destination (section 5 (Teleport), Summon, Legality)
+A teleport or a summoned minion goes on an empty square within the card's range.
+
+R-24 - Meditation not at full HP (section 5 (Meditation), Legality)
+Meditation cannot be played at full HP.
+
+R-25 - Short Rest not at full points (section 5 (Short Rest), Legality)
+Short Rest cannot be played at full action points.
+
+R-26 - Rage while raging (section 5 (Rage), 7, Legality)
+Rage cannot be played while Rage is active (the one exception to "a buff that is already active resets").
+
+R-27 - Minion limit (section 5 (Summon), Legality)
+There can never be more minions on the board than Heroes who are not downed. Summon places only up to that limit.
+
+R-28 - Steal (section 5 (Steal), Legality)
+Steal takes a random card from a Hero who holds at least one. The Villain may play it, paying with its own action points, only during its next 2 turns; then it goes back.
+
+R-29 - Help a downed ally (section 5 (Help a downed ally), Legality)
+Costs 1 action and 0 action points. Your figure must be adjacent to a downed Hero. The Villain cannot be helped.
+
+R-30 - Minion turns (section 4 (Minions), Legality)
+Minions act during the Villain's turn, after the Villain finishes. Each minion may move up to 5 squares and then Bite once; it cannot move after it Bites. Minions do not use the Villain's actions or action points.
+
+R-31 - Bite (section 5 (Bite), Legality)
+Only minions Bite. A Bite attacks one adjacent character.
+
+R-32 - Full and half hits (section 5 (How attacks work), Resolution)
+d20 + Attack Bonus higher than Defense is a full hit; equal or lower is a half hit (half the damage, rounded down, which can be 0). A natural 20 is always full, a natural 1 always half.
+
+R-33 - One roll for many targets (section 5 (How attacks work), Resolution)
+A card that attacks several characters rolls 1 d20 and compares it with each target's Defense, then rolls damage once for everyone hit. Damage bonuses are added to the damage roll.
+
+R-34 - Extras on full hits only (section 5 (How attacks work), Resolution)
+Pushes, stuns and other extra effects (Lightning Strike's arc, Palm Strike's push) happen only on a full hit.
+
+R-35 - Push (section 5 (Push), Resolution)
+A pushed figure moves straight away from the attacker one square at a time and stops at the edge, a piece or a figure, with no extra damage. Several pushed at once: farthest first.
+
+R-36 - Downed and getting up (section 4 (Downed characters), Resolution)
+At 0 HP a character is downed; further damage has no effect. At the start of a downed Hero's turn it rolls d20 + Constitution: 10 or higher stands up with 1 HP and plays the turn; 9 or lower ends the turn. The Villain never rolls.
+
+R-37 - Help roll (section 5 (Help a downed ally), Resolution)
+The downed Hero rolls d20 + Constitution. 10 or higher stands up with half its maximum HP, rounded down.
+
+R-38 - Healing caps (section 7 (Healing caps), Resolution)
+Healing never raises HP above the character card's maximum, and it does not stand up a downed Hero.
+
+R-39 - Buffs reset, never stack (section 7 (Same buff twice), Resolution)
+A buff that is already active resets to its full duration. Two copies never stack.
+
+R-40 - End of round (section 4 (End of round), 7, Resolution)
+After the last turn of a round every character regains 1 action point (up to its maximum), draws 1 card (nothing if its deck is empty), and returns cards to the bottom of its deck until it holds 5.
+
+R-41 - Cards stay in hand (section 4 (Action cards stay), Resolution)
+Playing a card does not discard it. You may play it again on a later action if you can pay.
+
+R-42 - Who wins (section 1 (Win condition, Tiebreaker), Resolution)
+The Heroes win when the Villain is downed. The Villain wins when all four Heroes are downed at the same time. If one effect does both, the Heroes win.
+
+R-43 - Turn order (section 3 (steps 24-25), 4, Resolution)
+Every player rolls a d20 (reroll ties for the highest); the highest goes first and play passes clockwise. A player with several Heroes takes a turn for each, one after the other.
+
+NOT ON THE LIST (depends on something the table has not designed)
+- Section 3, step 19: "If the piece is a river, the other team immediately places 1 bridge on a square of that river ... If no bridge square keeps a path open, move the river."
+  The rulesheet does not yet say what a river is: section 2 lists the environment pieces as "[Describe each type.]". Without a river's shape and size there is no way to decide which squares are "that river" or where a bridge may go. The build places one-square pieces only, and R-05 (the path rule) still applies to every piece.
+
+- Section 5, Palm Strike: "the target rolls 1 d20 + Athletics; on 12 or lower, push it 6 squares"
+  Kept as a resolution rule, but the Athletics number is not designed: the section 2 table prints Constitution only, and Brain and Athletics are named in the glossary without values. The build uses Athletics 0 for everyone until the table prints the numbers. No value was invented.
+
+- Section 2, component counts marked [Confirm] (dice counts, minion figures, board colour)
+  These describe the box, not play. Nothing a player does can violate them.
+

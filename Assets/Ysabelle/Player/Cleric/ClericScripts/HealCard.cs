@@ -18,7 +18,7 @@ public class HealCard : ActionCard
     {
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, canTargetSelf);
         if (spaces.Count == 0) { Debug.Log($"No allies within {range} squares to heal."); return; }
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
     }
 
     private void OnTargetChosen(Space space, PlayerManager caster)

@@ -12,7 +12,7 @@ public class BowShotCard : ActionCard
     public override void InitiateAction(PlayerManager player)
     {
         var spaces = GetSpacesInLines(player.currSpace, range, StraightDirections);
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-21");
     }
 
     private void OnTargetChosen(Space space, PlayerManager attacker)

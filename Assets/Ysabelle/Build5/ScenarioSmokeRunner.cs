@@ -51,7 +51,9 @@ public class ScenarioSmokeRunner : MonoBehaviour
     {
         quitWhenDone = QuitEditorWhenDone;
         QuitEditorWhenDone = false;
-        List<ScenarioConfig> all = ScenarioSession.All();
+        // Build 7: the playtest reproductions (lead dial "Playtest reproduction") start mid-situation on purpose,
+        // so they are not part of the Build 5 setup smoke run.
+        List<ScenarioConfig> all = ScenarioSession.All().FindAll(s => s.leadDial != "Playtest reproduction");
         Line($"Build 5 smoke run - {System.DateTime.Now:yyyy-MM-dd HH:mm} - {all.Count} scenarios");
         Line("");
 

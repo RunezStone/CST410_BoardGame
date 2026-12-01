@@ -9,11 +9,14 @@ public class ShadowVeilCard : ActionCard
 
     void Reset() { points = 1; }
 
+    // R-15: a Frozen character cannot teleport.
+    protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
+        Convergence.Rules.Rulings.NotFrozen(p.name, p.IsFrozen, "teleport");
+
     public override void InitiateAction(PlayerManager player)
     {
-        if (player.IsFrozen) { Debug.Log($"{player.name} is frozen and can't teleport."); return; }
         var spaces = GetSpacesInRange(player.currSpace, range, includeDiagonals, emptyOnly: true);
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-23");
     }
 
     private void OnTargetChosen(Space space, PlayerManager player)

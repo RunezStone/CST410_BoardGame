@@ -4,43 +4,42 @@ using UnityEngine;
 
 namespace Convergence.Rules
 {
-    // One entry per verb kept on the Week 5 verb wall (GDD v4.0, Section 4.3), named as the wall names it.
-    // Nine verbs survived the cut. Anything not on the wall (Bite, Echo, Push...) is NOT a verb:
-    // Bite happens inside Command, Echo is automatic upkeep in Phase 1, pushes are part of a Strike.
+    // One entry per kind of thing a player can do. Build 4 named these after the Week 5 verb wall;
+    // Build 7 brings them in line with the rulesheet (section 5 "The actions"):
+    //   - Command and Draft are gone: the rulesheet has no Command action (minions take their own turns
+    //     inside the Villain's turn, R-30) and no draft (Convergence is one battle).
+    //   - Rest is only the Villain's Short Rest card; the rulesheet has no basic Rest action.
+    //   - Help (Help a downed ally), Bite (minions only) and Steal are actions on the rulesheet, so they are verbs.
     public enum PlayerAction
     {
-        Move,        // MOVE pile    - move up to your Movement, once per turn
-        Strike,      // REMOVE pile  - attack a character with an attack card
-        Reposition,  // MOVE pile    - Tactical Shift, Misty Step, Swap
-        Support,     // CONVERT pile - heal or buff an ally (or yourself)
-        Disable,     // REMOVE pile  - Stunning Strike, Judgement
-        Rest,        // ACQUIRE pile - +1 point (Villain's Short Rest card: +2)
-        Summon,      // ACQUIRE pile - Villain only: minion from reserve to a square next to the Villain
-        Command,     // COMMIT pile  - Villain only: up to two minions move 4 and may Bite
-        Draft        // ACQUIRE pile - end of phase: take a reward card
+        Move,        // move up to your Movement, once per turn (R-12, R-13, R-14)
+        Strike,      // attack with an attack card
+        Reposition,  // Tactical Shift, Misty Step, Shadow Veil, Swap
+        Support,     // heal or buff an ally (or yourself), Restore
+        Disable,     // Stunning Strike, Judgement
+        Rest,        // Short Rest (Villain card)
+        Summon,      // Summon (Must Have)
+        Steal,       // Steal (Villain card)
+        Help,        // Help a downed ally (everyone, 0 points)
+        Bite         // minions only
     }
 
-    // A concrete, fully-parameterised move: the verb plus everything needed to resolve it
-    // (which card, which square, which character, which direction, which minions...).
-    // LegalMoves only ever returns actions that are legal right now.
+    // A concrete, fully-parameterised move: the verb plus everything needed to resolve it.
     public class GameAction
     {
-        // null = "End turn". The phase card lists End turn as a Phase 2 choice, but it is not a verb
-        // on the wall, so it is not in the PlayerAction enum.
+        // null = "End turn" (always legal, R-11).
         public PlayerAction? verb;
         public Character actor;
 
-        public CardDef card;                 // card being played (null for Move, basic Rest, Summon, Command)
-        public Vector2Int? square;           // Move / teleport / Summon destination
-        public Character target;             // single target (Strike, Support, Disable, Swap)
+        public CardDef card;                 // card being played (null for Move, Help, Bite)
+        public Vector2Int? square;           // Move / teleport destination
+        public Character target;             // single target
         public Vector2Int direction;         // line cards that pick a direction (Bubble Beam)
-        public List<Character> minions;      // Command: the (up to two) minions chosen
-        public Character draftFor;           // Draft: who receives the card
-        public CardDef draftCard;            // Draft: hero card picked
-        public string villainDraftOption;    // Draft: Villain option picked
+        public List<Vector2Int> squares;     // Summon: where the minions go, in order of preference
 
         public bool IsEndTurn => verb == null;
-        public int Cost => card != null ? card.cost : (verb == PlayerAction.Summon ? 1 : 0);
+        public int Cost => card != null ? card.cost : 0;
+        public bool UsesAction => verb != null && verb != PlayerAction.Move && verb != PlayerAction.Bite;
 
         public static GameAction EndTurn(Character actor) => new GameAction { verb = null, actor = actor };
 
@@ -54,19 +53,12 @@ namespace Convergence.Rules
             switch (verb)
             {
                 case PlayerAction.Move:
-                    sb.Append(" to ").Append(Sq(square.Value));
+                    sb.Append(" to ").Append(square.HasValue ? Sq(square.Value) : "?");
                     break;
                 case PlayerAction.Summon:
-                    sb.Append(" minion at ").Append(Sq(square.Value));
-                    break;
-                case PlayerAction.Command:
-                    var names = new List<string>();
-                    foreach (var m in minions) names.Add(m.name);
-                    sb.Append(" ").Append(string.Join(" + ", names));
-                    break;
-                case PlayerAction.Draft:
-                    if (draftCard != null) sb.Append(" ").Append(draftCard.name).Append(" for ").Append(draftFor.name);
-                    else sb.Append(" (Villain) ").Append(villainDraftOption);
+                    if (squares != null && squares.Count > 0)
+                        sb.Append(" onto ").Append(string.Join(" ", squares.ConvertAll(Sq).GetRange(0, Mathf.Min(4, squares.Count))))
+                          .Append(squares.Count > 4 ? " ..." : "");
                     break;
                 default:
                     if (target != null) sb.Append(" -> ").Append(target.name).Append(" ").Append(Sq(target.pos));
@@ -75,7 +67,7 @@ namespace Convergence.Rules
                     break;
             }
 
-            if (Cost > 0) sb.Append(" (").Append(Cost).Append(" pt)");
+            if (Cost > 0) sb.Append(" (").Append(Cost).Append(" AP)");
             return sb.ToString();
         }
 

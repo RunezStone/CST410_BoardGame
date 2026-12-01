@@ -10,13 +10,12 @@ public class MeditationCard : ActionCard
 
     void Reset() { points = 1; }
 
+    // R-24: "Cannot be played at full HP."
+    protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
+        Convergence.Rules.Rulings.MeditationNotFull(p.playerData.hitPoints, p.playerData.maxHitPoints);
+
     public override void InitiateAction(PlayerManager player)
     {
-        if (player.playerData.hitPoints >= player.playerData.maxHitPoints)
-        {
-            Debug.Log($"{player.name} is already at full health.");   // don't waste the action
-            return;
-        }
         if (!TrySpend(player)) return;
 
         int flat = flatHeal;

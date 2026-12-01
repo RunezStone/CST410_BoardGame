@@ -5,7 +5,9 @@ using UnityEngine;
 
 namespace Convergence.Rules
 {
-    // Phase 3 (Resolution) and Phase 4 (Payment) of the turn phase card.
+    // Phase 3 (Resolution) and Phase 4 (Payment). Build 7: everything here follows the rewritten rulesheet,
+    // section 5, and uses the shared Rulings functions for the resolution rules (R-32 to R-42) so the
+    // GamePlay scene computes them the same way. Only actions RuleChecks has passed ever get here.
     // Every roll goes through state.dice (the one seeded DiceService).
     public static class ActionResolver
     {
@@ -22,17 +24,21 @@ namespace Convergence.Rules
                     a.hasMoved = true;
                     break;
 
-                case PlayerAction.Strike: Strike(s, act, log); break;
+                case PlayerAction.Bite: Bite(s, act, log); break;
+                case PlayerAction.Help: Help(s, act, log); break;
+                case PlayerAction.Strike:
+                    if (act.card.absorb) Absorb(s, act, log); else Strike(s, act, log);
+                    break;
 
                 case PlayerAction.Reposition:
                     if (act.card.swap)
                     {
                         (a.pos, act.target.pos) = (act.target.pos, a.pos);
-                        log($"{a.name} swaps places with {act.target.name}");
+                        log($"{a.name} swaps places with {act.target.name} (neither uses its move)");
                     }
                     else
                     {
-                        log($"{a.name} teleports to {GameAction.Sq(act.square.Value)} (normal move kept)");
+                        log($"{a.name} {act.card.name}: teleports {GameAction.Sq(a.pos)} -> {GameAction.Sq(act.square.Value)} (move kept)");
                         a.pos = act.square.Value;
                     }
                     break;
@@ -41,78 +47,18 @@ namespace Convergence.Rules
                 case PlayerAction.Disable: Disable(s, act, log); break;
 
                 case PlayerAction.Rest:
-                    int restore = act.card != null ? act.card.restorePoints : 1;
                     int before = a.points;
-                    a.points = Mathf.Min(a.maxPoints, a.points + restore);
-                    log($"{a.name} rests: +{a.points - before} point(s) ({a.points}/{a.maxPoints})");
+                    a.points = Mathf.Min(a.maxPoints, a.points + act.card.restorePoints);
+                    log($"{a.name} {act.card.name}: +{a.points - before} AP ({a.points}/{a.maxPoints})");
                     break;
 
-                case PlayerAction.Summon:
-                    s.minionReserve--;
-                    var m = s.SpawnMinion(act.square.Value);
-                    log($"{a.name} summons {m.name} at {GameAction.Sq(m.pos)} ({s.minionReserve} left in reserve)");
-                    break;
-
-                case PlayerAction.Command:
-                    foreach (var minion in act.minions) CommandMinion(s, minion, log);
-                    break;
-
-                case PlayerAction.Draft: Draft(s, act, log); break;
+                case PlayerAction.Summon: Summon(s, act, log); break;
+                case PlayerAction.Steal: Steal(s, act, log); break;
             }
+            CheckWin(s, log);
         }
 
-        // ---------------- Strike ----------------
-
-        static void Strike(GameState s, GameAction act, Action<string> log)
-        {
-            var a = act.actor;
-            var card = act.card;
-            var targets = StrikeTargets(s, act);
-
-            // One d20 for every target of the card
-            int d20 = s.dice.Roll(s.lab.attackDie);
-            int echo = a.echoBonus;
-            a.echoBonus = 0;
-            int total = d20 + a.attackBonus + echo;
-
-            var hits = new List<Character>();
-            foreach (var t in targets)
-            {
-                bool hit = Hits(s.lab, d20, total, t.Defense);
-                log($"{a.name} {card.name} vs {t.name}: d20 {d20} + {a.attackBonus}{(echo > 0 ? $" + echo {echo}" : "")} = {total} vs Def {t.Defense} -> {(hit ? "HIT" : "MISS")}");
-                if (hit) hits.Add(t);
-            }
-            if (hits.Count == 0) return;
-
-            // One damage roll for everyone hit
-            var faces = new List<int>();
-            int dmg = s.dice.Roll(card.damage, faces) + a.DamageBonus;
-            log($"    damage {card.damage} [{string.Join("+", faces)}]{(a.DamageBonus > 0 ? $" + {a.DamageBonus} bonus" : "")} = {dmg}");
-            foreach (var t in hits) Damage(t, dmg, log);
-
-            // Pushes, farthest from the attacker first
-            if (card.push > 0)
-            {
-                foreach (var t in hits.OrderByDescending(t => GameState.Orthogonal(a.pos, t.pos)))
-                {
-                    if (!t.IsActive) continue;
-                    var dir = act.direction != Vector2Int.zero ? act.direction : Dir(a.pos, t.pos);
-                    Push(s, t, dir, card.push, log);
-                }
-            }
-
-            // Lightning Strike: same damage to everyone adjacent to the main target, except the caster, no roll
-            if (card.arcsToAdjacent && hits.Count > 0)
-            {
-                var main = hits[0];
-                foreach (var c in s.characters.ToList())
-                {
-                    if (c == a || c == main || !c.IsActive || !GameState.Adjacent(main.pos, c.pos)) continue;
-                    log($"    lightning arcs to {c.name}");
-                    Damage(c, dmg, log);
-                }
-            }
-        }
+        // ---------------- Attacks (R-32, R-33, R-34) ----------------
 
         static List<Character> StrikeTargets(GameState s, GameAction act)
         {
@@ -120,43 +66,158 @@ namespace Convergence.Rules
             switch (act.card.targeting)
             {
                 case Targeting.AllAdjacent:
-                    return s.characters.Where(c => c != a && c.IsActive && GameState.Adjacent(a.pos, c.pos)).ToList();
+                    return s.characters.Where(c => c != a && c.onBoard && GameState.Adjacent(a.pos, c.pos)).ToList();
                 case Targeting.LinePierce:
-                    return s.LineSquares(a.pos, act.direction, act.card.range)
-                            .Select(s.CharacterAt).Where(c => c != null).ToList();
+                    return s.LineSquares(a.pos, act.direction, act.card.range).Select(s.CharacterAt).Where(c => c != null).ToList();
                 default:
                     return new List<Character> { act.target };
             }
         }
 
-        public static bool Hits(DiceLabConfig lab, int d20, int total, int defense)
+        // One d20 for every target, one damage roll for everyone hit; half hits take half, rounded down.
+        static void Strike(GameState s, GameAction act, Action<string> log)
         {
-            if (lab.natural20AlwaysHits && d20 == lab.attackDie) return true;
-            if (lab.natural1AlwaysMisses && d20 == 1) return false;
-            return total >= defense;
+            var a = act.actor;
+            var card = act.card;
+            var targets = StrikeTargets(s, act);
+            if (targets.Count == 0) { log($"{a.name} {card.name}: nobody there"); return; }
+
+            int d20 = s.dice.Roll(20);
+            int total = d20 + a.attackBonus;
+            var full = new List<Character>();
+            foreach (var t in targets)
+            {
+                bool isFull = Rulings.IsFullHit(d20, total, t.Defense);
+                log($"{a.name} {card.name} vs {t.name}: d20 {d20} + {a.attackBonus} = {total} vs Defense {t.Defense} -> {(isFull ? "FULL hit" : "HALF hit")}");
+                if (isFull) full.Add(t);
+            }
+
+            var faces = new List<int>();
+            int dmg = s.dice.Roll(card.damage, faces) + a.DamageBonus;
+            log($"    damage {card.damage} [{string.Join("+", faces)}]{(a.DamageBonus > 0 ? $" + {a.DamageBonus} bonus" : "")} = {dmg}");
+            foreach (var t in targets)
+                Damage(s, t, full.Contains(t) ? dmg : Rulings.HalfDamage(dmg), log);
+
+            // R-34: extras on full hits only
+            if (card.arcsToAdjacent && full.Contains(targets[0]))
+            {
+                var main = targets[0];
+                int arc = Rulings.ArcDamage(dmg);
+                foreach (var c in s.characters.ToList())
+                {
+                    if (c == a || c == main || !c.onBoard || !GameState.Adjacent(main.pos, c.pos)) continue;
+                    log($"    the lightning arcs to {c.name} for half, rounded up: {arc}");
+                    Damage(s, c, arc, log);
+                }
+            }
+
+            if (card.push > 0)
+            {
+                // R-35: farthest first
+                foreach (var t in full.OrderByDescending(t => GameState.Orthogonal(a.pos, t.pos)))
+                {
+                    if (!t.onBoard || t.IsDowned) continue;
+                    if (card.pushOnAthleticsSave)
+                    {
+                        int save = s.dice.Roll(20), stotal = save + t.athletics;
+                        bool pushed = stotal <= 12;
+                        log($"    {t.name} Athletics: d20 {save} + {t.athletics} = {stotal} -> {(pushed ? "12 or lower, pushed" : "holds its ground")}");
+                        if (!pushed) continue;
+                    }
+                    var dir = act.direction != Vector2Int.zero ? act.direction : Dir(a.pos, t.pos);
+                    Push(s, t, dir, card.push, log);
+                }
+            }
         }
 
-        static void Damage(Character t, int dmg, Action<string> log)
+        // Absorb: each character on the 8 squares loses 1d6, rolled separately. Enemies need a full or half hit
+        // (a half hit loses half); minions do not. The Villain heals the total lost.
+        static void Absorb(GameState s, GameAction act, Action<string> log)
         {
+            var a = act.actor;
+            var targets = StrikeTargets(s, act);
+            int d20 = s.dice.Roll(20), total = d20 + a.attackBonus, drained = 0;
+            foreach (var t in targets)
+            {
+                int roll = s.dice.Roll(act.card.damage);
+                int loss = roll;
+                if (!a.IsAllyOf(t))
+                {
+                    bool isFull = Rulings.IsFullHit(d20, total, t.Defense);
+                    if (!isFull) loss = Rulings.HalfDamage(roll);
+                    log($"{a.name} Absorb vs {t.name}: d20 {d20} + {a.attackBonus} = {total} vs Defense {t.Defense} -> {(isFull ? "FULL" : "HALF")}, 1d6 = {roll}");
+                }
+                else log($"{a.name} Absorb drains {t.name} (minion, no roll): 1d6 = {roll}");
+                drained += Damage(s, t, loss, log);
+            }
+            int before = a.hp;
+            a.hp = Rulings.HealTo(a.hp, a.maxHp, drained, a.IsDowned);
+            log($"    {a.name} heals the {drained} lost: +{a.hp - before} ({a.hp}/{a.maxHp})");
+        }
+
+        static void Bite(GameState s, GameAction act, Action<string> log)
+        {
+            var m = act.actor;
+            var t = act.target;
+            m.hasBitten = true;
+            int d20 = s.dice.Roll(20), total = d20 + m.attackBonus;
+            bool isFull = Rulings.IsFullHit(d20, total, t.Defense);
+            int dmg = s.dice.Roll(Rulesheet.BiteDamage);
+            log($"{m.name} bites {t.name}: d20 {d20} + {m.attackBonus} = {total} vs Defense {t.Defense} -> {(isFull ? "FULL" : "HALF")}, 2d4 = {dmg}");
+            Damage(s, t, isFull ? dmg : Rulings.HalfDamage(dmg), log);
+        }
+
+        // Returns the HP actually lost.
+        public static int Damage(GameState s, Character t, int dmg, Action<string> log)
+        {
+            if (t.IsDowned) { log($"    {t.name} is downed; further damage has no effect"); return 0; }   // R-36
+            int before = t.hp;
             t.hp = Mathf.Max(0, t.hp - dmg);
             log($"    {t.name} takes {dmg} ({t.hp}/{t.maxHp} HP)");
+            if (t.IsDowned)
+            {
+                if (t.IsMinion)
+                {
+                    t.onBoard = false;
+                    s.characters.Remove(t);
+                    log($"    {t.name} is removed from the board (the Villain may summon it again)");
+                }
+                else log($"    {t.name} is DOWNED: the figure is laid on its side");
+            }
+            return before - t.hp;
         }
 
         static Vector2Int Dir(Vector2Int from, Vector2Int to) =>
             new Vector2Int(Math.Sign(to.x - from.x), Math.Sign(to.y - from.y));
 
+        // R-35
         static void Push(GameState s, Character t, Vector2Int dir, int squares, Action<string> log)
         {
             var dest = t.pos;
             for (int i = 0; i < squares; i++)
             {
                 var next = dest + dir;
-                if (!s.IsEmpty(next)) break;      // wall, edge or another character
+                if (!s.IsEmpty(next)) break;      // edge, piece or another figure
                 dest = next;
             }
-            if (dest == t.pos) { log($"    {t.name} is pinned and can't be pushed"); return; }
-            log($"    {t.name} is pushed to {GameAction.Sq(dest)}");
+            if (dest == t.pos) { log($"    {t.name} cannot move at all and stays put (no extra damage)"); return; }
+            log($"    {t.name} is pushed {GameAction.Sq(t.pos)} -> {GameAction.Sq(dest)}");
             t.pos = dest;
+        }
+
+        // ---------------- Help a downed ally (R-37) ----------------
+
+        static void Help(GameState s, GameAction act, Action<string> log)
+        {
+            var t = act.target;
+            int d20 = s.dice.Roll(20), total = d20 + t.con;
+            bool up = Rulings.ReviveSucceeds(total);
+            log($"{act.actor.name} helps {t.name}: d20 {d20} + Con {t.con} = {total} -> {(up ? $"{Rulings.ReviveTarget} or higher, stands up" : $"{Rulings.ReviveTarget - 1} or lower, nothing happens")}");
+            if (up)
+            {
+                t.hp = Rulings.HelpReviveHp(t.maxHp);
+                log($"    {t.name} is back up with {t.hp} HP (half of {t.maxHp}, rounded down)");
+            }
         }
 
         // ---------------- Support ----------------
@@ -170,39 +231,49 @@ namespace Convergence.Rules
             {
                 var faces = new List<int>();
                 int amount = s.dice.Roll(card.heal, faces);
-                IEnumerable<Character> who = card.targeting == Targeting.AllLivingHeroes ? s.Heroes.Where(h => h.IsActive)
+                IEnumerable<Character> who = card.targeting == Targeting.AllLivingHeroes ? s.Heroes.Where(h => !h.IsDowned).ToList()
                                            : card.targeting == Targeting.Self ? new[] { a }
                                            : new[] { act.target };
                 foreach (var t in who)
                 {
                     int before = t.hp;
-                    t.hp = Mathf.Min(t.maxHp, t.hp + amount);
-                    log($"{a.name} {card.name}: {card.heal} [{string.Join("+", faces)}] -> {t.name} +{t.hp - before} HP ({t.hp}/{t.maxHp})");
+                    t.hp = Rulings.HealTo(t.hp, t.maxHp, amount, t.IsDowned);       // R-38
+                    log($"{a.name} {card.name}: {card.heal} [{string.Join("+", faces)}] -> {t.name} +{t.hp - before} HP ({t.hp}/{t.maxHp})" +
+                        (t.IsDowned ? " (healing does not stand up a downed Hero)" : ""));
                 }
             }
 
-            if (card.buffName != null)
+            if (!card.restoreTarget.IsNone)
             {
-                var target = card.targeting == Targeting.Self ? a : act.target;
-                ApplyEffect(target, card, log);
+                var t = act.target;
+                int amount = s.dice.Roll(card.restoreTarget);
+                int before = t.points;
+                t.points = Mathf.Min(t.maxPoints, t.points + amount);
+                log($"{a.name} {card.name}: {t.name} regains {t.points - before} AP ({t.points}/{t.maxPoints})");
             }
+
+            if (card.buffName != null)
+                ApplyEffect(s, card.targeting == Targeting.Self ? a : act.target, card, log);
         }
 
-        static void ApplyEffect(Character t, CardDef card, Action<string> log)
+        // R-39: an active buff resets to its full duration; two copies never stack.
+        static void ApplyEffect(GameState s, Character t, CardDef card, Action<string> log)
         {
             var existing = t.GetEffect(card.buffName);
             if (existing != null)
             {
-                existing.counter = Mathf.Max(existing.counter, card.buffTurns);   // refresh, never stack
-                log($"    {t.name}'s {card.buffName} refreshed ({existing.counter})");
+                existing.counter = card.buffTurns;
+                log($"    {t.name}'s {card.buffName} resets to {card.buffTurns}");
                 return;
             }
             t.effects.Add(new Effect
             {
                 name = card.buffName, counter = card.buffTurns, tick = card.buffTick,
-                damage = card.buffDamage, move = card.buffMove, defense = card.buffDefense,
+                damage = card.buffDamage, move = card.buffMove, defense = card.buffDefense, actions = card.buffActions,
                 frozen = card.buffName == "Frozen"
             });
+            // An extra action granted on your own turn can be used this turn.
+            if (card.buffActions > 0 && s.Active == t) t.actionsLeft += card.buffActions;
             log($"    {t.name} gains {card.buffName} ({card.buffTurns})");
         }
 
@@ -211,132 +282,72 @@ namespace Convergence.Rules
         static void Disable(GameState s, GameAction act, Action<string> log)
         {
             var t = act.target;
-            if (act.card.stun)
-            {
-                int d20 = s.dice.Roll(20);
-                int total = d20 + t.con;
-                bool stunned = total < s.lab.stunSaveDC;
-                log($"{act.actor.name} Stunning Strike: {t.name} saves d20 {d20} + {t.con} = {total} vs DC {s.lab.stunSaveDC} -> {(stunned ? "STUNNED" : "resisted")}");
-                if (stunned) t.stunned = true;
-            }
-            else
-            {
-                log($"{act.actor.name} {act.card.name} on {t.name}");
-                ApplyEffect(t, act.card, log);
-            }
+            int d20 = s.dice.Roll(20), total = d20 + t.con;
+            bool failed = total < act.card.saveDC;
+            log($"{act.actor.name} {act.card.name}: {t.name} rolls d20 {d20} + Con {t.con} = {total} vs below {act.card.saveDC} -> {(failed ? "FAILED" : "resisted")}");
+            if (!failed) return;
+            if (act.card.stun) { t.stunned = true; log($"    {t.name} loses its next turn"); }
+            else ApplyEffect(s, t, act.card, log);
         }
 
-        // ---------------- Command (placeholder minion steering) ----------------
+        // ---------------- Summon (R-27, R-23) ----------------
 
-        // Each minion moves up to 4 toward the nearest hero, then Bites one adjacent hero if it can.
-        // Where it walks and who it bites are placeholder decisions, not rules.
-        static void CommandMinion(GameState s, Character m, Action<string> log)
+        static void Summon(GameState s, GameAction act, Action<string> log)
         {
-            if (!m.IsActive) return;
-            var prey = s.NearestEnemy(m);
-            if (prey != null && !GameState.Adjacent(m.pos, prey.pos))
+            int roll = s.dice.Roll(act.card.summonDice);
+            int room = Rulings.MinionLimit(s.HeroesNotDowned) - s.MinionsOnBoard.Count;
+            int count = Mathf.Min(roll, room);
+            log($"{act.actor.name} Summon (Must Have): 1d4 = {roll}; room for {room} under the limit ({s.HeroesNotDowned} Heroes not downed)");
+            int placed = 0;
+            foreach (var sq in act.squares ?? new List<Vector2Int>())
             {
-                var options = s.Reachable(m.pos, m.Movement);
-                if (options.Count > 0)
-                {
-                    var best = options.OrderBy(p => GameState.Orthogonal(p, prey.pos)).ThenBy(p => p.y).ThenBy(p => p.x).First();
-                    if (GameState.Orthogonal(best, prey.pos) < GameState.Orthogonal(m.pos, prey.pos))
-                    {
-                        log($"{m.name} (commanded) moves {GameAction.Sq(m.pos)} -> {GameAction.Sq(best)}");
-                        m.pos = best;
-                    }
-                }
+                if (placed >= count) break;
+                if (!s.IsEmpty(sq)) continue;
+                var m = s.SpawnMinion(sq);
+                placed++;
+                log($"    {m.name} placed at {GameAction.Sq(sq)}");
             }
-
-            var victim = s.characters.FirstOrDefault(c => c.IsActive && c.IsHero && GameState.Adjacent(m.pos, c.pos));
-            if (victim == null) { log($"{m.name} has nobody to bite"); return; }
-
-            int d20 = s.dice.Roll(s.lab.attackDie);
-            int total = d20 + m.attackBonus;
-            bool hit = Hits(s.lab, d20, total, victim.Defense);
-            log($"{m.name} bites {victim.name}: d20 {d20} + {m.attackBonus} = {total} vs Def {victim.Defense} -> {(hit ? "HIT" : "MISS")}");
-            if (hit) Damage(victim, s.dice.Roll(s.lab.minionBite), log);
+            if (placed < roll) log($"    {roll - placed} minion(s) not placed (limit or no empty square within range {act.card.range})");
         }
 
-        // ---------------- Draft ----------------
+        // ---------------- Steal (R-28) ----------------
 
-        static void Draft(GameState s, GameAction act, Action<string> log)
+        static void Steal(GameState s, GameAction act, Action<string> log)
         {
-            if (act.draftCard != null)
-            {
-                var h = act.draftFor;
-                h.deck.Remove(act.draftCard);
-                h.hand.Add(act.draftCard);
-                s.heroPicksThisDraft.TryGetValue(h, out int n);
-                s.heroPicksThisDraft[h] = n + 1;
-                s.heroDraftPicksLeft--;
-                log($"Heroes draft {act.draftCard.name} for the {h.name}");
-                return;
-            }
-
-            var v = s.Villain;
-            switch (Array.IndexOf(CardCatalog.VillainDraftOptions, act.villainDraftOption))
-            {
-                case 0: s.bonusReserveNextPhase += 2; break;
-                case 1: v.hp = Mathf.Min(v.maxHp, v.hp + 8); break;
-                case 2: v.maxPoints = Mathf.Min(5, v.maxPoints + 1); break;
-            }
-            s.villainDraftPicksLeft--;
-            log($"Villain drafts: {act.villainDraftOption}");
+            var hero = act.target;
+            var card = s.dice.Pick(hero.hand);
+            hero.hand.Remove(card);
+            act.actor.stolen.Add(new StolenCard { card = card, from = hero, turnsLeft = 2, usableNow = false });
+            log($"{act.actor.name} steals {card.name} from the {hero.name}'s hand (playable on its next 2 turns)");
         }
 
-        // ================= Phase 4: Payment or consequence =================
+        // ================= Phase 4: Payment =================
 
         public static void Pay(GameState s, GameAction act, Action<string> log)
         {
+            if (!act.UsesAction) return;
             var a = act.actor;
-
-            if (act.verb != PlayerAction.Move && act.verb != PlayerAction.Draft)
+            a.actionsLeft--;
+            if (act.Cost > 0)
             {
-                if (act.Cost > 0)
-                {
-                    a.points -= act.Cost;
-                    log($"{a.name} pays {act.Cost} point(s) ({a.points}/{a.maxPoints} left)");
-                }
-                a.actionReady = false;
-                log($"{a.name}'s action token flips to SPENT");
-
-                if (act.card != null && act.card.singleUse)
-                {
-                    a.hand.Remove(act.card);
-                    log($"{act.card.name} goes back to the box");
-                }
+                a.points -= act.Cost;
+                log($"{a.name} pays {act.Cost} AP ({a.points}/{a.maxPoints} left)");
             }
-
-            RemoveDefeated(s, log);
+            log($"{a.name}: {a.actionsLeft} action(s) left" + (act.card != null ? $", {act.card.name} stays in hand (R-41)" : ""));
         }
 
-        public static void RemoveDefeated(GameState s, Action<string> log)
+        // R-07 / R-42: checked after every effect, so the game ends mid-turn.
+        public static void CheckWin(GameState s, Action<string> log)
         {
-            foreach (var c in s.characters.ToList())
-            {
-                if (!c.onBoard || !c.IsDefeated) continue;
-
-                if (c.IsMinion)
-                {
-                    s.characters.Remove(c);
-                    s.minionGraveyard++;
-                    log($"{c.name} is defeated -> Villain's graveyard ({s.minionGraveyard})");
-                }
-                else if (c.IsHero)
-                {
-                    c.onBoard = false;
-                    c.effects.Clear();
-                    log($"{c.name} is defeated -> Fallen area");
-                    if (s.minionGraveyard > 0)
-                    {
-                        s.minionGraveyard--;
-                        s.minionReserve++;
-                        log($"    Villain returns a minion from the graveyard to the reserve ({s.minionReserve})");
-                    }
-                }
-                // Villain at 0 HP stays put; Phase 6 ends the game.
-            }
+            if (s.gameOver) return;
+            var v = s.Villain;
+            bool villainDowned = v != null && v.IsDowned;
+            bool allHeroesDowned = s.Heroes.Count > 0 && s.Heroes.All(h => h.IsDowned);
+            var w = Rulings.Winner(villainDowned, allHeroesDowned);
+            if (w == null) return;
+            s.gameOver = true;
+            s.winner = w;
+            log($"=== GAME OVER: {(w == Faction.Heroes ? "the Villain is downed" : "all four Heroes are downed")}. {w} win. (R-42) ===");
         }
     }
 }

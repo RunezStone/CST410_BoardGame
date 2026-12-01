@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc900b2ecd914a2bb25196512309ae50, type: 3}
+  m_Name: Playtest P1 - Boxed-in Villain
+  m_EditorClassIdentifier: 
+  displayName: Playtest P1: Boxed-in Villain
+  description: 'Build 7 reproduction of stranger test confusions #1 and #2: the Fighter, Monk and Wizard stand on all three squares around the Villain in the corner. On the Villain turn every move is refused (R-14), but Shadow Veil, Force Blast and Eldritch Blast are still legal, as rulesheet section 7 now says.'
+  experience: Playtest
+  leadDial: Playtest reproduction
+  fourWords: Cornered, but never helpless.
+  teachingOrder: 6
+  rank: 99
+  playerCount: 5
+  board: {fileID: 11400000, guid: aa01057814464a9192422f95dd171971, type: 2}
+  tiles: []
+  chokepoint: {x: -1, y: -1}
+  starts:
+  - role: 1
+    padLabel: A
+    square: {x: 1, y: 14}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+    movementOverride: -1
+    startingHp: -1
+  - role: 2
+    padLabel: B
+    square: {x: 0, y: 13}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+    movementOverride: -1
+    startingHp: -1
+  - role: 4
+    padLabel: C
+    square: {x: 1, y: 13}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+    movementOverride: -1
+    startingHp: -1
+  - role: 3
+    padLabel: D
+    square: {x: 3, y: 10}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+    movementOverride: -1
+    startingHp: -1
+  - role: 5
+    padLabel: V
+    square: {x: 0, y: 14}
+    openingDraw: 4
+    cardsKept: 2
+    startingPoints: -1
+    movementOverride: -1
+    startingHp: -1
+  startingMinions: []
+  collectables: []
+  villainMustHave:
+  - Summon
+  removedCards: []
+  minionFiguresAvailable: 4
+  handLimit: 5
+  pointsPerRound: 1
+  cardsPerRound: 1
+  victoryCondition: 0
+  roundLimit: 0

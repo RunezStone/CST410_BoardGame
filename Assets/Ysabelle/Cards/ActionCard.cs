@@ -19,38 +19,46 @@ public abstract class ActionCard : MonoBehaviour
     public bool costsAction = true;
 
     // Hook your card's UI button to THIS, not to InitiateAction.
+    // Build 7: an illegal play is refused before anything happens, with the rule id on screen.
     public void Play(PlayerManager player)
     {
-        if (!CanPlay(player)) return;
+        if (RuleRefusals.Show(WhyNot(player))) return;
         InitiateAction(player);
     }
 
     // Start the card: either do it right away, or enter targeting mode.
     public abstract void InitiateAction(PlayerManager playerManager);
 
-    // ---------------- Cost ----------------
+    // ---------------- Legality (Build 7) ----------------
 
-    protected bool CanPlay(PlayerManager p)
+    // The printed name (the Card asset's), falling back to the old prefab string.
+    public string DisplayName => face != null && !string.IsNullOrEmpty(face.cardName) ? face.cardName : cardName;
+
+    // null = this card may be played right now; otherwise the rule it would break.
+    // The same Rulings functions the rules engine uses (Assets/Ysabelle/Build7/Rules/Rulings.cs).
+    public Convergence.Rules.Refusal WhyNot(PlayerManager p)
     {
-        if (!p.IsTurn) return false;
-        if (costsAction && p.ActionsLeft <= 0)
-        {
-            Debug.Log($"{p.name} has no actions left this turn.");
-            return false;
-        }
-        if (p.playerData.actionPoints < points)
-        {
-            Debug.Log($"{p.name} needs {points} point(s) for {cardName}.");
-            return false;
-        }
-        return true;
+        if (p == null) return null;
+        string who = p.name;
+        var gm = Object.FindAnyObjectByType<GameManager>();
+        return Convergence.Rules.Rulings.GameOver(gm != null && gm.IsOver)                                   // R-07
+            ?? Convergence.Rules.Rulings.OnTurn(who, p.IsTurn)                                               // R-08
+            ?? Convergence.Rules.Rulings.NotDowned(who, p.playerData.IsDead)                                 // R-09
+            ?? (costsAction ? Convergence.Rules.Rulings.HasAction(who, p.ActionsLeft, p.ActionsPerTurn) : null) // R-16
+            ?? Convergence.Rules.Rulings.CanPay(who, DisplayName, p.playerData.actionPoints, points)          // R-17
+            ?? CardCondition(p);                                                                            // card text
     }
+
+    // A card's own "cannot be played when ..." line (Meditation, Short Rest, Rage, teleports, Summon).
+    protected virtual Convergence.Rules.Refusal CardCondition(PlayerManager p) => null;
+
+    protected bool CanPlay(PlayerManager p) => WhyNot(p) == null;
 
     // Call this at the moment the card actually happens, NOT in InitiateAction:
     // the player can still press Escape while targeting, and that shouldn't cost anything.
     protected bool TrySpend(PlayerManager p)
     {
-        if (!CanPlay(p)) return false;
+        if (RuleRefusals.Show(WhyNot(p))) return false;
         if (costsAction) p.UseAction();
         p.playerData.actionPoints -= points;
         return true;
@@ -60,7 +68,7 @@ public abstract class ActionCard : MonoBehaviour
 
     // Hit rule (CLAUDE.md §2 Attacks): d20 + attackBonus vs the target's defense.
     //   total > defense  -> FULL hit: full damage, and on-hit effects (push, stun, arc...) happen.
-    //   otherwise        -> MISS: half damage (rounded down, minimum 1). No on-hit effects.
+    //   otherwise        -> HALF hit: half damage, rounded down (1 halves to 0). No on-hit effects.
     //   natural 20 is always a full hit; natural 1 is always a miss. Total == defense is a miss.
     // Damage = flatDamage + (damageDiceCount d damageDieSides) + attacker's damageBonus (e.g. Rage).
     // onHit runs after the damage lands, for FULL hits only (used by Force Blast to push).
@@ -114,22 +122,17 @@ public abstract class ActionCard : MonoBehaviour
         int total = d20 + bonus;
         int defense = target.playerData.defense;
 
-        bool full;
-        if (d20 == 20) full = true;          // natural 20: always a full hit
-        else if (d20 == 1) full = false;     // natural 1: always a miss
-        else full = total > defense;         // must BEAT defense; equal is a miss
+        // R-32 (shared with the rules engine): higher than Defense or a natural 20 = full; otherwise half.
+        bool full = Convergence.Rules.Rulings.IsFullHit(d20, total, defense);
 
         GameLog.Action($"{attacker.name} attacks {target.name}: {d20} + {bonus} = {total} vs Defense {defense} -> " +
-                  $"{(full ? "HIT (full damage)" : "MISS (half damage)")}");
+                  $"{(full ? "FULL hit (all the damage)" : "HALF hit (half the damage, rounded down)")}");
         return full;
     }
 
-    // Damage a miss does: half, rounded down, but never 0 ("a miss never does 0").
-    protected static int HalfDamage(int damage)
-    {
-        if (damage <= 0) return 0;
-        return Mathf.Max(1, damage / 2);
-    }
+    // R-32: half, rounded down. Build 7: this used to be "never less than 1"; the rulesheet says
+    // "An attack never does 0 damage unless half of the roll rounds down to 0", so 1 halves to 0.
+    protected static int HalfDamage(int damage) => Convergence.Rules.Rulings.HalfDamage(damage);
 
     // ---------------- Saving throws ----------------
 

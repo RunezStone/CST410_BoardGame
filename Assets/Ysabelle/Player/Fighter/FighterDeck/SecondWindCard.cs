@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Second Wind (1 AP): heal yourself 1d12 (GDD v4.0 Appendix A).
+// Second Wind (1 AP): heal yourself 1d12.
+// Build 7: no longer refused at full HP. The rulesheet only says that of Meditation (R-24); healing just caps (R-38).
 public class SecondWindCard : ActionCard
 {
     [SerializeField] private int flatHeal = 0;
@@ -11,11 +12,6 @@ public class SecondWindCard : ActionCard
 
     public override void InitiateAction(PlayerManager player)
     {
-        if (player.playerData.hitPoints >= player.playerData.maxHitPoints)
-        {
-            Debug.Log($"{player.name} is already at full health.");   // not a legal target: don't waste the action
-            return;
-        }
         if (!TrySpend(player)) return;
 
         int flat = flatHeal;

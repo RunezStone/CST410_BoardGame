@@ -13,7 +13,7 @@ public class StaffStrikeCard : ActionCard
 
     public override void InitiateAction(PlayerManager player)
     {
-        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, 1, includeDiagonals), OnTargetChosen, player);
+        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, 1, includeDiagonals), OnTargetChosen, player, "R-20");
     }
 
     private void OnTargetChosen(Space space, PlayerManager attacker)

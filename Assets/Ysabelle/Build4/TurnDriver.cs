@@ -16,7 +16,7 @@ public class TurnDriver : MonoBehaviour
     [Tooltip("Overrides the seed in DiceLab.asset when not 0")]
     [SerializeField] int seedOverride = 0;
 
-    [Tooltip("Run at least this many full rounds (8 turns each)")]
+    [Tooltip("Run at least this many full rounds (one turn per character each)")]
     [SerializeField] int roundsToRun = 2;
 
     [Tooltip("Print every legal action at every phase of EVERY turn (long). Off = full list on the first turn, counts after.")]
@@ -65,34 +65,32 @@ public class TurnDriver : MonoBehaviour
         print(lab.BuildReport());
         print(lab.RunHistogramCheck(out _));
         print("");
-        print("Turn order (phase card): " + string.Join(" -> ", TurnStateMachine.TurnOrder));
-        print("Phases (phase card): 1 StartOfTurn -> 2 Choice -> 3 Resolution -> 4 Payment -> (back to 2 while a move/action is left) -> 5 EndOfTurn [pass] -> 6 Check");
+        print("Phases (phase card): 1 StartOfTurn -> 2 Choice -> 3 Resolution -> 4 Payment -> (back to 2 until \"done\") -> 5 EndOfTurn [pass] -> 6 Check");
+        print("Build 7: every legal list below is LegalMoves.For filtered through RuleChecks (Build7/Rules).");
         print("");
 
         var state = TurnStateMachine.NewGame(lab, dice, print);
         var machine = new TurnStateMachine(state, new PlaceholderPolicy(), msg => print("      " + msg));
 
         int turnNumber = 0;
-        while (!machine.GameOver && state.roundsCompletedTotal < rounds)
+        while (!machine.GameOver && state.round <= rounds)
         {
             bool fullList = fullListEveryTurn || turnNumber == 0;
             var phase = machine.Phase;
+            var actor = state.Active;
 
             if (phase == TurnPhase.StartOfTurn)
             {
                 turnNumber++;
-                var who = state.CurrentActor;
                 print("");
-                print($"########## TURN {turnNumber}  |  Phase {state.phaseNumber} {state.Terrain}, round {state.round}  |  {who.name} ##########");
-                print("    " + who.Status());
+                print($"########## TURN {turnNumber}  |  round {state.round}  |  {actor.name} ##########");
+                print("    " + actor.Status());
             }
 
             // Header + legal list first (same call the machine makes), then run the phase so its
             // dice and effects print underneath the phase they belong to.
-            var actor = state.CurrentActor;
-            string actorLabel = phase == TurnPhase.Check ? "the table" : actor.name;
-            print($"  [{(int)phase}] {phase,-11} legal actions for {actorLabel}:");
-            print(LegalMoves.Format(LegalMoves.For(state, actor, phase), fullList || phase == TurnPhase.Check));
+            print($"  [{(int)phase}] {phase,-11} legal actions for {actor.name}:");
+            print(LegalMoves.Format(LegalMoves.For(state, actor, phase), fullList));
 
             machine.Advance();
 
@@ -104,8 +102,8 @@ public class TurnDriver : MonoBehaviour
 
         print("");
         print(machine.GameOver
-            ? $"Game ended after {turnNumber} turns."
-            : $"Finished {state.roundsCompletedTotal} full round(s) = {state.turnsTaken} turns, through every phase, seed {seed}.");
+            ? $"Game ended after {turnNumber} turns: {state.winner} win."
+            : $"Finished {state.round - 1} full round(s) = {state.turnsTaken} turns, through every phase, seed {seed}.");
         foreach (var c in state.characters) print("    " + c.Status());
         print($"    Dice rolled: {dice.RollCount}. Re-run with seed {seed} to get exactly this game again.");
     }

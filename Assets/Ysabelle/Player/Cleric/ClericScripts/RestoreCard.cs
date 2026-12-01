@@ -15,7 +15,7 @@ public class RestoreCard : ActionCard
     {
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, includeSelf: false);
         if (spaces.Count == 0) { Debug.Log($"No other heroes within {range} squares."); return; }
-        player.EnterTargetingMode(spaces, OnTargetChosen, player);
+        player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
     }
 
     private void OnTargetChosen(Space space, PlayerManager caster)

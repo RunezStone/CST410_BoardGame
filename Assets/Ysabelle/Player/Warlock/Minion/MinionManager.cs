@@ -44,18 +44,20 @@ public class MinionManager : MonoBehaviour
     // Build 5: minion figures in the box for this scenario (component-budget dial). Set by GameManager.
     public int FiguresAvailable { get; set; } = int.MaxValue;
 
-    // Max minions on the board = number of heroes on the board, but never more figures than the scenario provides.
-    // Downed heroes still stand on the board, so they count too.
-    public int Cap
+    // R-27: "There can never be more minions on the board than Heroes who are not downed", and never more
+    // figures than the scenario provides. Build 7: downed Heroes used to count here; the rulesheet says they don't.
+    public int HeroesNotDowned
     {
         get
         {
             int heroes = 0;
             foreach (PlayerManager p in Object.FindObjectsByType<PlayerManager>())
-                if (p.team == Team.HERO && p.currSpace != null) heroes++;
-            return Mathf.Min(heroes, FiguresAvailable);
+                if (p.team == Team.HERO && !p.isMinion && p.currSpace != null && !p.playerData.IsDead) heroes++;
+            return heroes;
         }
     }
+
+    public int Cap => Mathf.Min(Convergence.Rules.Rulings.MinionLimit(HeroesNotDowned), FiguresAvailable);
 
     public int SlotsLeft => Mathf.Max(0, Cap - Count);
 
@@ -71,6 +73,12 @@ public class MinionManager : MonoBehaviour
         m.name = $"Minion {++spawnCount}";
         m.team = Team.VILLAIN;
         m.isMinion = true;
+        // Build 7: minion stats as the rulesheet prints them (section 5, Summon): HP 18, Defense 13, +2, Con 0, Move 5.
+        m.playerData.maxHitPoints = m.playerData.hitPoints = Convergence.Rules.Rulesheet.MinionHp;
+        m.playerData.defense = Convergence.Rules.Rulesheet.MinionDefense;
+        m.playerData.attackBonus = Convergence.Rules.Rulesheet.MinionAttackBonus;
+        m.playerData.constitution = Convergence.Rules.Rulesheet.MinionConstitution;
+        m.playerData.movement = Convergence.Rules.Rulesheet.MinionMovement;
         if (minionUICanvas != null) m.playerUICanvas = minionUICanvas;
         m.PlaceCharacter(space);
 
