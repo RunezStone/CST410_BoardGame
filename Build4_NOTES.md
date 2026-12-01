@@ -41,5 +41,5 @@ Code: `Assets/Ysabelle/Build4/` (rules in `Rules/`, driver in `TurnDriver.cs`, e
 
 - **Ysabelle Trinidad** — Build 4 rules layer and driver (`Assets/Ysabelle/Build4/`: `PlayerAction`, `LegalMoves`, `TurnStateMachine`, `DiceService`, `DiceLabConfig`, `TurnDriver`), Fighter card fixes, merges to `main` and the `build-4` tag.
 - **Jacob Napoles** — physical dice system (`Assets/Jacob/Scripts/DiceScript.cs`, `NumberLink.cs`, `SpaceButtonRoll.cs`, branches `Jacob`/`JacobDice`); [this week: …]
-- **Jorge Salzar** — [branches `JorgeBranch`/`JorgeBranch2`; this week: …]
-- **Gabriel Veltri** — board and player stats (`Assets/Scripts/TileManager.cs`, `Space.cs`, branch `Gabe`); [this week: …]
+- **Jorge Salzar** — [branches `JorgeBranch`/`JorgeBranch2`; this week:physical prototype]
+- **Gabriel Veltri** — board and player stats (`Assets/Scripts/TileManager.cs`, `Space.cs`, branch `Gabe`); [this week: physical prototype]
