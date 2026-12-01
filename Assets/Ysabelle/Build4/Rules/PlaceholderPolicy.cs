@@ -4,18 +4,17 @@ using System.Linq;
 namespace Convergence.Rules
 {
     // Placeholder decisions so the state machine can run unattended. NOT balanced, NOT smart:
-    // it only ever picks from the legal list it is handed, and every tie is broken by the seeded
-    // DiceService so the whole run repeats exactly for the same seed.
+    // it only ever picks from the legal list it is handed (so it can never break a rule), and every tie is
+    // broken by the seeded DiceService so the whole run repeats exactly for the same seed.
     //
-    //   1. Take a useful action if there is one (hit an enemy, Command, Summon, heal/buff, Disable).
-    //   2. Otherwise walk toward the nearest enemy.
-    //   3. Otherwise Rest if low on points, else End turn.
+    //   1. Take a useful action if there is one (hit an enemy, help a downed ally, heal someone hurt, Summon).
+    //   2. Otherwise walk toward the nearest standing enemy.
+    //   3. Otherwise End turn.
     public class PlaceholderPolicy : IDecisionMaker
     {
         public GameAction Choose(GameState s, Character actor, TurnPhase phase, List<GameAction> legal)
         {
             if (legal.Count == 0) return null;
-            if (phase == TurnPhase.Check) return s.dice.Pick(legal);   // Draft
 
             var scored = legal.Where(a => !a.IsEndTurn && a.verb != PlayerAction.Move)
                               .Select(a => (a, score: Score(s, a)))
@@ -51,23 +50,27 @@ namespace Convergence.Rules
                     if (a.card.targeting == Targeting.AllAdjacent || a.card.targeting == Targeting.LinePierce)
                     {
                         var hit = a.card.targeting == Targeting.AllAdjacent
-                            ? s.characters.Where(c => c != me && c.IsActive && GameState.Adjacent(me.pos, c.pos))
-                            : s.LineSquares(me.pos, a.direction, a.card.range).Select(s.CharacterAt).Where(c => c != null);
+                            ? s.characters.Where(c => c != me && c.onBoard && !c.IsDowned && GameState.Adjacent(me.pos, c.pos))
+                            : s.LineSquares(me.pos, a.direction, a.card.range).Select(s.CharacterAt).Where(c => c != null && !c.IsDowned);
                         int net = hit.Count(c => !c.IsAllyOf(me)) - hit.Count(c => c.IsAllyOf(me));
                         return net > 0 ? 3 : 0;
                     }
-                    return a.target.IsAllyOf(me) ? 0 : 3;               // don't hit friends on purpose
-                case PlayerAction.Command:  return a.minions.Count == 2 || s.MinionsOnBoard.Count == 1 ? 3 : 0;
-                case PlayerAction.Summon:   return s.MinionsOnBoard.Count < 3 ? 2 : 0;
-                case PlayerAction.Disable:  return a.target.IsAllyOf(me) ? 0 : 2;
+                    return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 3;   // don't hit friends or the downed on purpose
+                case PlayerAction.Bite:     return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 3;
+                case PlayerAction.Help:     return 4;
+                case PlayerAction.Summon:   return 2;
+                case PlayerAction.Steal:    return 1;
+                case PlayerAction.Disable:  return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 2;
                 case PlayerAction.Support:
                     if (!a.card.heal.IsNone)
                     {
+                        if (a.card.targeting == Targeting.AllLivingHeroes) return s.Heroes.Count(h => !h.IsDowned && h.hp <= h.maxHp / 2) >= 2 ? 2 : 0;
                         var t = a.target ?? me;
-                        return t.hp <= t.maxHp / 2 ? 2 : 0;
+                        return !t.IsDowned && t.hp <= t.maxHp / 2 ? 2 : 0;
                     }
-                    return 1;
-                case PlayerAction.Rest:     return me.points == 0 ? 1 : 0;
+                    if (!a.card.restoreTarget.IsNone) return a.target.points == 0 ? 1 : 0;
+                    return a.card.buffName != null && (a.target ?? me).HasEffect(a.card.buffName) ? 0 : 1;
+                case PlayerAction.Rest:     return me.points <= 1 ? 1 : 0;
                 default:                    return 0;
             }
         }
