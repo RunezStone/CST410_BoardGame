@@ -1,0 +1,56 @@
+Build 6 parity check: digital card and help panel against the table artifacts (GDD v6.0 Part 6)
+Unity 6000.6.0f1, 2026-12-01 13:19
+
+1. Card layout grid (template 63 x 88 mm, 10 px per mm)
+PASS  one card prefab exists: Assets/Ysabelle/Build6/Prefabs/CardView.prefab
+PASS  exactly one CardView prefab in the project (1)
+PASS  aspect 630:880 = 0.7159, paper 63:88 = 0.7159
+PASS  Zone 1 Name       at (3, 3) mm, 40 x 12 mm  (paper: (3, 3), 40 x 12)
+PASS  Zone 2 Cost       at (45, 3) mm, 15 x 12 mm  (paper: (45, 3), 15 x 12)
+PASS  Zone 3 Art        at (3, 15) mm, 57 x 34 mm  (paper: (3, 15), 57 x 34)
+PASS  Zone 4 Type Line  at (3, 49) mm, 57 x 6 mm  (paper: (3, 49), 57 x 6)
+PASS  Zone 5 Effect     at (3, 55) mm, 57 x 25 mm  (paper: (3, 55), 57 x 25)
+PASS  Zone 6 Footer     at (3, 80) mm, 57 x 5 mm  (paper: (3, 80), 57 x 5)
+PASS  no text typed into the prefab
+
+2. Sprite set from the icon sheet
+PASS  IconSet holds 18 of 18 icons
+PASS  # 1 Icon_HitPoints       "Hit points"  256x256
+PASS  # 2 Icon_Defense         "Defense"  256x256
+PASS  # 3 Icon_Movement        "Movement"  256x256
+PASS  # 4 Icon_Actions         "Actions"  256x256
+PASS  # 5 Icon_ActionPoint     "Action point"  256x256
+PASS  # 6 Icon_AttackRoll      "Attack roll"  256x256
+PASS  # 7 Icon_Check           "Check"  256x256
+PASS  # 8 Icon_Damage          "Damage"  256x256
+PASS  # 9 Icon_Heal            "Heal"  256x256
+PASS  #10 Icon_Adjacent        "Adjacent"  256x256
+PASS  #11 Icon_Range           "Range"  256x256
+PASS  #12 Icon_Line            "Line"  256x256
+PASS  #13 Icon_Push            "Push"  256x256
+PASS  #14 Icon_Teleport        "Teleport"  256x256
+PASS  #15 Icon_Duration        "Duration"  256x256
+PASS  #16 Icon_AlliesOnly      "Allies only"  256x256
+PASS  #17 Icon_HitsEveryone    "Hits everyone"  256x256
+PASS  #18 Icon_RestorePoints   "Restore points"  256x256
+
+3. The eight card faces, bound from Card assets
+PASS  8 card assets, faces 1-8
+PASS  1 Great Sword Attack  cost 0  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent]  FIGHTER  ·  1/6
+PASS  2 Rage                cost 1  BUFF    [Icon_Duration Icon_Damage Icon_Movement]  FIGHTER  ·  5/6
+PASS  3 Palm Strike         cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_Check Icon_Push]  MONK  ·  6/7
+PASS  4 Roundhouse Kick     cost 2  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Adjacent Icon_HitsEveryone]  MONK  ·  5/7
+PASS  5 Lightning Strike    cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Range Icon_HitsEveryone]  WIZARD  ·  5/7
+PASS  6 Heal                cost 1  HEAL    [Icon_Heal Icon_AlliesOnly Icon_Range]  CLERIC  ·  2/8
+PASS  7 Judgement           cost 1  CONTROL [Icon_Range Icon_Check Icon_Duration]  CLERIC  ·  5/8
+PASS  8 Force Blast         cost 1  ATTACK  [Icon_AttackRoll Icon_Damage Icon_Line Icon_Push]  VILLAIN  ·  2/7
+
+4. Help panel = player aid
+PASS  every line fits its box and sits inside the panel at 1920 x 1080, no scrolling
+PASS  side 1 (the side that opens first) shows all 4 turn steps and the end of round
+PASS  turn order starts 224 px below the panel top, in the top half of a 1080 p screen
+PASS  icon legend carries all 18 icons
+PASS  Help button opens / closes the panel (and H, Tab flips)
+PASS  GamePlay.unity has the help panel, so it is reachable during play
+
+RESULT: all checks pass
