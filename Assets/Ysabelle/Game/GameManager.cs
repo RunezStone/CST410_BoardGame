@@ -108,9 +108,13 @@ public class GameManager : MonoBehaviour
             player.PlaceCharacter(space);
 
             PlayerData data = player.playerData;
+            ApplyCharacterCard(player.Role, data);                       // Build 7, R-02
             data.actionPoints = start.startingPoints < 0 ? data.maxActionPoints
                               : Mathf.Min(start.startingPoints, data.maxActionPoints);
             if (start.movementOverride >= 0) data.movement = start.movementOverride;
+            if (start.startingHp >= 0) { data.hitPoints = Mathf.Min(start.startingHp, data.maxHitPoints); GameLog.Action($"{player.name} starts at {data.hitPoints} HP (playtest reproduction)."); }
+            else RuleRefusals.Show(Convergence.Rules.Rulings.TrackerStart(player.name, data.hitPoints, data.maxHitPoints,
+                     data.actionPoints, start.startingPoints < 0 ? data.maxActionPoints : data.actionPoints));
 
             CardInventory inventory = player.Inventory;
             if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain, wholeDeckInHand);
@@ -130,6 +134,27 @@ public class GameManager : MonoBehaviour
                 collectables.OnAllCollected += OnEndTurnPressed;
         }
     }
+
+    // Build 7 (R-02): every tracker starts at the numbers printed on the character card (rulesheet section 2).
+    // Before Build 7 the scene's PlayerData held older numbers (20 HP for everyone, 6 points for the Wizard and Cleric).
+    // Brain and Athletics are not printed on the rulesheet yet, so they keep the scene values.
+    public static void ApplyCharacterCard(CharacterRole role, PlayerData data)
+    {
+        if (role == CharacterRole.None) return;
+        var s = Convergence.Rules.Rulesheet.For(ToRulesRole(role));
+        data.maxHitPoints = data.hitPoints = s.hp;
+        data.defense = s.defense;
+        data.attackBonus = s.attackBonus;
+        data.magicBonus = s.attackBonus;          // "Spell Bonus; it is the same number"
+        data.constitution = s.constitution;
+        data.movement = s.movement;
+        data.maxActionPoints = data.actionPoints = s.maxPoints;
+    }
+
+    public static Convergence.Rules.Role ToRulesRole(CharacterRole r) =>
+        r == CharacterRole.Fighter ? Convergence.Rules.Role.Fighter : r == CharacterRole.Monk ? Convergence.Rules.Role.Monk
+      : r == CharacterRole.Cleric ? Convergence.Rules.Role.Cleric : r == CharacterRole.Wizard ? Convergence.Rules.Role.Wizard
+      : Convergence.Rules.Role.Villain;
 
     private CollectableManager collectables;
     public CollectableManager Collectables => collectables;

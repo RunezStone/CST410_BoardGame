@@ -78,4 +78,7 @@ public class CharacterStart
 
     [Tooltip("Squares this figure can move per turn in this scenario. -1 = the character's own Movement stat.")]
     public int movementOverride = -1;
+
+    [Tooltip("Build 7 (playtest reproductions): HP at the start. -1 = the character card's HP (R-02). 0 = starts downed.")]
+    public int startingHp = -1;
 }
