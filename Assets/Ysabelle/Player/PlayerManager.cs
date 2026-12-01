@@ -46,11 +46,8 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] int actionsPerTurn = 1;
     [SerializeField] int actionsLeft = 0;
 
-    [Header("Downed")]
-    [Tooltip("Self-revive at the start of a downed hero's turn succeeds when d20 + Con is HIGHER than this (rulebook: 10)")]
-    [SerializeField] int selfReviveBeat = 10;
-    [Tooltip("HP a hero comes back with after a successful self-revive (rulebook: 1)")]
-    [SerializeField] int selfReviveHp = 1;
+    // Downed (R-36): the self-revive line and HP are no longer Inspector numbers. They come from
+    // Convergence.Rules.Rulings (10 or higher, 1 HP), the same code the rules engine uses (Build 7).
 
     [Header("CurrentSpace")]
     public Space currSpace;
@@ -71,6 +68,7 @@ public class PlayerManager : MonoBehaviour
     private List<Space> validMovementSpaces = new List<Space>();
     private List<Space> validTargetSpaces = new List<Space>();
     private System.Action<Space, PlayerManager> targetingCallback;
+    private string targetMissRule = "R-19";
 
     public CardInventory Inventory
     {
@@ -124,11 +122,62 @@ public class PlayerManager : MonoBehaviour
                 ExitTargetingMode();             // exit first so the card can start a new targeting if it wants
                 callback?.Invoke(clicked, this);
             }
+            else if (clicked != currSpace || !validTargetSpaces.Contains(currSpace))
+            {
+                // Build 7: a direct attempt at a square the card can't take is refused, naming the rule.
+                RuleRefusals.Show(targetMissRule, $"[{clicked.id[0]}, {clicked.id[1]}] is not a legal target for this card; " +
+                                                  "the legal ones are lit red. Escape cancels without spending anything.");
+            }
         }
         else if (!hasMoved && validMovementSpaces.Contains(clicked))
         {
             PlaceCharacter(clicked);
         }
+        else if (clicked != currSpace)
+        {
+            // Build 7: the green squares are the legal moves; clicking anywhere else is a direct attempt and is refused.
+            RuleRefusals.Show(WhyCantMoveTo(clicked));
+        }
+    }
+
+    // Build 7: which rule a move to `target` breaks (R-09, R-30, R-12, R-15, R-13, R-14), via the shared Rulings.
+    public Convergence.Rules.Refusal WhyCantMoveTo(Space target)
+    {
+        string who = name;
+        PlayerManager other = null;
+        foreach (PlayerManager p in Object.FindObjectsByType<PlayerManager>(FindObjectsSortMode.None))
+            if (p != this && p.currSpace == target) other = p;
+
+        int straight = Mathf.Abs(target.id[0] - currSpace.id[0]) + Mathf.Abs(target.id[1] - currSpace.id[1]);
+        return Convergence.Rules.Rulings.NotDowned(who, playerData.IsDead)
+            ?? (isMinion ? Convergence.Rules.Rulings.MinionMayMove(HasBitten) : null)
+            ?? Convergence.Rules.Rulings.MoveOnce(who, hasMoved)
+            ?? Convergence.Rules.Rulings.NotFrozen(who, IsFrozen)
+            ?? Convergence.Rules.Rulings.MoveTo(who, target.IsBlocked(), other != null, straight, WalkSteps(target), playerData.movement)
+            ?? new Convergence.Rules.Refusal("R-14", "That square can't be reached this turn.");
+    }
+
+    // A minion has bitten once its one action is spent (R-30: no moving after the Bite).
+    public bool HasBitten => isMinion && isTurn && actionsLeft < actionsPerTurn;
+
+    // Shortest up/down/left/right walk to `target` that never enters a piece or another figure (-1 = none).
+    int WalkSteps(Space target)
+    {
+        var dist = new Dictionary<Space, int> { { currSpace, 0 } };
+        var queue = new Queue<Space>();
+        queue.Enqueue(currSpace);
+        while (queue.Count > 0)
+        {
+            Space s = queue.Dequeue();
+            if (s == target) return dist[s];
+            foreach (Space n in s.neighbors)
+            {
+                if (dist.ContainsKey(n) || n.IsBlocked() || n.CharacterExistsInSpace()) continue;
+                dist[n] = dist[s] + 1;
+                queue.Enqueue(n);
+            }
+        }
+        return -1;
     }
 
     // Returns the tile under the mouse. Clicking a player counts as clicking the tile they stand on.
@@ -220,13 +269,14 @@ public class PlayerManager : MonoBehaviour
     // Where this character can walk this turn. Empty while Frozen.
     List<Space> ComputeMovementSpaces()
     {
-        if (IsFrozen) return new List<Space>();
+        if (IsFrozen || HasBitten || playerData.IsDead) return new List<Space>();   // R-15, R-30, R-09
         return new List<Space>(TileManager.instance.GetValidMovementSpaces(currSpace, playerData.movement));
     }
 
     public void UseAction()
     {
         actionsLeft = Mathf.Max(0, actionsLeft - 1);
+        if (isMinion) RefreshMovementSpaces();   // R-30: a minion that has bitten has no moves left
     }
 
     // For cards that grant an extra action this turn
@@ -252,11 +302,15 @@ public class PlayerManager : MonoBehaviour
 
     // ---------------- Targeting ----------------
 
-    public void EnterTargetingMode(List<Space> targetSpaces, System.Action<Space, PlayerManager> callback, PlayerManager playerManager)
+    // missRule (Build 7): the rule id a click on a square that is NOT a legal target breaks, so the refusal
+    // can name it (R-20 adjacent cards, R-21 lines, R-22 ally-only cards, R-23 teleports and Summon, R-19 range).
+    public void EnterTargetingMode(List<Space> targetSpaces, System.Action<Space, PlayerManager> callback, PlayerManager playerManager,
+                                   string missRule = "R-19")
     {
         if (!isTurn) return;
         if (isInTargetingMode) ExitTargetingMode();
 
+        targetMissRule = missRule;
         isInTargetingMode = true;
         validTargetSpaces = new List<Space>(targetSpaces);   // copy so we never clear the caller's list
         targetingCallback = callback;
@@ -292,7 +346,7 @@ public class PlayerManager : MonoBehaviour
         {
             bool? revived = null;
             if (ReviveCard.CanBeRevived(this))
-                ReviveCard.RollSelfRevive(this, selfReviveBeat, selfReviveHp, ok => revived = ok);
+                ReviveCard.RollSelfRevive(this, ok => revived = ok);
             else
                 revived = false;   // Villain/minions never revive (GameManager shouldn't give them a turn anyway)
 
