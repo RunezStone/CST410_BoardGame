@@ -15,6 +15,13 @@ public class GameManager : MonoBehaviour
              "Empty = the first scenario in teaching order.")]
     [SerializeField] ScenarioConfig editorTestScenario;
 
+    [Header("Hand")]
+    [Tooltip("On: every character starts holding its whole deck (minus cards the scenario removes), and the " +
+             "hand limit is not applied. Off: the table rule from GDD 4.4 and the player aid, draw 4 keep 2 " +
+             "(Villain: Summon + draw 3), +1 card each round, hand limit 5.")]
+    [SerializeField] bool wholeDeckInHand = true;
+    public bool WholeDeckInHand => wholeDeckInHand;
+
     [Header("Startup")]
     [Tooltip("Extra pause after everything has loaded, before the first turn starts")]
     [SerializeField] float startDelay = 0.5f;
@@ -106,7 +113,7 @@ public class GameManager : MonoBehaviour
             if (start.movementOverride >= 0) data.movement = start.movementOverride;
 
             CardInventory inventory = player.Inventory;
-            if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain);
+            if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain, wholeDeckInHand);
             else Debug.LogWarning($"{player.name} has no CardInventory; opening hand skipped.");
         }
 
@@ -219,7 +226,7 @@ public class GameManager : MonoBehaviour
         {
             if (p.isMinion) continue;
             p.playerData.RestorePoints(scenario.pointsPerRound);
-            if (p.Inventory != null) p.Inventory.Draw(scenario.cardsPerRound, scenario.handLimit);
+            if (p.Inventory != null) p.Inventory.Draw(scenario.cardsPerRound, wholeDeckInHand ? 0 : scenario.handLimit);
         }
         GameLog.Action($"End of round {round}: everyone regains {scenario.pointsPerRound} point and draws {scenario.cardsPerRound} card.");
     }

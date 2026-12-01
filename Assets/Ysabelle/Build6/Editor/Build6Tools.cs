@@ -46,6 +46,7 @@ public static class Build6Tools
         HelpPanel help = BuildHelpPrefab(aid);
         CreateGalleryScene(prefab, help);
         AddHelpToGamePlay(help, set);
+        CompleteVillainDeck();
         SetBuildScenes();
         AssetDatabase.SaveAssets();
         Debug.Log("Build 6: everything rebuilt.");
@@ -518,6 +519,40 @@ public static class Build6Tools
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    // The Villain's CardInventory in GamePlay only held Summon, Eldritch Blast and Short Rest, though Force Blast,
+    // Absorb and Shadow Veil are built (Steal is not). Adds every built Villain card prefab that is missing.
+    const string VillainCardsDir = "Assets/Ysabelle/Player/Warlock/CardPrefabs";
+
+    [MenuItem("Convergence/Build 6/Complete the Villain's Deck in GamePlay")]
+    public static void CompleteVillainDeck()
+    {
+        var scene = EditorSceneManager.OpenScene(GameScenePath, OpenSceneMode.Single);
+        List<ActionCard> built = AssetDatabase.FindAssets("t:Prefab", new[] { VillainCardsDir })
+            .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)).GetComponent<ActionCard>())
+            .Where(c => c != null).ToList();
+
+        foreach (CardInventory inv in Object.FindObjectsByType<CardInventory>(FindObjectsInactive.Include))
+        {
+            if (!inv.cards.Concat(inv.deck).Any(c => c is SummonCard)) continue;   // the Villain's inventory
+            Undo.RecordObject(inv, "Complete Villain deck");
+            foreach (ActionCard card in built)
+                if (!inv.cards.Concat(inv.deck).Any(c => c != null && c.GetType() == card.GetType()))
+                {
+                    inv.cards.Add(card);
+                    Debug.Log($"{inv.name}: added {card.cardName}");
+                }
+            EditorUtility.SetDirty(inv);
+        }
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    public static void BatchCompleteVillainDeck()
+    {
+        CompleteVillainDeck();
+        EditorApplication.Exit(0);
     }
 
     [MenuItem("Convergence/Build 6/9 Add Card Gallery to Build Scenes")]
