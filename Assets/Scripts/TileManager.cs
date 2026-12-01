@@ -1,6 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Builds the board from the repaired foam board (BoardDefinition) and the chosen scenario's tiles.
+//
+// Build 5: the board is re-derived, not patched. Every call to InitializeBoard throws the old spaces away,
+// counts the squares from the BoardDefinition, places the scenario's tiles, and then derives the adjacency
+// list from scratch (BuildAdjacency). Nothing about any one scenario is written here.
 public class TileManager : MonoBehaviour
 {
     public static TileManager instance;
@@ -13,63 +18,179 @@ public class TileManager : MonoBehaviour
     [Header("Materials")]
     [SerializeField] Material grassMaterial;
 
+    [Header("Build 5: board")]
+    [Tooltip("The repaired foam board. Empty = the one in Resources/Board.")]
+    [SerializeField] BoardDefinition board;
+
+    public BoardDefinition Board => board;
+    public int Columns => board != null ? board.columns : 0;
+    public int Rows => board != null ? board.rows : 0;
+
+    // Filled by BuildAdjacency, for the start-up log and the smoke test.
+    public int OpenSquares { get; private set; }
+    public int AdjacencyEdges { get; private set; }
+
     private void Awake()
     {
         instance = this;
     }
-    public void InitializeBoard()
+
+    public static BoardDefinition LoadDefaultBoard()
     {
-        spaces = new GameObject[10, 15];
-        for (int i = 0; i < 10; i++)
+        BoardDefinition[] boards = Resources.LoadAll<BoardDefinition>("Board");
+        return boards.Length > 0 ? boards[0] : null;
+    }
+
+    // Builds the board for a scenario. Called once by GameManager at start-up.
+    public void InitializeBoard(ScenarioConfig scenario)
+    {
+        if (scenario != null && scenario.board != null) board = scenario.board;
+        if (board == null) board = LoadDefaultBoard();
+        if (board == null)
         {
-            for (int j = 0; j < 15; j++)
+            Debug.LogError("TileManager: no BoardDefinition found (assign one or put it in Resources/Board).");
+            return;
+        }
+
+        ClearBoard();
+
+        int cols = board.columns, rows = board.rows;
+        spaces = new GameObject[cols, rows];
+        for (int i = 0; i < cols; i++)
+        {
+            for (int j = 0; j < rows; j++)
             {
-                spaces[i, j] = Object.Instantiate(baseSpace);
+                GameObject go = Instantiate(baseSpace);
+                go.name = $"Space ({i},{j})";
+                spaces[i, j] = go;
 
-                // turns all to grass material CHANGE LATER
-                spaces[i,j].GetComponent<Renderer>().sharedMaterial = grassMaterial;
+                Renderer r = go.GetComponent<Renderer>();
+                if (r != null && grassMaterial != null) r.sharedMaterial = grassMaterial;
 
-                spaces[i, j].GetComponent<Space>().id[0] = i;
-                spaces[i, j].GetComponent<Space>().id[1] = j;
-                spaces[i, j].transform.position = new UnityEngine.Vector3((i - (float)4.5) * spacing, 0, (j - 7) * spacing);
+                Space space = go.GetComponent<Space>();
+                space.id[0] = i;
+                space.id[1] = j;
+                // Centred on the origin, same layout as before: x across the columns, z along the rows.
+                go.transform.position = new Vector3((i - (cols - 1) / 2f) * spacing, 0, (j - (rows - 1) / 2f) * spacing);
 
-                // Initialize all neighbors to invalid (-1)
-                Space spaceComponent = spaces[i, j].GetComponent<Space>();
-                for (int k = 0; k < 4; k++)
-                {
-                    spaceComponent.neighboringIds[k, 0] = -1;
-                    spaceComponent.neighboringIds[k, 1] = -1;
-                }
+                Vector2Int sq = new Vector2Int(i, j);
+                space.SetTerrain(TerrainType.Open, board.InStartZone(sq) ? board.startZoneColor : board.openColor, null);
             }
         }
 
-     
-        for (int i = 0; i < 10; i++)
+        if (scenario != null)
+            foreach (TilePlacement t in scenario.tiles)
+                PlaceTile(t);
+
+        BuildAdjacency();
+    }
+
+    // Kept for anything that still calls the old signature.
+    public void InitializeBoard() => InitializeBoard(null);
+
+    void ClearBoard()
+    {
+        if (spaces == null) return;
+        foreach (GameObject go in spaces)
+            if (go != null) Destroy(go);
+        spaces = null;
+    }
+
+    void PlaceTile(TilePlacement t)
+    {
+        Space space = GetSpace(t.square);
+        if (space == null)
         {
-            for (int j = 0; j < 15; j++)
+            Debug.LogWarning($"Scenario tile {t.type} at {t.square} is off the board; skipped.");
+            return;
+        }
+        space.SetTerrain(t.type, board.ColorFor(t.type), MakeProp(space, t.type));
+    }
+
+    // A simple piece standing on the square so the tile reads from the camera (no collider, so clicks hit the square).
+    GameObject MakeProp(Space space, TerrainType type)
+    {
+        PrimitiveType shape;
+        Vector3 size;
+        switch (type)
+        {
+            case TerrainType.River:  shape = PrimitiveType.Cube;     size = new Vector3(0.98f, 0.06f, 0.98f); break;
+            case TerrainType.Bridge: shape = PrimitiveType.Cube;     size = new Vector3(0.6f, 0.12f, 1.0f); break;
+            case TerrainType.Rock:   shape = PrimitiveType.Sphere;   size = new Vector3(0.75f, 0.5f, 0.75f); break;
+            case TerrainType.House:  shape = PrimitiveType.Cube;     size = new Vector3(0.75f, 0.75f, 0.75f); break;
+            case TerrainType.Bush:   shape = PrimitiveType.Sphere;   size = new Vector3(0.7f, 0.55f, 0.7f); break;
+            default: return null;
+        }
+
+        GameObject prop = GameObject.CreatePrimitive(shape);
+        prop.name = $"{type} tile";
+        Destroy(prop.GetComponent<Collider>());
+
+        Renderer tile = space.GetComponent<Renderer>();
+        float top = tile != null ? tile.bounds.max.y : space.transform.position.y;
+        Vector3 s = size * spacing;
+        prop.transform.localScale = s;
+        prop.transform.position = new Vector3(space.transform.position.x, top + s.y / 2f, space.transform.position.z);
+
+        Renderer pr = prop.GetComponent<Renderer>();
+        if (pr != null) pr.material.color = board.ColorFor(type);
+        return prop;
+    }
+
+    // Re-derives the adjacency list from the board as it is now: each open square is linked to the open squares
+    // one orthogonal step away. Edges are hard walls; blocked tiles (river, rock, house, bush) have no links.
+    public void BuildAdjacency()
+    {
+        OpenSquares = 0;
+        AdjacencyEdges = 0;
+        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.left, Vector2Int.right, Vector2Int.down };
+
+        for (int i = 0; i < Columns; i++)
+        {
+            for (int j = 0; j < Rows; j++)
             {
-                if (j + 1 < 15)
+                Space space = spaces[i, j].GetComponent<Space>();
+                space.neighbors.Clear();
+                if (space.IsBlocked()) continue;
+                OpenSquares++;
+
+                foreach (Vector2Int d in dirs)
                 {
-                    spaces[i, j].GetComponent<Space>().neighboringIds[0, 0] = spaces[i, j + 1].GetComponent<Space>().id[0];
-                    spaces[i, j].GetComponent<Space>().neighboringIds[0, 1] = spaces[i, j + 1].GetComponent<Space>().id[1];
-                }
-                if (i - 1 >= 0)
-                {
-                    spaces[i, j].GetComponent<Space>().neighboringIds[1, 0] = spaces[i - 1, j].GetComponent<Space>().id[0];
-                    spaces[i, j].GetComponent<Space>().neighboringIds[1, 1] = spaces[i - 1, j].GetComponent<Space>().id[1];
-                }
-                if (i + 1 < 10)
-                {
-                    spaces[i, j].GetComponent<Space>().neighboringIds[2, 0] = spaces[i + 1, j].GetComponent<Space>().id[0];
-                    spaces[i, j].GetComponent<Space>().neighboringIds[2, 1] = spaces[i + 1, j].GetComponent<Space>().id[1];
-                }
-                if (j - 1 >= 0)
-                {
-                    spaces[i, j].GetComponent<Space>().neighboringIds[3, 0] = spaces[i, j - 1].GetComponent<Space>().id[0];
-                    spaces[i, j].GetComponent<Space>().neighboringIds[3, 1] = spaces[i, j - 1].GetComponent<Space>().id[1];
+                    Space n = GetSpace(new Vector2Int(i + d.x, j + d.y));
+                    if (n == null || n.IsBlocked()) continue;
+                    space.neighbors.Add(n);
+                    AdjacencyEdges++;
                 }
             }
         }
+        AdjacencyEdges /= 2;   // every link was counted from both ends
+    }
+
+    public Space GetSpace(Vector2Int square)
+    {
+        if (spaces == null || square.x < 0 || square.y < 0 || square.x >= Columns || square.y >= Rows) return null;
+        GameObject go = spaces[square.x, square.y];
+        return go != null ? go.GetComponent<Space>() : null;
+    }
+
+    // True if an orthogonal path of open squares joins the two start zones (the build rule in GDD 4.1).
+    public bool StartZonesConnected()
+    {
+        Queue<Space> queue = new Queue<Space>();
+        HashSet<Space> seen = new HashSet<Space>();
+        for (int i = 0; i < Columns; i++)
+        {
+            Space s = GetSpace(new Vector2Int(i, 0));
+            if (s != null && !s.IsBlocked() && seen.Add(s)) queue.Enqueue(s);
+        }
+        while (queue.Count > 0)
+        {
+            Space s = queue.Dequeue();
+            if (s.id[1] == Rows - 1) return true;
+            foreach (Space n in s.neighbors)
+                if (seen.Add(n)) queue.Enqueue(n);
+        }
+        return false;
     }
 
     // Get all valid spaces the player can move to within their movement limit
@@ -86,18 +207,9 @@ public class TileManager : MonoBehaviour
         {
             var (space, costUsed) = queue.Dequeue();
 
-            // Check all 4 adjacent neighbors
-            for (int i = 0; i < 4; i++)
+            // Walk the derived adjacency list (open orthogonal neighbours only)
+            foreach (Space neighborSpace in space.neighbors)
             {
-                int neighborX = space.neighboringIds[i, 0];
-                int neighborY = space.neighboringIds[i, 1];
-
-                // Check for invalid neighbors)
-                if (neighborX == -1 || neighborY == -1)
-                    continue;
-
-                Space neighborSpace = spaces[neighborX, neighborY].GetComponent<Space>();
-
                 // Skip if already visited
                 if (visited.Contains(neighborSpace))
                     continue;
@@ -120,7 +232,4 @@ public class TileManager : MonoBehaviour
 
         return validSpaces;
     }
-
-
-
 }

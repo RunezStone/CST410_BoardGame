@@ -1,0 +1,76 @@
+using UnityEngine;
+
+// Build 5: the small data types a ScenarioConfig is made of.
+// Every value here comes from GDD v5.0 Part 5 ("The five dials we moved").
+
+// Which character a figure is. Matches the five figures in the box (minions are spawned, not placed).
+public enum CharacterRole
+{
+    None,       // not set: PlayerManager falls back to the GameObject name (Player_Fighter, ...)
+    Fighter,
+    Monk,
+    Cleric,
+    Wizard,
+    Villain
+}
+
+// The liftable environment tiles (GDD v5.0 Section 4.1 and Appendix A): 9 river, 1 bridge, 2 rock, 2 house, 3 bush.
+// Open = no tile on that square.
+public enum TerrainType
+{
+    Open,
+    River,
+    Bridge,
+    Rock,
+    House,
+    Bush
+}
+
+public static class TerrainRules
+{
+    // GDD 4.1 "Blocking": river, rock and house block movement and attacks; a bush blocks movement only;
+    // a bridge is open ground.
+    public static bool BlocksMovement(TerrainType t) =>
+        t == TerrainType.River || t == TerrainType.Rock || t == TerrainType.House || t == TerrainType.Bush;
+
+    public static bool BlocksAttacks(TerrainType t) =>
+        t == TerrainType.River || t == TerrainType.Rock || t == TerrainType.House;
+}
+
+// Victory-condition dial (GDD 5.1). Standard: heroes win when the Villain reaches 0 HP.
+// NoHeroDowned: heroes win only if no hero is downed at the Check on which the Villain reaches 0 HP.
+public enum VictoryCondition
+{
+    Standard,
+    NoHeroDowned
+}
+
+// One tile placed on the board before turn one (map-shape dial). Coordinates are (column, row), row 0 on the heroes' edge.
+[System.Serializable]
+public struct TilePlacement
+{
+    public TerrainType type;
+    public Vector2Int square;
+}
+
+// Where one figure stands before turn one, and its opening hand (starting-positions and component-budget dials).
+[System.Serializable]
+public class CharacterStart
+{
+    public CharacterRole role;
+
+    [Tooltip("Start pad label from GDD 5.5: A-D for heroes, V for the Villain, '-' when the pads are not used.")]
+    public string padLabel = "-";
+
+    [Tooltip("(column, row), row 0 on the heroes' edge.")]
+    public Vector2Int square;
+
+    [Tooltip("Cards drawn for the opening hand (heroes draw 4; the Villain draws 3 after taking Summon).")]
+    public int openingDraw = 4;
+
+    [Tooltip("Cards kept from the opening draw: 2 plus the pad bonus (A +0, B +1, C +1, D +2).")]
+    public int cardsKept = 2;
+
+    [Tooltip("Action points at the start of the game. -1 = start at the character's maximum.")]
+    public int startingPoints = -1;
+}
