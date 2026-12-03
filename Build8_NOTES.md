@@ -74,6 +74,6 @@ The tuning check shows both: with `actionPointsPerRound = 3`, the Fighter still 
 [TEAM: one sentence each, naming branches, scripts or assets. Edit before submitting.]
 
 - **Ysabelle Trinidad**: Build 8 on branch `build-8-balance`: the `BalanceConfig` ScriptableObject and asset; the card numbers moved onto the Card assets with `{token}` effect text; every card, character, game-loop and rules-engine script moved onto them; B8-1 and B8-2 restructured so they are made in the Inspector; the literal audit and tuning check; the changelog and these notes; and the merge to `main` with the `build-8` tag.
-- **Jacob Napoles**: [this week: e.g. the start screen menu (`jacobstartscreen2`, merged Dec 1) ...]
-- **Jorge Salazar**: [this week: ...]
-- **Gabriel Veltri**: [this week: ...]
+- **Jacob Napoles**: the start screen menu (`jacobstartscreen2`, merged Dec 1) that deals with choosing which characters are on the board that inputs the choices in a text file
+- **Jorge Salazar**: Lab Questions and play testing
+- **Gabriel Veltri**: Physical components and figuring out where the game needed edits
