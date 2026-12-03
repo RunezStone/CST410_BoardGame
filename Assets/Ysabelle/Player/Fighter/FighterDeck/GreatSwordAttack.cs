@@ -1,18 +1,14 @@
 using UnityEngine;
 
-// Great Sword Attack (0 AP): melee attack on an adjacent square for 2d4.
-// 2d4 is the dice lab's Block B decision (one-shots a 6 HP minion on 6 of 16, 37.5%).
+// Great Sword Attack: melee attack on an adjacent square for the card's dice.
+// Build 8: dice and cost are on the Great Sword Attack Card asset; "adjacent" is the BalanceConfig reach.
 public class GreatSwordAttack : ActionCard
 {
-    [Header("Attack (Dice Lab Block B: 2d4)")]
-    [SerializeField] private int flatDamage = 0;
-    [SerializeField] private int damageDieSides = 4;
-    [SerializeField] private int damageDiceCount = 2;
     [SerializeField] private bool includeDiagonals = true;
 
     public override void InitiateAction(PlayerManager player)
     {
-        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, 1, includeDiagonals), OnTargetChosen, player, "R-20");
+        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, Reach, includeDiagonals), OnTargetChosen, player, "R-20");
     }
 
     private void OnTargetChosen(Space space, PlayerManager attacker)
@@ -21,6 +17,6 @@ public class GreatSwordAttack : ActionCard
         if (target == null) { Debug.Log("Nobody there to hit."); return; }   // free: no cost spent
         if (!TrySpend(attacker)) return;
 
-        ResolveAttack(attacker, target, flatDamage, damageDieSides, damageDiceCount);
+        ResolveAttack(attacker, target, Numbers.dice);
     }
 }

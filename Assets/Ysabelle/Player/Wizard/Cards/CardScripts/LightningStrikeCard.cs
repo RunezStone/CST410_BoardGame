@@ -1,33 +1,23 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// Lightning Strike (1 spell point): hit a character within 6 for 2d12. On a FULL hit, the lightning
+// Lightning Strike: hit a character within the card's range for the card's dice. On a FULL hit, the lightning
 // arcs to everyone adjacent to the target except the caster (friendly fire included).
-// Arc targets take half the damage, rounded up, with no attack roll.
+// Arc targets take the card's arc percentage of the damage, rounded up, with no attack roll.
+// Build 8: range, dice, arc percentage, arc jumps and cost are on the Lightning Strike Card asset.
 public class LightningStrikeCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 6).")]
-    [SerializeField] private int range = 6;
     [SerializeField] private bool includeDiagonals = false;
-    [SerializeField] private int flatDamage = 0;
-    [SerializeField] private int damageDieSides = 12;
-    [SerializeField] private int damageDiceCount = 2;
 
     [Header("Chain")]
-    [Tooltip("1 = only people next to the main target. 2+ = it keeps jumping to people next to THEM, and so on.")]
-    [SerializeField] private int chainJumps = 1;
-    [Tooltip("Arc damage as a % of the main hit, rounded UP. Cards.xlsx: 50.")]
-    [Range(0, 100)][SerializeField] private int chainDamagePercent = 50;
     [Tooltip("Does 'adjacent' include diagonal squares?")]
     [SerializeField] private bool chainIncludesDiagonals = true;
     [Tooltip("Can the arc hit the wizard who cast it?")]
     [SerializeField] private bool chainCanHitCaster = false;
 
-    void Reset() { points = 1; }
-
     public override void InitiateAction(PlayerManager player)
     {
-        var spaces = GetSpacesInRange(player.currSpace, range, includeDiagonals);
+        var spaces = GetSpacesInRange(player.currSpace, Numbers.range, includeDiagonals);
         player.EnterTargetingMode(spaces, OnTargetChosen, player);
     }
 
@@ -37,13 +27,13 @@ public class LightningStrikeCard : ActionCard
         if (target == null) { Debug.Log("Nobody there to strike."); return; }
         if (!TrySpend(attacker)) return;
 
-        // Copy settings into locals so the dice callback doesn't depend on this card still existing
-        int jumps = chainJumps, percent = chainDamagePercent;
+        // Copy the numbers into locals so the dice callback doesn't depend on this card still existing
+        int jumps = Numbers.arcJumps, percent = Numbers.arcPercent;
         bool diag = chainIncludesDiagonals, hitCaster = chainCanHitCaster;
 
-        ResolveAreaAttack(attacker, new List<PlayerManager> { target }, flatDamage, damageDieSides, damageDiceCount,
+        ResolveAreaAttack(attacker, new List<PlayerManager> { target }, Numbers.dice,
             onHit: (mainTarget, damage) =>
-                Chain(attacker, mainTarget, Mathf.CeilToInt(damage * percent / 100f), jumps, diag, hitCaster));
+                Chain(attacker, mainTarget, Convergence.Rules.Rulings.ArcDamage(damage, percent), jumps, diag, hitCaster));
     }
 
     // Spreads outward from the main target one "ring" of neighbours at a time.
@@ -63,7 +53,7 @@ public class LightningStrikeCard : ActionCard
 
             foreach (PlayerManager from in frontier)
             {
-                foreach (Space s in GetSpacesInRange(from.currSpace, 1, diag))
+                foreach (Space s in GetSpacesInRange(from.currSpace, Reach, diag))
                 {
                     PlayerManager p = FindCharacterOn(s);
                     if (p == null || shocked.Contains(p)) continue;

@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 6
   icons: 0b000000i
-  effect: 'Summon 1d4 minions within range 4. Cap: heroes on the board.'
+  effect: 'Summon {dice} minions within range {range}. Cap: {minionCap}.'
   cardNumber: 4
   deckSize: 7
   faceNumber: 0
+  range: 4
+  dice:
+    count: 1
+    sides: 4
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

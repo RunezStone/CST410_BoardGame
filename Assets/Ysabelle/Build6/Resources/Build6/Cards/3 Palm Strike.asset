@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 0
   icons: 06000000080000000a000000070000000d000000i
-  effect: '2d6 damage. Full hit: Athletics check; 12 or lower, push 6.'
+  effect: '{dice} damage. Full hit: Athletics check; {dc} or lower, push {push}.'
   cardNumber: 6
   deckSize: 7
   faceNumber: 3
+  range: 0
+  dice:
+    count: 2
+    sides: 6
+    flat: 0
+  pushSquares: 6
+  checkDC: 12
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

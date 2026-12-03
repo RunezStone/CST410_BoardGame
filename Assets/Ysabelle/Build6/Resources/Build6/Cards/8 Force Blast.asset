@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 0
   icons: 06000000080000000c0000000d000000i
-  effect: 'Line 4; stops at the first character. 4d4 damage. Full hit: push 7.'
+  effect: 'Line {range}; stops at the first character. {dice} damage. Full hit: push {push}.'
   cardNumber: 2
   deckSize: 7
   faceNumber: 8
+  range: 4
+  dice:
+    count: 4
+    sides: 4
+    flat: 0
+  pushSquares: 7
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

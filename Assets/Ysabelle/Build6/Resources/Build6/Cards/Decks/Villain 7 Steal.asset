@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 4
   icons: 0f000000i
-  effect: Take 1 random card from a hero's hand for 2 turns. Pay its cost yourself.
+  effect: 'Take 1 random card from a hero''s hand for {stolenTurns} turns. Pay its cost yourself.'
   cardNumber: 7
   deckSize: 7
   faceNumber: 0
+  range: 0
+  dice:
+    count: 0
+    sides: 0
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

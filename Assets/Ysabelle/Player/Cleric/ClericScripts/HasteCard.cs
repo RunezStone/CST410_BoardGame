@@ -1,23 +1,17 @@
 using UnityEngine;
 
-// Haste (0 pts): one ally (or yourself) within range 5 gets +2 movement and 1 extra action
-// per turn for 3 of its turns (ticks at the end of the ally's turn). Refreshes, doesn't stack.
+// Haste: one ally (or yourself) within range gets +movement and extra actions per turn for a number of its turns
+// (ticks at the end of the ally's turn). Refreshes, doesn't stack.
 // Cast on yourself, the current turn counts as turn 1 and you get the extra action right away.
+// Build 8: range, bonuses, duration and cost are on the Haste Card asset.
 public class HasteCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 5).")]
-    [SerializeField] private int range = 5;
     [SerializeField] private bool includeDiagonals = false;
     [SerializeField] private bool canTargetSelf = true;
-    [SerializeField] private int movementBonus = 2;
-    [SerializeField] private int extraActions = 1;
-    [Tooltip("Counted on the TARGET's turns (Cards.xlsx: 3).")]
-    [SerializeField] private int durationTurns = 3;
-
-    void Reset() { points = 0; }
 
     public override void InitiateAction(PlayerManager player)
     {
+        int range = Numbers.range;
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, canTargetSelf);
         if (spaces.Count == 0) { Debug.Log($"No allies within {range} squares to haste."); return; }
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
@@ -30,7 +24,8 @@ public class HasteCard : ActionCard
         if (target.playerData.IsDead) { Debug.Log($"{target.name} is downed."); return; }
         if (!TrySpend(caster)) return;
 
-        StatModifierEffect.Apply(target, "Haste", durationTurns, movement: movementBonus, actions: extraActions);
-        GameLog.Action($"{caster.name} hastes {target.name}: +{movementBonus} movement, +{extraActions} action per turn.");
+        CardData n = Numbers;
+        StatModifierEffect.Apply(target, "Haste", n.durationTurns, movement: n.movementBonus, actions: n.extraActions);
+        GameLog.Action($"{caster.name} hastes {target.name}: +{n.movementBonus} movement, +{n.extraActions} action per turn.");
     }
 }

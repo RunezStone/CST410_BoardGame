@@ -68,7 +68,7 @@ public class CardDisplay : MonoBehaviour
         {
             SetLegacyVisible(true);
             if (view != null) view.gameObject.SetActive(false);
-            ChangeDisplay(card.cardName, card.cardDescription, card.points);
+            ChangeDisplay(card.cardName, card.cardDescription, card.Cost);
             return;
         }
 
