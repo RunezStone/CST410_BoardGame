@@ -153,7 +153,7 @@ namespace Convergence.Rules
         public string RunHistogramCheck(out bool passed)
         {
             const int Dice = 2, Sides = 6;                                  // not balance: the test's own dice
-            int low = Dice, high = Dice * Sides, mid = (low + high) / 2;
+            int low = Dice, high = Dice * Sides, mid = (low + high) / 2;   // not balance: middle of the histogram
             double ways = Math.Pow(Sides, Dice);
             var dice = new DiceService(seed);
             int[] observed = new int[high + 1];

@@ -242,7 +242,7 @@ public abstract class ActionCard : MonoBehaviour
     {
         if (count <= 0) { onTotal(0); return; }
 
-        int type = sides switch { 4 => 0, 6 => 1, 8 => 2, 12 => 3, 20 => 4, _ => -1 };
+        int type = sides switch { 4 => 0, 6 => 1, 8 => 2, 12 => 3, 20 => 4, _ => -1 };   // not balance: die sides -> which 3D die model to throw
 
         SpaceButtonRoll roller = Object.FindAnyObjectByType<SpaceButtonRoll>();
         DiceScript dice = roller != null ? roller.diceScript : null;

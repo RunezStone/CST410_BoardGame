@@ -52,9 +52,10 @@ namespace Convergence.Rules
 
         public static readonly Role[] HeroRoles = { Role.Fighter, Role.Monk, Role.Wizard, Role.Cleric };
 
-        public static GameState NewGame(DiceLabConfig lab, DiceService dice, Action<string> log, int players = 5)
+        public static GameState NewGame(DiceLabConfig lab, DiceService dice, Action<string> log, int players = -1)
         {
             log ??= (_ => { });
+            if (players < 0) players = BalanceConfig.Current.maxPlayers;   // Build 8: a full table unless told otherwise
             var s = new GameState(lab, dice);
 
             // Choose sides (R-01). Seat 0 is the Villain; the Heroes are dealt to the other seats as the rulesheet splits them.
@@ -205,7 +206,7 @@ namespace Convergence.Rules
         public void RunToChoice()
         {
             int guard = 0;
-            while (Phase != TurnPhase.Choice && !State.gameOver && guard++ < 1000) Advance();
+            while (Phase != TurnPhase.Choice && !State.gameOver && guard++ < 1000) Advance();   // not balance: runaway guard
         }
 
         // ================= Step-by-step path (the driver) =================

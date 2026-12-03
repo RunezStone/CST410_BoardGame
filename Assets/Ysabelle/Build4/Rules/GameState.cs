@@ -138,7 +138,7 @@ namespace Convergence.Rules
         // Build 8: the board size comes from the board asset named on the BalanceConfig, the start zones from the config.
         public static int Columns => BalanceConfig.Current.engineBoard.columns;
         public static int Rows => BalanceConfig.Current.engineBoard.rows;
-        public static int StartZoneDepth => BalanceConfig.Current.startZoneRows;   // "the 2 rows of squares nearest each short edge"
+        public static int StartZoneDepth => BalanceConfig.Current.engineBoard.startZoneRows;   // on the board asset: one number, one place (Build 8)
 
         public readonly bool[,] blocked = new bool[Columns, Rows];
         public readonly List<Character> characters = new List<Character>();   // Heroes, Villain, minions on the board
@@ -229,12 +229,12 @@ namespace Convergence.Rules
         {
             unchecked
             {
-                int h = 17;
+                int h = 17;   // not balance: hash seed
                 for (int x = 0; x < Columns; x++)
                     for (int y = 0; y < Rows; y++)
-                        if (blocked[x, y]) h = h * 31 + x * Rows + y;
+                        if (blocked[x, y]) h = h * 31 + x * Rows + y;   // not balance: hash multiplier
                 foreach (var c in characters)
-                    if (c.onBoard) h = h * 31 + c.pos.x * 1000 + c.pos.y + 7;
+                    if (c.onBoard) h = h * 31 + c.pos.x * 1000 + c.pos.y + 7;   // not balance: hash multiplier
                 return h;
             }
         }

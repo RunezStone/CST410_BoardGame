@@ -1,3 +1,4 @@
+// literal-audit: presentation only - the Rules Lab screen. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using System.Collections.Generic;
 using System.Linq;
 using Convergence.Rules;

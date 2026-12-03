@@ -1,3 +1,4 @@
+// literal-audit: presentation only - the refusal banner. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using Convergence.Rules;
 using UnityEngine;
 

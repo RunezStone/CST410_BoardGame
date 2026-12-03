@@ -1,3 +1,4 @@
+// literal-audit: presentation only - draws a card in the hand. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;

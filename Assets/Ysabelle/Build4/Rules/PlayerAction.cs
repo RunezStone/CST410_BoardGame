@@ -57,8 +57,8 @@ namespace Convergence.Rules
                     break;
                 case PlayerAction.Summon:
                     if (squares != null && squares.Count > 0)
-                        sb.Append(" onto ").Append(string.Join(" ", squares.ConvertAll(Sq).GetRange(0, Mathf.Min(4, squares.Count))))
-                          .Append(squares.Count > 4 ? " ..." : "");
+                        sb.Append(" onto ").Append(string.Join(" ", squares.ConvertAll(Sq).GetRange(0, Mathf.Min(4, squares.Count))))   // not balance: squares shown in the log
+                          .Append(squares.Count > 4 ? " ..." : "");   // not balance: squares shown in the log
                     break;
                 default:
                     if (target != null) sb.Append(" -> ").Append(target.name).Append(" ").Append(Sq(target.pos));

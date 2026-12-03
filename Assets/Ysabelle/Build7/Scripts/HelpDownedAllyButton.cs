@@ -1,3 +1,4 @@
+// literal-audit: presentation only - an on-screen button. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using UnityEngine;
 
 // Build 7: "Help a downed ally" (rulesheet section 5) is an action every Hero has, not a card in a deck.

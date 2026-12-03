@@ -92,7 +92,7 @@ namespace Convergence.Rules
         // R-06
         public static Refusal StartingSquare(string who, bool inOwnStartZone, bool squareEmpty)
         {
-            if (!inOwnStartZone) return No("R-06", $"{who} must start in its own start zone (the {B.startZoneRows} rows nearest its edge).");
+            if (!inOwnStartZone) return No("R-06", $"{who} must start in its own start zone (the {GameState.StartZoneDepth} rows nearest its edge).");
             if (!squareEmpty) return No("R-06", $"{who} must start on an empty square.");
             return null;
         }
@@ -254,6 +254,6 @@ namespace Convergence.Rules
         }
 
         // Lightning Strike's arc: a percentage of the damage, rounded UP, no roll. The percentage is on the card asset.
-        public static int ArcDamage(int damage, int percent) => Mathf.CeilToInt(damage * percent / 100f);
+        public static int ArcDamage(int damage, int percent) => Mathf.CeilToInt(damage * percent / 100f);   // not balance: percent to fraction
     }
 }

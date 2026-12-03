@@ -297,7 +297,7 @@ namespace Convergence.Rules
             int roll = s.dice.Roll(act.card.summonDice);
             int room = Rulings.MinionLimit(s.HeroesNotDowned) - s.MinionsOnBoard.Count;
             int count = Mathf.Min(roll, room);
-            log($"{act.actor.name} Summon (Must Have): 1d4 = {roll}; room for {room} under the limit ({s.HeroesNotDowned} Heroes not downed)");
+            log($"{act.actor.name} Summon (Must Have): {act.card.summonDice} = {roll}; room for {room} under the limit ({s.HeroesNotDowned} Heroes not downed)");
             int placed = 0;
             foreach (var sq in act.squares ?? new List<Vector2Int>())
             {

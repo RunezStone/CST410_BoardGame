@@ -1,3 +1,4 @@
+// literal-audit: presentation only - builds the board's tiles and props. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -163,7 +164,7 @@ public class TileManager : MonoBehaviour
                 }
             }
         }
-        AdjacencyEdges /= 2;   // every link was counted from both ends
+        AdjacencyEdges /= 2;   // every link was counted from both ends   // not balance: each link counted from both ends
     }
 
     public Space GetSpace(Vector2Int square)

@@ -82,8 +82,6 @@ public class BalanceConfig : ScriptableObject
     public int heroOpeningKeep;
     [Tooltip("Cards the Villain draws after taking Summon.")]
     public int villainOpeningDraw;
-    [Tooltip("Rows at each short edge that form the start zones, for the rules engine's board.")]
-    public int startZoneRows;
     [Tooltip("The board the rules engine plays on (size). GamePlay uses the scenario's board.")]
     public BoardDefinition engineBoard;
     [Tooltip("Die rolled to decide how many environment pieces go on the board.")]

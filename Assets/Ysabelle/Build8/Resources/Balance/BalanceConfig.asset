@@ -79,7 +79,6 @@ MonoBehaviour:
   heroOpeningDraw: 4
   heroOpeningKeep: 2
   villainOpeningDraw: 3
-  startZoneRows: 2
   engineBoard: {fileID: 11400000, guid: aa01057814464a9192422f95dd171971, type: 2}
   environmentPieceDie: 6
   d20Sides: 20

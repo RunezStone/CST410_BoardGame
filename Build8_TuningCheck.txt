@@ -1,0 +1,25 @@
+Build 8 tuning check - 2026-12-03 09:37 - Unity 6000.6.0f1
+Each block runs the same rules-engine situation with different values on the BalanceConfig asset.
+Only the asset changes between runs; no script is edited. The live asset is put back after every run.
+Asset: Assets/Ysabelle/Build8/Resources/Balance/BalanceConfig.asset
+
+== Change B8-2: "At the end of every round, you get another action point." (actionPointsPerRound) ==
+   The Fighter (maximum 3) ends round 1 on 1 action point.
+   PASS  before the table change (actionPointsPerRound 0): Fighter starts round 2 on 1
+   PASS  after the table change (actionPointsPerRound 1):  Fighter starts round 2 on 2
+   PASS  tuned in the Inspector only (actionPointsPerRound 2): Fighter starts round 2 on 3
+   PASS  actionPointsPerRound 3 with roundPointsOverMax 0: capped at the card maximum, 3
+   PASS  the live asset holds the table's value: actionPointsPerRound = 1
+
+== Change B8-1: "The number of minions the Villain can summon depends on how many Heroes are on the board." ==
+   4 Heroes, 2 of them downed, 2 minions already on the board. The Villain is choosing an action.
+   PASS  before (minionsPerStandingHero 0, minionLimitFlat 4): limit 4, Summon offered: True
+   PASS  after  (minionsPerStandingHero 1, minionLimitFlat 0): limit 2, Summon offered: False (R-27)
+   PASS  tuned in the Inspector only (minionsPerStandingHero 2): limit 4, Summon offered: True
+   PASS  the live asset holds the table's values: minionsPerStandingHero = 1, minionLimitFlat = 0
+
+== A card number: Roundhouse Kick's dice, on its Card asset ==
+   PASS  the engine plays 2d12; the Card asset says 2d12
+   PASS  the card face reads: "Attack every character on the 8 squares around you, allies too. 2d12 damage."
+
+RESULT: all checks passed

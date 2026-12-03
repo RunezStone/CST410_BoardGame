@@ -1,0 +1,82 @@
+Build 8 literal audit - 2026-12-03 09:37 - Unity 6000.6.0f1
+Every number other than 0 and 1 in the scripts that play the game. A balance number in a script is a failure;
+a number that is not balance must say so on its line ("// not balance: why"), or its file must say on line 1
+that the whole file is presentation ("// literal-audit: presentation only - why").
+Scope: Assets/Ysabelle/Cards, Assets/Ysabelle/Player, Assets/Ysabelle/Game, Assets/Ysabelle/Build4/Rules, Assets/Ysabelle/Build5/Scenarios, Assets/Ysabelle/Build7/Rules, Assets/Ysabelle/Build7/Scripts, Assets/Ysabelle/Build8/Scripts, Assets/Scripts/Space.cs, Assets/Scripts/TileManager.cs
+Out of scope: Editor/ folders (asset generators and evidence tools), RuleCheckRun and RuleLab (test fixtures), UI, camera, menus, dice physics.
+80 files scanned.
+
+== Balance numbers still in a script: 0 ==
+  none. Every balance number is on the BalanceConfig asset, a Card asset or a Scenario asset.
+
+== Numbers that are not balance, each marked on its line: 68 ==
+  Assets/Scripts/Space.cs:9  [2]  public int[] id = new int[2]; // In Unity, Element 0 is X (column), Element 1 is Y (row)   // not balance: x and y
+  Assets/Scripts/TileManager.cs:75  [2f, 2f]  go.transform.position = new Vector3((i - (cols - 1) / 2f) * spacing, 0, (j - (rows - 1) / 2f) * spacing);
+  Assets/Scripts/TileManager.cs:118  [0.98f, 0.06f, 0.98f]  case TerrainType.River:  shape = PrimitiveType.Cube;     size = new Vector3(0.98f, 0.06f, 0.98f); break;
+  Assets/Scripts/TileManager.cs:119  [0.6f, 0.12f]  case TerrainType.Bridge: shape = PrimitiveType.Cube;     size = new Vector3(0.6f, 0.12f, 1.0f); break;
+  Assets/Scripts/TileManager.cs:120  [0.75f, 0.5f, 0.75f]  case TerrainType.Rock:   shape = PrimitiveType.Sphere;   size = new Vector3(0.75f, 0.5f, 0.75f); break;
+  Assets/Scripts/TileManager.cs:121  [0.75f, 0.75f, 0.75f]  case TerrainType.House:  shape = PrimitiveType.Cube;     size = new Vector3(0.75f, 0.75f, 0.75f); break;
+  Assets/Scripts/TileManager.cs:122  [0.7f, 0.55f, 0.7f]  case TerrainType.Bush:   shape = PrimitiveType.Sphere;   size = new Vector3(0.7f, 0.55f, 0.7f); break;
+  Assets/Scripts/TileManager.cs:134  [2f]  prop.transform.position = new Vector3(space.transform.position.x, top + s.y / 2f, space.transform.position.z);
+  Assets/Scripts/TileManager.cs:167  [2]  AdjacencyEdges /= 2;   // every link was counted from both ends   // not balance: each link counted from both ends
+  Assets/Ysabelle/Build4/Rules/DiceLabConfig.cs:41  [410]  public const int DefaultSeed = 410;   // not balance: the class's seed for repeatable runs
+  Assets/Ysabelle/Build4/Rules/DiceLabConfig.cs:155  [2, 6]  const int Dice = 2, Sides = 6;                                  // not balance: the test's own dice
+  Assets/Ysabelle/Build4/Rules/DiceLabConfig.cs:156  [2]  int low = Dice, high = Dice * Sides, mid = (low + high) / 2;   // not balance: middle of the histogram
+  Assets/Ysabelle/Build4/Rules/DiceLabConfig.cs:183  [6]  for (int t = low; t <= high; t++) sb.Append(cell(t).PadLeft(6));   // not balance: column width
+  Assets/Ysabelle/Build4/Rules/GameState.cs:232  [17]  int h = 17;   // not balance: hash seed
+  Assets/Ysabelle/Build4/Rules/GameState.cs:235  [31]  if (blocked[x, y]) h = h * 31 + x * Rows + y;   // not balance: hash multiplier
+  Assets/Ysabelle/Build4/Rules/GameState.cs:237  [31, 1000, 7]  if (c.onBoard) h = h * 31 + c.pos.x * 1000 + c.pos.y + 7;   // not balance: hash multiplier
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:28  [2]  if (best >= 2 || actor.hasMoved) return s.dice.Pick(top);
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:57  [3]  return net > 0 ? 3 : 0;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:59  [3]  return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 3;   // don't hit friends or the downed on purpose
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:60  [3]  case PlayerAction.Bite:     return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 3;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:61  [4]  case PlayerAction.Help:     return 4;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:62  [2]  case PlayerAction.Summon:   return 2;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:64  [2]  case PlayerAction.Disable:  return a.target.IsAllyOf(me) || a.target.IsDowned ? 0 : 2;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:68  [2, 2, 2]  if (a.card.targeting == Targeting.AllLivingHeroes) return s.Heroes.Count(h => !h.IsDowned && h.hp <= h.maxHp / 2) >= 2 ? 2 : 0;
+  Assets/Ysabelle/Build4/Rules/PlaceholderPolicy.cs:70  [2, 2]  return !t.IsDowned && t.hp <= t.maxHp / 2 ? 2 : 0;
+  Assets/Ysabelle/Build4/Rules/PlayerAction.cs:60  [4]  sb.Append(" onto ").Append(string.Join(" ", squares.ConvertAll(Sq).GetRange(0, Mathf.Min(4, squares.Count))))   // not balance: squares shown in the log
+  Assets/Ysabelle/Build4/Rules/PlayerAction.cs:61  [4]  .Append(squares.Count > 4 ? " ..." : "");   // not balance: squares shown in the log
+  Assets/Ysabelle/Build4/Rules/TurnPhase.cs:9  [2]  Choice      = 2,  // Phase 2: pick Move, one action, or End turn
+  Assets/Ysabelle/Build4/Rules/TurnPhase.cs:10  [3]  Resolution  = 3,  // Phase 3: move the figure / roll the dice
+  Assets/Ysabelle/Build4/Rules/TurnPhase.cs:11  [4]  Payment     = 4,  // Phase 4: pay points, spend the token, defeated characters leave the board
+  Assets/Ysabelle/Build4/Rules/TurnPhase.cs:12  [5]  EndOfTurn   = 5,  // Phase 5: tick end-of-turn effects, hand limit, round marker, PASS to next player
+  Assets/Ysabelle/Build4/Rules/TurnPhase.cs:13  [6]  Check       = 6   // Phase 6: game end / phase end tests, draft, next phase setup
+  Assets/Ysabelle/Build4/Rules/TurnStateMachine.cs:209  [1000]  while (Phase != TurnPhase.Choice && !State.gameOver && guard++ < 1000) Advance();   // not balance: runaway guard
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:20  [0.85f, 0.95f]  public Color startZoneColor = new Color(0.85f, 0.95f, 1f);   // not balance: colour
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:21  [0.25f, 0.5f, 0.95f]  public Color riverColor = new Color(0.25f, 0.5f, 0.95f);   // not balance: colour
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:22  [0.6f, 0.42f, 0.22f]  public Color bridgeColor = new Color(0.6f, 0.42f, 0.22f);   // not balance: colour
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:23  [0.5f, 0.5f, 0.52f]  public Color rockColor = new Color(0.5f, 0.5f, 0.52f);   // not balance: colour
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:24  [0.7f, 0.3f, 0.25f]  public Color houseColor = new Color(0.7f, 0.3f, 0.25f);   // not balance: colour
+  Assets/Ysabelle/Build5/Scenarios/BoardDefinition.cs:25  [0.15f, 0.45f, 0.15f]  public Color bushColor = new Color(0.15f, 0.45f, 0.15f);   // not balance: colour
+  Assets/Ysabelle/Build7/Rules/Rulings.cs:257  [100f]  public static int ArcDamage(int damage, int percent) => Mathf.CeilToInt(damage * percent / 100f);   // not balance: percent to fraction
+  Assets/Ysabelle/Build7/Scripts/HelpDownedAllyButton.cs:40  [18]  style ??= new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold };
+  Assets/Ysabelle/Build7/Scripts/HelpDownedAllyButton.cs:41  [20f, 0.42f, 290f, 46f]  var rect = new Rect(20f, Screen.height * 0.42f, 290f, 46f);
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:45  [0.55f, 0.08f, 0.08f, 0.92f]  bg.SetPixel(0, 0, new Color(0.55f, 0.08f, 0.08f, 0.92f));
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:48  [26]  title = new GUIStyle(GUI.skin.label) { fontSize = 26, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:49  [19]  body = new GUIStyle(GUI.skin.label) { fontSize = 19, wordWrap = true, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:52  [980f, 40f]  float w = Mathf.Min(980f, Screen.width - 40f);
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:53  [2f, 18f, 128f]  var rect = new Rect((Screen.width - w) / 2f, 18f, w, 128f);
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:56  [8, 34]  GUI.Label(new Rect(rect.x, rect.y + 8, w, 34), $"REFUSED  {current.ruleId}  {rule?.title}", title);
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:57  [16, 44, 32, 50]  GUI.Label(new Rect(rect.x + 16, rect.y + 44, w - 32, 50), current.detail, body);
+  Assets/Ysabelle/Build7/Scripts/RuleRefusals.cs:58  [16, 94, 32, 28]  GUI.Label(new Rect(rect.x + 16, rect.y + 94, w - 32, 28), $"Rulesheet section {rule?.section}", body);
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:62  [4, 0.85f, 0.4f]  header = new GUIStyle(GUI.skin.label) { fontSize = fontSize + 4, fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.85f, 0.4f) } };
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:66  [12, 12, 300, 24]  GUILayout.BeginArea(new Rect(12, 12, 300, Screen.height - 24));
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:69  [64]  if (GUILayout.Button($"{p.id}  {p.title}", button, GUILayout.Height(64))) Run(p);
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:70  [12]  GUILayout.Space(12);
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:71  [52]  if (GUILayout.Button("Run every rule check (R-01 to R-43)", button, GUILayout.Height(52))) RunAll();
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:74  [324, 12, 336, 24]  GUILayout.BeginArea(new Rect(324, 12, Screen.width - 336, Screen.height - 24));
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:77  [60]  for (int i = 0; i < lines.Count; i += 60)
+  Assets/Ysabelle/Build7/Scripts/RulesLabDriver.cs:78  [60]  GUILayout.Label(string.Join("\n", lines.Skip(i).Take(60)), mono);
+  Assets/Ysabelle/Cards/ActionCard.cs:245  [4, 6, 8, 2, 12, 3, 20, 4]  int type = sides switch { 4 => 0, 6 => 1, 8 => 2, 12 => 3, 20 => 4, _ => -1 };   // not balance: die sides -> which 3D die model to throw
+  Assets/Ysabelle/Cards/CardDisplay.cs:44  [0.2f]  nextCheck = Time.unscaledTime + 0.2f;
+  Assets/Ysabelle/Cards/CardDisplay.cs:48  [0.45f]  group.alpha = refusal == null ? 1f : 0.45f;
+  Assets/Ysabelle/Cards/CardDisplay.cs:54  [0.5f]  rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f); rt.pivot = new Vector2(0.5f, 0f);
+  Assets/Ysabelle/Cards/CardDisplay.cs:55  [26f, 2f]  rt.sizeDelta = new Vector2(0f, 26f); rt.anchoredPosition = new Vector2(0f, 2f);
+  Assets/Ysabelle/Cards/CardDisplay.cs:57  [18]  badge.fontSize = 18; badge.fontStyle = FontStyles.Bold; badge.alignment = TextAlignmentOptions.Center;
+  Assets/Ysabelle/Cards/CardDisplay.cs:58  [0.35f, 0.3f]  badge.color = new Color(1f, 0.35f, 0.3f); badge.raycastTarget = false;
+  Assets/Ysabelle/Cards/CardDisplay.cs:91  [0.5f, 0.5f]  rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+  Assets/Ysabelle/Cards/CardDisplay.cs:122  [2]  if (numOfPoints >= 2)
+  Assets/Ysabelle/Cards/CardDisplay.cs:125  [3]  if (numOfPoints >= 3)
+
+RESULT: PASS (0 unexplained)
