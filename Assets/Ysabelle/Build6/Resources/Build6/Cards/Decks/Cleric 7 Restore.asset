@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 5
   icons: 12000000100000000b000000i
-  effect: The Fighter, Monk or Wizard within range 5 regains 1 action point.
+  effect: 'The Fighter, Monk or Wizard within range {range} regains {dice} action point.'
   cardNumber: 7
   deckSize: 8
   faceNumber: 0
+  range: 5
+  dice:
+    count: 0
+    sides: 0
+    flat: 1
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

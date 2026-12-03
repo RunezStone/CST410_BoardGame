@@ -1,19 +1,15 @@
 using UnityEngine;
 
-// Secret Sword Technique (3 pts): attack one adjacent character for 4d6 damage.
+// Secret Sword Technique: melee attack on an adjacent square for the card's dice.
+// Build 8: dice and cost are on the Secret Sword Technique Card asset; "adjacent" is the BalanceConfig reach.
 public class SecretSwordTechniqueCard : ActionCard
 {
-    [SerializeField] private int flatDamage = 0;
-    [SerializeField] private int damageDieSides = 6;
-    [SerializeField] private int damageDiceCount = 4;
     [Tooltip("true = all 8 surrounding squares (Cards.xlsx: Adjacent, 8 sq)")]
     [SerializeField] private bool includeDiagonals = true;
 
-    void Reset() { points = 3; }
-
     public override void InitiateAction(PlayerManager player)
     {
-        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, 1, includeDiagonals), OnTargetChosen, player, "R-20");
+        player.EnterTargetingMode(GetSpacesInRange(player.currSpace, Reach, includeDiagonals), OnTargetChosen, player, "R-20");
     }
 
     private void OnTargetChosen(Space space, PlayerManager attacker)
@@ -22,6 +18,6 @@ public class SecretSwordTechniqueCard : ActionCard
         if (target == null) { Debug.Log("Nobody there to hit."); return; }   // free
         if (!TrySpend(attacker)) return;
 
-        ResolveAttack(attacker, target, flatDamage, damageDieSides, damageDiceCount);
+        ResolveAttack(attacker, target, Numbers.dice);
     }
 }

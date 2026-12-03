@@ -116,7 +116,7 @@ public class CardUIManager : MonoBehaviour
 
     public void NextCards()
     {
-        currentCardIndex += 3;
+        currentCardIndex += cardDisplays.Count;   // one page = the number of card slots
         if (currentCardIndex >= currentCards.Count)
             currentCardIndex = 0;
 
@@ -125,9 +125,9 @@ public class CardUIManager : MonoBehaviour
 
     public void PreviousCards()
     {
-        currentCardIndex -= 3;
+        currentCardIndex -= cardDisplays.Count;
         if (currentCardIndex < 0)
-            currentCardIndex = Mathf.Max(0, currentCards.Count - 3);
+            currentCardIndex = Mathf.Max(0, currentCards.Count - cardDisplays.Count);
 
         UpdateDisplay();
     }

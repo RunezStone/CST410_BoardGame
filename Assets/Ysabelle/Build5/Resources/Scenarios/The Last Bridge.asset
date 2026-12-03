@@ -89,8 +89,5 @@ MonoBehaviour:
   - Summon
   removedCards: []
   minionFiguresAvailable: 4
-  handLimit: 5
-  pointsPerRound: 1
-  cardsPerRound: 1
   victoryCondition: 0
   roundLimit: 12

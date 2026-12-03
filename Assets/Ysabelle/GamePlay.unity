@@ -13207,8 +13207,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 270243611}
   playerData: {fileID: 712819448}
@@ -13901,8 +13899,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 4210592}
   playerData: {fileID: 734595916}
@@ -18679,8 +18675,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 1774641231}
   playerData: {fileID: 916685601}
@@ -27160,8 +27154,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 581476878}
   playerData: {fileID: 1334632083}
@@ -33242,8 +33234,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 934821251}
   playerData: {fileID: 1674361898}

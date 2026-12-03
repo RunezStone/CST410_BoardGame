@@ -12,11 +12,48 @@ public abstract class ActionCard : MonoBehaviour
              "Set by Convergence > Build 6 > Link Card Prefabs to Card Assets.")]
     public CardData face;
 
-    [Tooltip("Points this card costs (Fighter = action points, Monk = focus, Warlock = spell points, etc.)")]
+    [Tooltip("Build 8: only used by a card with no Card asset (Help a downed ally, which is a rule action, not a card). " +
+             "Every real card's cost is the cost on its Card asset.")]
     public int points;
 
     [Tooltip("Does playing this card use up the character's action for the turn?")]
     public bool costsAction = true;
+
+    // ---------------- Numbers (Build 8) ----------------
+    // A card's own numbers (cost, range, dice, push, DC, duration, bonuses) are on its Card asset (`face`),
+    // the same asset the rules engine reads. Shared numbers (the d20, adjacency) are on the BalanceConfig asset.
+    // Nothing a card does is typed into its script or its prefab any more.
+
+    public int Cost => face != null ? face.cost : points;
+
+    protected CardData Numbers
+    {
+        get
+        {
+            if (face == null) Debug.LogError($"{name}: no Card asset linked, so it has no numbers. " +
+                                             "Run Convergence > Build 6 > Link Card Prefabs to Card Assets.");
+            return face;
+        }
+    }
+
+    protected static BalanceConfig Balance => BalanceConfig.Current;
+    protected static int D20 => Balance.d20Sides;
+    protected static int Reach => Balance.adjacentReach;   // "adjacent": the squares touching yours
+
+    // Rolls a DiceSpec (e.g. 2d6+1) and reports the total.
+    protected static void RollDice(Convergence.Rules.DiceSpec d, System.Action<int> onTotal)
+    {
+        int flat = d.flat;
+        RollDice(d.sides > 0 ? d.count : 0, d.sides, roll => onTotal(roll + flat));
+    }
+
+    protected static void ResolveAttack(PlayerManager attacker, PlayerManager target, Convergence.Rules.DiceSpec dice,
+                                        System.Action onHit = null) =>
+        ResolveAttack(attacker, target, dice.flat, dice.sides, dice.count, onHit);
+
+    protected static void ResolveAreaAttack(PlayerManager attacker, List<PlayerManager> targets, Convergence.Rules.DiceSpec dice,
+                                            System.Action<PlayerManager, int> onHit = null) =>
+        ResolveAreaAttack(attacker, targets, dice.flat, dice.sides, dice.count, onHit);
 
     // Hook your card's UI button to THIS, not to InitiateAction.
     // Build 7: an illegal play is refused before anything happens, with the rule id on screen.
@@ -45,7 +82,7 @@ public abstract class ActionCard : MonoBehaviour
             ?? Convergence.Rules.Rulings.OnTurn(who, p.IsTurn)                                               // R-08
             ?? Convergence.Rules.Rulings.NotDowned(who, p.playerData.IsDead)                                 // R-09
             ?? (costsAction ? Convergence.Rules.Rulings.HasAction(who, p.ActionsLeft, p.ActionsPerTurn) : null) // R-16
-            ?? Convergence.Rules.Rulings.CanPay(who, DisplayName, p.playerData.actionPoints, points)          // R-17
+            ?? Convergence.Rules.Rulings.CanPay(who, DisplayName, p.playerData.actionPoints, Cost)            // R-17
             ?? CardCondition(p);                                                                            // card text
     }
 
@@ -60,7 +97,7 @@ public abstract class ActionCard : MonoBehaviour
     {
         if (RuleRefusals.Show(WhyNot(p))) return false;
         if (costsAction) p.UseAction();
-        p.playerData.actionPoints -= points;
+        p.playerData.actionPoints -= Cost;
         return true;
     }
 
@@ -89,7 +126,7 @@ public abstract class ActionCard : MonoBehaviour
     {
         if (targets == null || targets.Count == 0) return;
 
-        RollDie(20, d20 =>
+        RollDie(D20, d20 =>
         {
             List<PlayerManager> fullHits = new List<PlayerManager>();
             List<PlayerManager> halfHits = new List<PlayerManager>();
@@ -154,7 +191,7 @@ public abstract class ActionCard : MonoBehaviour
     // For an "or lower" rule like Athletics <= 12, pass dc = 13.
     protected static void RollSave(PlayerManager target, SaveStat stat, int dc, System.Action onFail, System.Action onSuccess = null)
     {
-        RollDie(20, d20 =>
+        RollDie(D20, d20 =>
         {
             int mod = GetSaveStat(target, stat);
             int total = d20 + mod;
@@ -205,7 +242,7 @@ public abstract class ActionCard : MonoBehaviour
     {
         if (count <= 0) { onTotal(0); return; }
 
-        int type = sides switch { 4 => 0, 6 => 1, 8 => 2, 12 => 3, 20 => 4, _ => -1 };
+        int type = sides switch { 4 => 0, 6 => 1, 8 => 2, 12 => 3, 20 => 4, _ => -1 };   // not balance: die sides -> which 3D die model to throw
 
         SpaceButtonRoll roller = Object.FindAnyObjectByType<SpaceButtonRoll>();
         DiceScript dice = roller != null ? roller.diceScript : null;

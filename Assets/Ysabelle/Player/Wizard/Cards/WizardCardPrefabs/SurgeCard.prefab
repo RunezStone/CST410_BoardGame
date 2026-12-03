@@ -49,8 +49,5 @@ MonoBehaviour:
   face: {fileID: 11400000, guid: f15a6a86df0d32a4785881b5d7c9489a, type: 2}
   points: 1
   costsAction: 1
-  range: 6
   includeDiagonals: 0
-  damageBonus: 3
-  durationTurns: 1
   canTargetSelf: 0

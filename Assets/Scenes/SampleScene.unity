@@ -2846,7 +2846,6 @@ MonoBehaviour:
   cardDescription: Straight line, range 5; stops at the first character. 1d4 damage.
   points: 0
   damage: 4
-  range: 5
 --- !u!4 &429553909
 Transform:
   m_ObjectHideFlags: 0
@@ -12607,7 +12606,6 @@ MonoBehaviour:
   cardName: Tactical Shift
   cardDescription: Teleport 5 squares away
   points: 1
-  teleportRange: 5
 --- !u!4 &1779864917
 Transform:
   m_ObjectHideFlags: 0

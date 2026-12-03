@@ -37,8 +37,9 @@ namespace Convergence.Rules
 
         public DiceSpec damage;
         public int push;
-        public bool arcsToAdjacent;      // Lightning Strike: half damage, rounded up, to everyone next to the target
-        public bool pushOnAthleticsSave; // Palm Strike: push only if the target's d20 + Athletics is 12 or lower
+        public bool arcsToAdjacent;      // Lightning Strike: arcPercent of the damage, rounded up, to everyone next to the target
+        public int arcPercent;
+        public bool pushOnAthleticsSave; // Palm Strike: push only if the target's d20 + Athletics is saveDC or lower
         public bool absorb;              // Absorb
 
         public DiceSpec heal;
@@ -81,7 +82,7 @@ namespace Convergence.Rules
     {
         public CardDef card;
         public Character from;
-        public int turnsLeft = 2;
+        public int turnsLeft = BalanceConfig.Current.stolenCardTurns;
         public bool usableNow;           // false on the turn it was stolen: "for your NEXT 2 turns"
     }
 
@@ -134,8 +135,10 @@ namespace Convergence.Rules
     public class GameState
     {
         // Rulesheet section 2: "A foam-board grid of 10 squares by 15 squares." Row 0 is the Heroes' short edge.
-        public const int Columns = 10, Rows = 15;
-        public const int StartZoneDepth = 2;    // "the 2 rows of squares nearest each short edge"
+        // Build 8: the board size comes from the board asset named on the BalanceConfig, the start zones from the config.
+        public static int Columns => BalanceConfig.Current.engineBoard.columns;
+        public static int Rows => BalanceConfig.Current.engineBoard.rows;
+        public static int StartZoneDepth => BalanceConfig.Current.engineBoard.startZoneRows;   // on the board asset: one number, one place (Build 8)
 
         public readonly bool[,] blocked = new bool[Columns, Rows];
         public readonly List<Character> characters = new List<Character>();   // Heroes, Villain, minions on the board
@@ -226,12 +229,12 @@ namespace Convergence.Rules
         {
             unchecked
             {
-                int h = 17;
+                int h = 17;   // not balance: hash seed
                 for (int x = 0; x < Columns; x++)
                     for (int y = 0; y < Rows; y++)
-                        if (blocked[x, y]) h = h * 31 + x * Rows + y;
+                        if (blocked[x, y]) h = h * 31 + x * Rows + y;   // not balance: hash multiplier
                 foreach (var c in characters)
-                    if (c.onBoard) h = h * 31 + c.pos.x * 1000 + c.pos.y + 7;
+                    if (c.onBoard) h = h * 31 + c.pos.x * 1000 + c.pos.y + 7;   // not balance: hash multiplier
                 return h;
             }
         }

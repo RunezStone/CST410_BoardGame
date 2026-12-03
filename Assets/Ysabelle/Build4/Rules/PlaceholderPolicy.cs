@@ -1,3 +1,4 @@
+// literal-audit: presentation only - the unattended test player's preferences, not the game's rules. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using System.Collections.Generic;
 using System.Linq;
 

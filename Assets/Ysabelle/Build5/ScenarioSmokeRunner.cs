@@ -120,7 +120,7 @@ public class ScenarioSmokeRunner : MonoBehaviour
             int hand = p.Inventory != null ? p.Inventory.cards.Count : -1;
             int expected = gm.WholeDeckInHand
                 ? hand + (p.Inventory != null ? p.Inventory.deck.Count : 0)   // whole deck in hand: nothing left face down
-                : st.cardsKept + (p.Role == CharacterRole.Villain ? s.villainMustHave.Count : 0);
+                : st.Keep(p.Role == CharacterRole.Villain) + (p.Role == CharacterRole.Villain ? s.villainMustHave.Count : 0);
             Check(at == st.square, $"{p.Role} on pad {st.padLabel} at ({at.x},{at.y}); " +
                                    $"HP {p.playerData.hitPoints}, pts {p.playerData.actionPoints}/{p.playerData.maxActionPoints}, " +
                                    $"hand {hand} (expected {expected}): {p.Inventory?.HandText()}");
@@ -148,8 +148,8 @@ public class ScenarioSmokeRunner : MonoBehaviour
         Check(gm.Round == 2 && gm.CurrentPlayer == first, $"after {players} turns it is round {gm.Round} and {first.name} acts again");
         bool refilled = true;
         foreach (var kv in ptsBefore)
-            if (kv.Key.playerData.actionPoints != Mathf.Min(kv.Value + s.pointsPerRound, kv.Key.playerData.maxActionPoints)) refilled = false;
-        Check(refilled, $"end of round: every character regained {s.pointsPerRound} point (capped at max)");
+            if (kv.Key.playerData.actionPoints != BalanceConfig.Current.PointsAfterRound(kv.Value, kv.Key.playerData.maxActionPoints)) refilled = false;
+        Check(refilled, $"end of round: every character regained {BalanceConfig.Current.actionPointsPerRound} point (BalanceConfig, change B8-2)");
         Check(!gm.IsOver, $"game still running; win = {s.VictoryText()}, limit = {s.RoundLimitText()}");
         Line("");
     }

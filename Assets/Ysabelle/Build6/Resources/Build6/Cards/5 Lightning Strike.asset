@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 0
   icons: 06000000080000000b00000011000000i
-  effect: 'Range 6. 2d12 damage. Full hit: half (round up) to all adjacent to the target except you.'
+  effect: 'Range {range}. {dice} damage. Full hit: {arc} (round up) to all adjacent to the target except you.'
   cardNumber: 5
   deckSize: 7
   faceNumber: 5
+  range: 6
+  dice:
+    count: 2
+    sides: 12
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 50
+  arcJumps: 1

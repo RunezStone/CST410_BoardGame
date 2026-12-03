@@ -1,3 +1,4 @@
+// literal-audit: presentation only - draws a card in the hand. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -68,7 +69,7 @@ public class CardDisplay : MonoBehaviour
         {
             SetLegacyVisible(true);
             if (view != null) view.gameObject.SetActive(false);
-            ChangeDisplay(card.cardName, card.cardDescription, card.points);
+            ChangeDisplay(card.cardName, card.cardDescription, card.Cost);
             return;
         }
 

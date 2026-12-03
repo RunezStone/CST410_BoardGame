@@ -41,7 +41,76 @@ public class CardData : ScriptableObject
     [Tooltip("The number written on the face at the Card Anatomy Workshop (Figure 14: 1-8). 0 = a deck card the workshop did not rebuild. Sets gallery order.")]
     public int faceNumber;
 
+    // Build 8: this card's own balance numbers. The card prefab in GamePlay AND the rules engine (CardCatalog)
+    // both read them from here, so one edit retunes the card everywhere. Shared numbers (d20, half hits,
+    // adjacency) are on the BalanceConfig asset instead. 0 = the card does not use that number.
+    [Header("Numbers (Build 8): read by the card prefab and the rules engine")]
+    [Tooltip("Range in squares. 0 = adjacent only (BalanceConfig adjacentReach), or anywhere for Swap.")]
+    public int range;
+    [Tooltip("The card's dice: damage, heal, drain, points restored (Restore, Greater Restore) or minions summoned.")]
+    public Convergence.Rules.DiceSpec dice;
+    [Tooltip("Squares a full hit pushes the target.")]
+    public int pushSquares;
+    [Tooltip("Check target. Stunning Strike, Judgement: d20 + Constitution below this fails. Palm Strike: d20 + Athletics at or below this is pushed.")]
+    public int checkDC;
+    [Tooltip("Turns a buff or Frozen lasts, counted on the target's turns.")]
+    public int durationTurns;
+    public int damageBonus;
+    public int defenseBonus;
+    public int movementBonus;
+    public int extraActions;
+    [Tooltip("Action points the player regains (Short Rest).")]
+    public int pointsRestored;
+    [Tooltip("Lightning Strike: arc damage as a percentage of the main hit, rounded up.")]
+    public int arcPercent;
+    [Tooltip("Lightning Strike: how many rings of neighbours the arc jumps to.")]
+    public int arcJumps;
+
     public bool IsWorkshopFace => faceNumber > 0;
+
+    // Build 8: the effect text names its numbers as {tokens}, so the printed face always shows the numbers the
+    // game plays with. Retune a card's dice in the Inspector and its face changes with it.
+    //   {range} {dice} {push} {dc} {turns} {damage} {defense} {move} {actions} {points} {arc}   this card's numbers
+    //   {minionCap} {stolenTurns}                                                             BalanceConfig numbers
+    public string EffectText
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(effect) || effect.IndexOf('{') < 0) return effect;
+            BalanceConfig b = BalanceConfig.Current;
+            string cap = b.minionLimitFlat > 0
+                ? $"{b.minionsPerStandingHero} per Hero not downed + {b.minionLimitFlat}"
+                : b.minionsPerStandingHero == 1 ? "Heroes not downed" : $"{b.minionsPerStandingHero} per Hero not downed";
+            return effect
+                .Replace("{range}", range.ToString()).Replace("{dice}", dice.ToString())
+                .Replace("{push}", pushSquares.ToString()).Replace("{dc}", checkDC.ToString())
+                .Replace("{turns}", durationTurns.ToString()).Replace("{damage}", damageBonus.ToString())
+                .Replace("{defense}", defenseBonus.ToString()).Replace("{move}", movementBonus.ToString())
+                .Replace("{actions}", extraActions.ToString()).Replace("{points}", pointsRestored.ToString())
+                .Replace("{arc}", arcPercent * 2 == 100 ? "half" : $"{arcPercent}%")
+                .Replace("{minionCap}", cap).Replace("{stolenTurns}", b.stolenCardTurns.ToString());
+        }
+    }
+
+    // ---------------- lookup by name (Build 8, for the rules engine) ----------------
+
+    static Dictionary<string, CardData> byName;
+
+    // The Card asset with this printed name ("Summon (Must Have)", "Roundhouse Kick" ...), or null.
+    public static CardData Find(string name)
+    {
+        if (byName == null)
+        {
+            byName = new Dictionary<string, CardData>();
+            foreach (CardData c in Resources.LoadAll<CardData>(CardGallery.CardsResourcePath))
+                byName[Key(c.cardName)] = c;
+        }
+        byName.TryGetValue(Key(name), out CardData found);
+        return found;
+    }
+
+    static string Key(string s) => string.IsNullOrEmpty(s) ? "" :
+        s.ToLowerInvariant().Replace("(must have)", "").Replace(" ", "");
 
     public const int MaxIcons = 5;
     public const int MaxCost = 4;

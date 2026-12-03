@@ -42,8 +42,8 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] bool skipNextTurn = false;      // set by Stun
 
     [Header("Actions")]
-    [Tooltip("GDD: every character gets a single action per turn")]
-    [SerializeField] int actionsPerTurn = 1;
+    [Tooltip("Build 8: set at setup from the BalanceConfig character card (actionsPerTurn). Haste changes it during play.")]
+    [SerializeField] int actionsPerTurn;
     [SerializeField] int actionsLeft = 0;
 
     // Downed (R-36): the self-revive line and HP are no longer Inspector numbers. They come from
@@ -87,6 +87,9 @@ public class PlayerManager : MonoBehaviour
     public bool IsTurn => isTurn;
     public int ActionsLeft => actionsLeft;
     public int ActionsPerTurn => actionsPerTurn;
+
+    // Build 8: setup only (GameManager, MinionManager), from the BalanceConfig character card.
+    public void SetActionsPerTurn(int actions) => actionsPerTurn = Mathf.Max(0, actions);
 
     // Judgement: can't walk or teleport itself while this is on (pushes still move it).
     public bool IsFrozen => GetComponent<FrozenEffect>() != null;

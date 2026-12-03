@@ -72,8 +72,5 @@ MonoBehaviour:
   removedCards: 
   - Steal
   minionFiguresAvailable: 3
-  handLimit: 5
-  pointsPerRound: 1
-  cardsPerRound: 1
   victoryCondition: 0
   roundLimit: 14

@@ -1,18 +1,15 @@
 using UnityEngine;
 
-// Restore (0 pts): one OTHER hero (Fighter, Monk or Wizard) within range 5 regains 1 action point.
+// Restore: one OTHER hero (Fighter, Monk or Wizard) within range regains the card's points.
 // Can't be played on someone already at max action points.
+// Build 8: range, points (the card's dice: 0 dice + 1 = exactly 1) and cost are on the Restore Card asset.
 public class RestoreCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 5).")]
-    [SerializeField] private int range = 5;
     [SerializeField] private bool includeDiagonals = false;
-    [SerializeField] private int pointsRestored = 1;
-
-    void Reset() { points = 0; }
 
     public override void InitiateAction(PlayerManager player)
     {
+        int range = Numbers.range;
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, includeSelf: false);
         if (spaces.Count == 0) { Debug.Log($"No other heroes within {range} squares."); return; }
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
@@ -26,7 +23,10 @@ public class RestoreCard : ActionCard
         if (d.actionPoints >= d.maxActionPoints) { Debug.Log($"{target.name} is already at full action points."); return; }
         if (!TrySpend(caster)) return;
 
-        int gained = d.RestorePoints(pointsRestored);
-        GameLog.Action($"{caster.name} restores {target.name}: +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
+        RollDice(Numbers.dice, amount =>
+        {
+            int gained = d.RestorePoints(amount);
+            GameLog.Action($"{caster.name} restores {target.name}: +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");
+        });
     }
 }

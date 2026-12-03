@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 0
   icons: 06000000080000000a00000011000000i
-  effect: Attack every character on the 8 squares around you, allies too. 2d12 damage.
+  effect: 'Attack every character on the 8 squares around you, allies too. {dice} damage.'
   cardNumber: 5
   deckSize: 7
   faceNumber: 4
+  range: 0
+  dice:
+    count: 2
+    sides: 12
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

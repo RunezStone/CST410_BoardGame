@@ -1,19 +1,13 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+// Bubble Beam: a beam up to the card's range through every character in the line, for the card's dice; full hits are pushed.
+// Build 8: range, dice, push squares and cost are on the Bubble Beam Card asset.
 public class BubbleBeamCard : ActionCard
 {
-    [SerializeField] private int range = 5;
-    [SerializeField] private int flatDamage = 0;
-    [SerializeField] private int damageDieSides = 8;
-    [SerializeField] private int damageDiceCount = 1;
-    [SerializeField] private int pushSquares = 1;
-
-    void Reset() { points = 1; }
-
     public override void InitiateAction(PlayerManager player)
     {
-        var spaces = GetSpacesInLines(player.currSpace, range, StraightDirections, stopAtCharacters: false);
+        var spaces = GetSpacesInLines(player.currSpace, Numbers.range, StraightDirections, stopAtCharacters: false);
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-21");
     }
 
@@ -21,8 +15,7 @@ public class BubbleBeamCard : ActionCard
     {
         Vector2Int dir = DirectionBetween(attacker.currSpace, space);
 
-
-        List<Space> beam = GetSpacesInLines(attacker.currSpace, range, new[] { dir }, stopAtCharacters: false);
+        List<Space> beam = GetSpacesInLines(attacker.currSpace, Numbers.range, new[] { dir }, stopAtCharacters: false);
         List<PlayerManager> targets = new List<PlayerManager>();
         for (int i = beam.Count - 1; i >= 0; i--)
         {
@@ -33,8 +26,8 @@ public class BubbleBeamCard : ActionCard
         if (targets.Count == 0) { Debug.Log("Nobody in the beam's path."); return; }   // free
         if (!TrySpend(attacker)) return;
 
-        int squares = pushSquares;
-        ResolveAreaAttack(attacker, targets, flatDamage, damageDieSides, damageDiceCount,
+        int squares = Numbers.pushSquares;
+        ResolveAreaAttack(attacker, targets, Numbers.dice,
                           onHit: (target, damage) => PushCharacter(target, dir, squares));
     }
 }

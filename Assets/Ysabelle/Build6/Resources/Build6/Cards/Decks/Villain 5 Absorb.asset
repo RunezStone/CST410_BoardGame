@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 0
   icons: 06000000080000000a0000000900000011000000i
-  effect: Drain 1d6 from each character on the 8 squares around you. Heal the total.
+  effect: 'Drain {dice} from each character on the 8 squares around you. Heal the total.'
   cardNumber: 5
   deckSize: 7
   faceNumber: 0
+  range: 0
+  dice:
+    count: 1
+    sides: 6
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

@@ -96,7 +96,7 @@ public class CardView : MonoBehaviour
         }
 
         // 5 Effect
-        effectText.text = data.effect;
+        effectText.text = data.EffectText;   // Build 8: {tokens} filled from the card's numbers
 
         // 6 Footer: character name and card number of total.
         footerText.text = data.FooterText;

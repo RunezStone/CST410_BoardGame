@@ -9,20 +9,20 @@ public class BoardDefinition : ScriptableObject
     public string displayName = "Foam board";
 
     [Tooltip("Columns, numbered 0..columns-1 left to right.")]
-    public int columns = 10;
+    public int columns;     // Build 8: the numbers are on each board asset
     [Tooltip("Rows, numbered 0..rows-1 from the heroes' edge.")]
-    public int rows = 15;
+    public int rows;
     [Tooltip("Rows at each short end that form the start zones (rows 0-1 and 13-14).")]
-    public int startZoneRows = 2;
+    public int startZoneRows;
 
     [Header("Look")]
     public Color openColor = Color.white;          // multiplies the grass material
-    public Color startZoneColor = new Color(0.85f, 0.95f, 1f);
-    public Color riverColor = new Color(0.25f, 0.5f, 0.95f);
-    public Color bridgeColor = new Color(0.6f, 0.42f, 0.22f);
-    public Color rockColor = new Color(0.5f, 0.5f, 0.52f);
-    public Color houseColor = new Color(0.7f, 0.3f, 0.25f);
-    public Color bushColor = new Color(0.15f, 0.45f, 0.15f);
+    public Color startZoneColor = new Color(0.85f, 0.95f, 1f);   // not balance: colour
+    public Color riverColor = new Color(0.25f, 0.5f, 0.95f);   // not balance: colour
+    public Color bridgeColor = new Color(0.6f, 0.42f, 0.22f);   // not balance: colour
+    public Color rockColor = new Color(0.5f, 0.5f, 0.52f);   // not balance: colour
+    public Color houseColor = new Color(0.7f, 0.3f, 0.25f);   // not balance: colour
+    public Color bushColor = new Color(0.15f, 0.45f, 0.15f);   // not balance: colour
 
     public int SpaceCount => columns * rows;
 

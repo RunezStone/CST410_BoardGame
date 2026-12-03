@@ -1,19 +1,15 @@
 using UnityEngine;
 
-// Greater Restore (2 pts): roll 1d4; one OTHER hero (Fighter, Monk or Wizard) within range 4
+// Greater Restore: roll the card's dice; one OTHER hero (Fighter, Monk or Wizard) within range
 // regains that many action points, up to their max. Can't be played on someone already full.
+// Build 8: range, dice and cost are on the Greater Restore Card asset.
 public class GreaterRestoreCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 4).")]
-    [SerializeField] private int range = 4;
     [SerializeField] private bool includeDiagonals = false;
-    [SerializeField] private int restoreDieSides = 4;
-    [SerializeField] private int restoreDiceCount = 1;
-
-    void Reset() { points = 2; }
 
     public override void InitiateAction(PlayerManager player)
     {
+        int range = Numbers.range;
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, includeSelf: false);
         if (spaces.Count == 0) { Debug.Log($"No other heroes within {range} squares."); return; }
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
@@ -27,7 +23,7 @@ public class GreaterRestoreCard : ActionCard
         if (d.actionPoints >= d.maxActionPoints) { Debug.Log($"{target.name} is already at full action points."); return; }
         if (!TrySpend(caster)) return;
 
-        RollDice(restoreDiceCount, restoreDieSides, roll =>
+        RollDice(Numbers.dice, roll =>
         {
             int gained = d.RestorePoints(roll);
             GameLog.Action($"{caster.name} greater-restores {target.name}: rolled {roll}, +{gained} action point(s) ({d.actionPoints}/{d.maxActionPoints}).");

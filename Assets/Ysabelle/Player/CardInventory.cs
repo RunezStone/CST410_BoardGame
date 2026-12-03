@@ -41,7 +41,8 @@ public class CardInventory : MonoBehaviour
 
         Shuffle(deck);
         List<ActionCard> seen = new List<ActionCard>();
-        for (int i = 0; i < start.openingDraw && deck.Count > 0; i++)
+        int draw = start.Draw(isVillain), keep = start.Keep(isVillain);
+        for (int i = 0; i < draw && deck.Count > 0; i++)
         {
             seen.Add(deck[0]);
             deck.RemoveAt(0);
@@ -49,7 +50,7 @@ public class CardInventory : MonoBehaviour
 
         for (int i = 0; i < seen.Count; i++)
         {
-            if (i < start.cardsKept) cards.Add(seen[i]);
+            if (i < keep) cards.Add(seen[i]);
             else deck.Add(seen[i]);
         }
         Shuffle(deck);
