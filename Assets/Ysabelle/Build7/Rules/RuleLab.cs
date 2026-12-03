@@ -62,10 +62,11 @@ namespace Convergence.Rules
             LegalMoves.For(m.State, a.actor).Any(x => Same(x, a));
 
         // ASCII board: row 14 (Villain edge) at the top. # piece, letters = figures, lower case = downed.
-        public static string Draw(GameState s, int fromRow = GameState.Rows - 1, int toRow = 0)
+        public static string Draw(GameState s, int fromRow = -1, int toRow = 0)
         {
             var sb = new StringBuilder();
             sb.AppendLine("       " + string.Join(" ", Enumerable.Range(0, GameState.Columns)));
+            if (fromRow < 0) fromRow = GameState.Rows - 1;
             for (int y = fromRow; y >= toRow; y--)
             {
                 sb.Append($"   {y,2}  ");

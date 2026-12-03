@@ -66,10 +66,6 @@ MonoBehaviour:
     maxPoints: 0
     actionsPerTurn: 1
     deckSize: 1
-  biteDamage:
-    count: 2
-    sides: 4
-    flat: 0
   unprintedCheckValue: 0
   minionsPerStandingHero: 1
   minionLimitFlat: 0

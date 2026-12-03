@@ -82,7 +82,7 @@ namespace Convergence.Rules
             var targets = StrikeTargets(s, act);
             if (targets.Count == 0) { log($"{a.name} {card.name}: nobody there"); return; }
 
-            int d20 = s.dice.Roll(20);
+            int d20 = s.dice.Roll(BalanceConfig.Current.d20Sides);
             int total = d20 + a.attackBonus;
             var full = new List<Character>();
             foreach (var t in targets)
@@ -102,11 +102,11 @@ namespace Convergence.Rules
             if (card.arcsToAdjacent && full.Contains(targets[0]))
             {
                 var main = targets[0];
-                int arc = Rulings.ArcDamage(dmg);
+                int arc = Rulings.ArcDamage(dmg, card.arcPercent);
                 foreach (var c in s.characters.ToList())
                 {
                     if (c == a || c == main || !c.onBoard || !GameState.Adjacent(main.pos, c.pos)) continue;
-                    log($"    the lightning arcs to {c.name} for half, rounded up: {arc}");
+                    log($"    the lightning arcs to {c.name} for {card.arcPercent}%, rounded up: {arc}");
                     Damage(s, c, arc, log);
                 }
             }
@@ -119,9 +119,9 @@ namespace Convergence.Rules
                     if (!t.onBoard || t.IsDowned) continue;
                     if (card.pushOnAthleticsSave)
                     {
-                        int save = s.dice.Roll(20), stotal = save + t.athletics;
-                        bool pushed = stotal <= 12;
-                        log($"    {t.name} Athletics: d20 {save} + {t.athletics} = {stotal} -> {(pushed ? "12 or lower, pushed" : "holds its ground")}");
+                        int save = s.dice.Roll(BalanceConfig.Current.d20Sides), stotal = save + t.athletics;
+                        bool pushed = stotal <= card.saveDC;
+                        log($"    {t.name} Athletics: d20 {save} + {t.athletics} = {stotal} -> {(pushed ? $"{card.saveDC} or lower, pushed" : "holds its ground")}");
                         if (!pushed) continue;
                     }
                     var dir = act.direction != Vector2Int.zero ? act.direction : Dir(a.pos, t.pos);
@@ -136,7 +136,7 @@ namespace Convergence.Rules
         {
             var a = act.actor;
             var targets = StrikeTargets(s, act);
-            int d20 = s.dice.Roll(20), total = d20 + a.attackBonus, drained = 0;
+            int d20 = s.dice.Roll(BalanceConfig.Current.d20Sides), total = d20 + a.attackBonus, drained = 0;
             foreach (var t in targets)
             {
                 int roll = s.dice.Roll(act.card.damage);
@@ -160,7 +160,7 @@ namespace Convergence.Rules
             var m = act.actor;
             var t = act.target;
             m.hasBitten = true;
-            int d20 = s.dice.Roll(20), total = d20 + m.attackBonus;
+            int d20 = s.dice.Roll(BalanceConfig.Current.d20Sides), total = d20 + m.attackBonus;
             bool isFull = Rulings.IsFullHit(d20, total, t.Defense);
             int dmg = s.dice.Roll(Rulesheet.BiteDamage);
             log($"{m.name} bites {t.name}: d20 {d20} + {m.attackBonus} = {total} vs Defense {t.Defense} -> {(isFull ? "FULL" : "HALF")}, 2d4 = {dmg}");
@@ -210,7 +210,7 @@ namespace Convergence.Rules
         static void Help(GameState s, GameAction act, Action<string> log)
         {
             var t = act.target;
-            int d20 = s.dice.Roll(20), total = d20 + t.con;
+            int d20 = s.dice.Roll(BalanceConfig.Current.d20Sides), total = d20 + t.con;
             bool up = Rulings.ReviveSucceeds(total);
             log($"{act.actor.name} helps {t.name}: d20 {d20} + Con {t.con} = {total} -> {(up ? $"{Rulings.ReviveTarget} or higher, stands up" : $"{Rulings.ReviveTarget - 1} or lower, nothing happens")}");
             if (up)
@@ -282,7 +282,7 @@ namespace Convergence.Rules
         static void Disable(GameState s, GameAction act, Action<string> log)
         {
             var t = act.target;
-            int d20 = s.dice.Roll(20), total = d20 + t.con;
+            int d20 = s.dice.Roll(BalanceConfig.Current.d20Sides), total = d20 + t.con;
             bool failed = total < act.card.saveDC;
             log($"{act.actor.name} {act.card.name}: {t.name} rolls d20 {d20} + Con {t.con} = {total} vs below {act.card.saveDC} -> {(failed ? "FAILED" : "resisted")}");
             if (!failed) return;
@@ -317,8 +317,8 @@ namespace Convergence.Rules
             var hero = act.target;
             var card = s.dice.Pick(hero.hand);
             hero.hand.Remove(card);
-            act.actor.stolen.Add(new StolenCard { card = card, from = hero, turnsLeft = 2, usableNow = false });
-            log($"{act.actor.name} steals {card.name} from the {hero.name}'s hand (playable on its next 2 turns)");
+            act.actor.stolen.Add(new StolenCard { card = card, from = hero, turnsLeft = BalanceConfig.Current.stolenCardTurns, usableNow = false });
+            log($"{act.actor.name} steals {card.name} from the {hero.name}'s hand (playable on its next {BalanceConfig.Current.stolenCardTurns} turns)");
         }
 
         // ================= Phase 4: Payment =================

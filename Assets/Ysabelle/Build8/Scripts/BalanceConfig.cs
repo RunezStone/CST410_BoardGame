@@ -49,8 +49,6 @@ public class BalanceConfig : ScriptableObject
 
     [Header("Minions (rulesheet section 5, Summon and Bite)")]
     public CharacterNumbers minion;
-    [Tooltip("Bite damage dice.")]
-    public DiceSpec biteDamage;
 
     [Tooltip("Brain and Athletics are named on the cards but no value is printed yet. Everyone uses this until the table prints them.")]
     public int unprintedCheckValue;

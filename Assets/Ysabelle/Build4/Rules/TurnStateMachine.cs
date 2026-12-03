@@ -103,9 +103,9 @@ namespace Convergence.Rules
             }
 
             // Build the board (R-04, R-05): 1 d6 pieces, the higher team d20 places first, teams alternate.
-            s.piecesRolled = dice.Roll(6);
+            s.piecesRolled = dice.Roll(BalanceConfig.Current.environmentPieceDie);
             int heroRoll, villainRoll;
-            do { heroRoll = dice.Roll(20); villainRoll = dice.Roll(20); } while (heroRoll == villainRoll);
+            do { heroRoll = dice.Roll(BalanceConfig.Current.d20Sides); villainRoll = dice.Roll(BalanceConfig.Current.d20Sides); } while (heroRoll == villainRoll);
             var placing = heroRoll > villainRoll ? Faction.Heroes : Faction.Villain;
             log($"Environment: d6 = {s.piecesRolled} pieces. d20 Heroes {heroRoll}, Villain {villainRoll}: {placing} place first.");
             while (s.piecesPlaced < s.piecesRolled)
@@ -147,7 +147,7 @@ namespace Convergence.Rules
             var contenders = Enumerable.Range(0, s.seats.Count).ToList();
             while (true)
             {
-                var rolls = contenders.ToDictionary(i => i, i => dice.Roll(20));
+                var rolls = contenders.ToDictionary(i => i, i => dice.Roll(BalanceConfig.Current.d20Sides));
                 log("Turn order roll: " + string.Join(", ", rolls.Select(kv => $"seat {kv.Key + 1} {kv.Value}")));
                 int top = rolls.Values.Max();
                 contenders = rolls.Where(kv => kv.Value == top).Select(kv => kv.Key).ToList();
@@ -256,7 +256,7 @@ namespace Convergence.Rules
             // R-36: a downed Hero rolls to stand up
             if (a.IsDowned && a.IsHero)
             {
-                int d20 = State.dice.Roll(20), total = d20 + a.con;
+                int d20 = State.dice.Roll(BalanceConfig.Current.d20Sides), total = d20 + a.con;
                 bool up = Rulings.ReviveSucceeds(total);
                 log($"{a.name} is downed and rolls to stand: d20 {d20} + Con {a.con} = {total} -> {(up ? "stands up with 1 HP" : "turn ends")}");
                 if (up) a.hp = Rulings.SelfReviveHp;
@@ -335,10 +335,10 @@ namespace Convergence.Rules
         // R-40
         void EndOfRound()
         {
-            log($"--- End of round {State.round}: everyone regains 1 AP and draws 1 card; hand limit 5 ---");
+            log($"--- End of round {State.round}: everyone regains {Rulesheet.PointsPerRound} AP and draws {Rulesheet.CardsPerRound} card; hand limit {Rulesheet.HandLimit} ---");
             foreach (var c in State.characters.Where(c => !c.IsMinion))
             {
-                c.points = Mathf.Min(c.maxPoints, c.points + Rulesheet.PointsPerRound);
+                c.points = BalanceConfig.Current.PointsAfterRound(c.points, c.maxPoints);   // Build 8, change B8-2
                 int before = c.hand.Count;
                 Draw(c, Rulesheet.CardsPerRound);
                 if (c.hand.Count == before) log($"    {c.name}'s deck is empty: draws nothing");
@@ -347,7 +347,7 @@ namespace Convergence.Rules
                     var back = c.hand[c.hand.Count - 1];          // placeholder choice: the card just drawn
                     c.hand.RemoveAt(c.hand.Count - 1);
                     c.deck.Add(back);                             // to the bottom of the deck
-                    log($"    {c.name} holds more than 5 and returns {back.name} to the bottom of its deck");
+                    log($"    {c.name} holds more than {Rulesheet.HandLimit} and returns {back.name} to the bottom of its deck");
                 }
             }
         }

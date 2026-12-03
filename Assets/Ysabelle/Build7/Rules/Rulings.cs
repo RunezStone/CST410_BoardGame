@@ -30,26 +30,28 @@ namespace Convergence.Rules
     {
         static Refusal No(string id, string detail) => new Refusal(id, detail);
 
+        // Build 8: every number a rule compares against comes from the BalanceConfig asset.
+        static BalanceConfig B => BalanceConfig.Current;
+
         // ================= Setup =================
 
         // R-01. Returns how many Heroes each Hero player controls, or a refusal.
         public static Refusal PlayerCount(int players)
         {
-            if (players < 2 || players > 5) return No("R-01", $"{players} players; Convergence is for 2 to 5.");
+            if (players < B.minPlayers || players > B.maxPlayers) return No("R-01", $"{players} players; Convergence is for {B.minPlayers} to {B.maxPlayers}.");
             return null;
         }
 
         // R-01: Hero split for a player count (index = Hero player, value = number of Heroes).
+        // Build 8: worked out from the Hero count instead of a table of literals. One player is the Villain;
+        // the Heroes are dealt out one at a time, first Hero player first (4 Heroes: 4 / 2,2 / 2,1,1 / 1,1,1,1).
         public static int[] HeroSplit(int players)
         {
-            switch (players)
-            {
-                case 2: return new[] { 4 };
-                case 3: return new[] { 2, 2 };
-                case 4: return new[] { 2, 1, 1 };
-                case 5: return new[] { 1, 1, 1, 1 };
-                default: return new int[0];
-            }
+            if (PlayerCount(players) != null) return new int[0];
+            int heroPlayers = players - 1;
+            var split = new int[heroPlayers];
+            for (int h = 0; h < B.heroCount; h++) split[h % heroPlayers]++;
+            return split;
         }
 
         // R-02
@@ -66,10 +68,11 @@ namespace Convergence.Rules
             if (isVillain)
             {
                 if (!holdsSummon) return No("R-03", "The Villain's opening hand must include Summon (Must Have).");
-                if (handSize != 4) return No("R-03", $"The Villain's opening hand is {handSize} cards; it must be Summon plus 3 = 4.");
+                int villainHand = B.villainOpeningDraw + 1;   // + Summon
+                if (handSize != villainHand) return No("R-03", $"The Villain's opening hand is {handSize} cards; it must be Summon plus {B.villainOpeningDraw} = {villainHand}.");
                 return null;
             }
-            if (handSize != 2) return No("R-03", $"{who} kept {handSize} cards; a Hero draws 4 and keeps exactly 2.");
+            if (handSize != B.heroOpeningKeep) return No("R-03", $"{who} kept {handSize} cards; a Hero draws {B.heroOpeningDraw} and keeps exactly {B.heroOpeningKeep}.");
             return null;
         }
 
@@ -89,7 +92,7 @@ namespace Convergence.Rules
         // R-06
         public static Refusal StartingSquare(string who, bool inOwnStartZone, bool squareEmpty)
         {
-            if (!inOwnStartZone) return No("R-06", $"{who} must start in its own start zone (the 2 rows nearest its edge).");
+            if (!inOwnStartZone) return No("R-06", $"{who} must start in its own start zone (the {B.startZoneRows} rows nearest its edge).");
             if (!squareEmpty) return No("R-06", $"{who} must start on an empty square.");
             return null;
         }
@@ -180,11 +183,12 @@ namespace Convergence.Rules
             raging ? No("R-26", "Rage is already active; it cannot be played again until it ends.") : null;
 
         // R-27: the limit itself, shared by both callers.
-        public static int MinionLimit(int heroesNotDowned) => Mathf.Max(0, heroesNotDowned);
+        // Build 8 (change B8-1): limit = minionsPerStandingHero x Heroes not downed + minionLimitFlat, both on the asset.
+        public static int MinionLimit(int heroesNotDowned) => B.MinionLimit(heroesNotDowned);
 
         public static Refusal MinionRoom(int minionsOnBoard, int heroesNotDowned) =>
             minionsOnBoard < MinionLimit(heroesNotDowned) ? null
-            : No("R-27", $"{minionsOnBoard} minions on the board and {heroesNotDowned} Heroes not downed; there can never be more minions than that.");
+            : No("R-27", $"{minionsOnBoard} minions on the board and {heroesNotDowned} Heroes not downed; the limit is {MinionLimit(heroesNotDowned)}.");
 
         public static Refusal StealTarget(bool isHero, int cardsInHand)
         {
@@ -194,7 +198,7 @@ namespace Convergence.Rules
         }
 
         public static Refusal StolenCardPlayable(string card, bool availableNow) =>
-            availableNow ? null : No("R-28", $"The stolen {card} can be played on the Villain's next 2 turns, not the turn it was stolen.");
+            availableNow ? null : No("R-28", $"The stolen {card} can be played on the Villain's next {B.stolenCardTurns} turns, not the turn it was stolen.");
 
         // ================= Help and minions =================
 
@@ -224,19 +228,19 @@ namespace Convergence.Rules
         // R-32: true = full hit.
         public static bool IsFullHit(int d20, int total, int defense)
         {
-            if (d20 >= 20) return true;
-            if (d20 <= 1) return false;
+            if (d20 >= B.naturalFullHit) return true;
+            if (d20 <= B.naturalHalfHit) return false;
             return total > defense;
         }
 
         // R-32: half the damage, rounded down. 1 damage halves to 0; the rulesheet allows it.
-        public static int HalfDamage(int damage) => damage <= 0 ? 0 : damage / 2;
+        public static int HalfDamage(int damage) => damage <= 0 ? 0 : damage / B.halfHitDivisor;
 
         // R-36 and R-37: the same 10-or-higher line for getting up alone and for being helped.
-        public const int ReviveTarget = 10;
+        public static int ReviveTarget => B.reviveTarget;
         public static bool ReviveSucceeds(int d20PlusCon) => d20PlusCon >= ReviveTarget;
-        public const int SelfReviveHp = 1;
-        public static int HelpReviveHp(int maxHp) => maxHp / 2;
+        public static int SelfReviveHp => B.selfReviveHp;
+        public static int HelpReviveHp(int maxHp) => maxHp / B.helpReviveHpDivisor;
 
         // R-38
         public static int HealTo(int hp, int maxHp, int amount, bool downed) => downed ? hp : Mathf.Min(maxHp, hp + amount);
@@ -249,7 +253,7 @@ namespace Convergence.Rules
             return null;
         }
 
-        // Lightning Strike's arc: half the damage, rounded UP, no roll.
-        public static int ArcDamage(int damage) => (damage + 1) / 2;
+        // Lightning Strike's arc: a percentage of the damage, rounded UP, no roll. The percentage is on the card asset.
+        public static int ArcDamage(int damage, int percent) => Mathf.CeilToInt(damage * percent / 100f);
     }
 }
