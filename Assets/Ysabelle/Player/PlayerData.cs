@@ -2,20 +2,22 @@ using UnityEngine;
 
 public class PlayerData : MonoBehaviour
 {
+    // Build 8: no numbers here. GameManager.ApplyCharacterCard fills these from the BalanceConfig asset
+    // (character cards) at setup, and MinionManager does the same for minions.
     [Header("Player Base Data")]
-    public int defense = 10;
-    public int hitPoints = 20;
+    public int defense;
+    public int hitPoints;
     [Tooltip("Leave at 0 to use the starting Hit Points as the max")]
     public int maxHitPoints = 0;
 
     [Tooltip("This character's card resource: action points (Fighter), focus (Monk), spell points (Wizard, Warlock), holy points (Cleric)")]
-    public int actionPoints = 1;
+    public int actionPoints;
     [Tooltip("Leave at 0 to use the starting points as the max")]
     public int maxActionPoints = 0;
 
-    public int attackBonus = 2;
+    public int attackBonus;
     public int magicBonus = 0;
-    public int movement = 5;
+    public int movement;
 
     [Header("Temporary Modifiers")]
     [Tooltip("Extra damage added to every hit (Rage, Surge, ...). Effects add and remove this; don't set it by hand.")]

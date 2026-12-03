@@ -24,7 +24,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Startup")]
     [Tooltip("Extra pause after everything has loaded, before the first turn starts")]
-    [SerializeField] float startDelay = 0.5f;
+    [SerializeField] float startDelay = 0.5f;   // not balance: a loading pause before turn one
 
     private PlayerManager currentPlayer;
     private bool gameReady = false;
@@ -111,6 +111,7 @@ public class GameManager : MonoBehaviour
 
             PlayerData data = player.playerData;
             ApplyCharacterCard(player.Role, data);                       // Build 7, R-02
+            player.SetActionsPerTurn(BalanceConfig.Current.For(player.Role).actionsPerTurn);   // Build 8
             data.actionPoints = start.startingPoints < 0 ? data.maxActionPoints
                               : Mathf.Min(start.startingPoints, data.maxActionPoints);
             if (start.movementOverride >= 0) data.movement = start.movementOverride;
@@ -248,15 +249,22 @@ public class GameManager : MonoBehaviour
     }
 
     // GDD 4.4: if you were the last player in the round, every player regains points and draws.
+    // Build 8 (change B8-2, table: "at the end of every round you get another action point"): the numbers are on the
+    // BalanceConfig asset: actionPointsPerRound, roundPointsOverMax (can it go past the card maximum?), cardsPerRound, handLimit.
     void EndOfRound()
     {
+        BalanceConfig b = BalanceConfig.Current;
         foreach (PlayerManager p in players)
         {
             if (p.isMinion) continue;
-            p.playerData.RestorePoints(scenario.pointsPerRound);
-            if (p.Inventory != null) p.Inventory.Draw(scenario.cardsPerRound, wholeDeckInHand ? 0 : scenario.handLimit);
+            PlayerData d = p.playerData;
+            int before = d.actionPoints;
+            d.actionPoints = b.PointsAfterRound(d.actionPoints, d.maxActionPoints);
+            if (d.actionPoints != before) GameLog.Action($"  {p.name}: {before} -> {d.actionPoints} action points.");
+            if (p.Inventory != null) p.Inventory.Draw(b.cardsPerRound, wholeDeckInHand ? 0 : b.handLimit);
         }
-        GameLog.Action($"End of round {round}: everyone regains {scenario.pointsPerRound} point and draws {scenario.cardsPerRound} card.");
+        GameLog.Action($"End of round {round}: everyone regains {b.actionPointsPerRound} action point(s) " +
+                       $"(up to the card maximum{(b.roundPointsOverMax > 0 ? $" + {b.roundPointsOverMax}" : "")}) and draws {b.cardsPerRound} card(s).");
     }
 
     // Build 7 (R-07): the moment a win condition is met, the turn in progress ends; the loop then declares the result.
