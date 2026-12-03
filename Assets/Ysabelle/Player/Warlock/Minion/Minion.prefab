@@ -163,8 +163,6 @@ MonoBehaviour:
   skipNextTurn: 0
   actionsPerTurn: 1
   actionsLeft: 0
-  selfReviveBeat: 10
-  selfReviveHp: 1
   currSpace: {fileID: 0}
   playerUICanvas: {fileID: 0}
   playerData: {fileID: 5100000000000000006}
@@ -190,7 +188,4 @@ MonoBehaviour:
   face: {fileID: 11400000, guid: 105b10ae98632ca4ca2c0cd2c2642069, type: 2}
   points: 0
   costsAction: 1
-  flatDamage: 0
-  damageDieSides: 4
-  damageDiceCount: 2
   includeDiagonals: 1
