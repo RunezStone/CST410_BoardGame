@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c709888c8b2b4b0f9694611cc664a93d, type: 3}
+  m_Name: BalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BalanceConfig
+  fighter:
+    hp: 30
+    defense: 13
+    attackBonus: 3
+    constitution: 2
+    movement: 5
+    maxPoints: 3
+    actionsPerTurn: 1
+    deckSize: 6
+  monk:
+    hp: 24
+    defense: 12
+    attackBonus: 3
+    constitution: 1
+    movement: 6
+    maxPoints: 4
+    actionsPerTurn: 1
+    deckSize: 7
+  cleric:
+    hp: 24
+    defense: 11
+    attackBonus: 2
+    constitution: 1
+    movement: 5
+    maxPoints: 3
+    actionsPerTurn: 1
+    deckSize: 8
+  wizard:
+    hp: 18
+    defense: 10
+    attackBonus: 2
+    constitution: -1
+    movement: 5
+    maxPoints: 3
+    actionsPerTurn: 1
+    deckSize: 7
+  villain:
+    hp: 40
+    defense: 12
+    attackBonus: 2
+    constitution: 1
+    movement: 4
+    maxPoints: 5
+    actionsPerTurn: 1
+    deckSize: 7
+  minion:
+    hp: 18
+    defense: 13
+    attackBonus: 2
+    constitution: 0
+    movement: 5
+    maxPoints: 0
+    actionsPerTurn: 1
+    deckSize: 1
+  biteDamage:
+    count: 2
+    sides: 4
+    flat: 0
+  unprintedCheckValue: 0
+  minionsPerStandingHero: 1
+  minionLimitFlat: 0
+  actionPointsPerRound: 1
+  roundPointsOverMax: 0
+  cardsPerRound: 1
+  handLimit: 5
+  minPlayers: 2
+  maxPlayers: 5
+  heroCount: 4
+  heroOpeningDraw: 4
+  heroOpeningKeep: 2
+  villainOpeningDraw: 3
+  startZoneRows: 2
+  engineBoard: {fileID: 11400000, guid: aa01057814464a9192422f95dd171971, type: 2}
+  environmentPieceDie: 6
+  d20Sides: 20
+  naturalFullHit: 20
+  naturalHalfHit: 1
+  halfHitDivisor: 2
+  reviveTarget: 10
+  selfReviveHp: 1
+  helpReviveHpDivisor: 2
+  adjacentReach: 1
+  stolenCardTurns: 2
