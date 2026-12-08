@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 4
   icons: 0b000000070000000f000000i
-  effect: '1 enemy within range 6: Constitution check. Below 13: Frozen, no Move for 2 of its turns.'
+  effect: '1 enemy within range {range}: Constitution check. Below {dc}: Frozen, no Move for {turns} of its turns.'
   cardNumber: 5
   deckSize: 8
   faceNumber: 7
+  range: 6
+  dice:
+    count: 0
+    sides: 0
+    flat: 0
+  pushSquares: 0
+  checkDC: 13
+  durationTurns: 2
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

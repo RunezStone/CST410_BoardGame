@@ -49,6 +49,3 @@ MonoBehaviour:
   face: {fileID: 11400000, guid: e470cdedbe5c4eb489eb256174e288d2, type: 2}
   points: 3
   costsAction: 1
-  flatHeal: 0
-  healDieSides: 12
-  healDiceCount: 3

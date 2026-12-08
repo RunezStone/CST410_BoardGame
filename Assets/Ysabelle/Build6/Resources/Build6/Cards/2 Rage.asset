@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 2
   icons: 0f0000000800000003000000i
-  effect: +5 damage and +1 Movement for 3 of your turns. Does not stack.
+  effect: '+{damage} damage and +{move} Movement for {turns} of your turns. Does not stack.'
   cardNumber: 5
   deckSize: 6
   faceNumber: 2
+  range: 0
+  dice:
+    count: 0
+    sides: 0
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 3
+  damageBonus: 5
+  defenseBonus: 0
+  movementBonus: 1
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

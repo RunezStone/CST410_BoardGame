@@ -22,3 +22,18 @@ MonoBehaviour:
   cardNumber: 7
   deckSize: 7
   faceNumber: 0
+  range: 0
+  dice:
+    count: 0
+    sides: 0
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

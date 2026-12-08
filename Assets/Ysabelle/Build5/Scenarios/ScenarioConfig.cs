@@ -26,7 +26,7 @@ public class ScenarioConfig : ScriptableObject
 
     [Header("Players")]
     [Tooltip("Figures at the table: four heroes plus the Villain.")]
-    public int playerCount = 5;
+    public int playerCount;
 
     [Header("Board (map-shape dial)")]
     [Tooltip("The physical board this scenario is laid out on (the repaired foam board).")]
@@ -48,14 +48,10 @@ public class ScenarioConfig : ScriptableObject
     public List<string> villainMustHave = new List<string> { "Summon" };
     [Tooltip("Cards taken out of every deck before setup (e.g. Steal in Open Field). Matched by card name.")]
     public List<string> removedCards = new List<string>();
-    [Tooltip("Minion figures available to Summon. The cap is the lower of this and the number of heroes on the board.")]
-    public int minionFiguresAvailable = 4;
-    [Tooltip("Hand limit (GDD 4.4): extra cards go back into the deck.")]
-    public int handLimit = 5;
-
-    [Header("End of round (GDD 4.4)")]
-    public int pointsPerRound = 1;
-    public int cardsPerRound = 1;
+    [Tooltip("Minion figures in the box for this scenario. The cap is the lower of this and the minion limit on the BalanceConfig asset. 0 = no figure limit.")]
+    public int minionFiguresAvailable;
+    // Build 8: hand limit, points per round and cards per round were here, one copy in every scenario asset
+    // (7 copies of each). The table treats them as one value each, so they moved to the BalanceConfig asset.
 
     [Header("Victory and time limit")]
     public VictoryCondition victoryCondition = VictoryCondition.Standard;

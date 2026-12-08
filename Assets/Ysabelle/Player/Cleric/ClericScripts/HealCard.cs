@@ -1,21 +1,16 @@
 using UnityEngine;
 
-// Heal (1 pt): one ally (or yourself) within range 10 heals 2d6 HP.
+// Heal: one ally (or yourself) within range heals the card's dice in HP.
 // Can't heal a downed hero, and can't be played on someone at full HP.
+// Build 8: range, dice and cost are on the Heal Card asset.
 public class HealCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 10).")]
-    [SerializeField] private int range = 10;
     [SerializeField] private bool includeDiagonals = false;
     [SerializeField] private bool canTargetSelf = true;
-    [SerializeField] private int flatHeal = 0;
-    [SerializeField] private int healDieSides = 6;
-    [SerializeField] private int healDiceCount = 2;
-
-    void Reset() { points = 1; }
 
     public override void InitiateAction(PlayerManager player)
     {
+        int range = Numbers.range;
         var spaces = GetAllySpacesInRange(player, range, includeDiagonals, canTargetSelf);
         if (spaces.Count == 0) { Debug.Log($"No allies within {range} squares to heal."); return; }
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
@@ -29,10 +24,9 @@ public class HealCard : ActionCard
         if (target.playerData.hitPoints >= target.playerData.maxHitPoints) { Debug.Log($"{target.name} is already at full health."); return; }
         if (!TrySpend(caster)) return;
 
-        int flat = flatHeal;
-        RollDice(healDiceCount, healDieSides, roll =>
+        RollDice(Numbers.dice, roll =>
         {
-            int healed = target.playerData.Heal(roll + flat);
+            int healed = target.playerData.Heal(roll);
             GameLog.Action($"{caster.name} heals {target.name}: +{healed} HP ({target.playerData.hitPoints} HP).");
         });
     }

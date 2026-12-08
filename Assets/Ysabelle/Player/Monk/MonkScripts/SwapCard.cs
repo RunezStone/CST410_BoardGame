@@ -1,15 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-// Swap (1 focus point): trade squares with one teammate.
+// Swap: trade squares with one teammate.
 // Only allies light up. Neither character uses up their normal move.
+// Build 8: range (0 = anywhere on the board) and cost are on the Swap Card asset.
 public class SwapCard : ActionCard
 {
-    [Tooltip("How far away the teammate can be. 0 = anywhere on the board (GDD doesn't give a range).")]
-    [SerializeField] private int range = 0;
     [SerializeField] private bool includeDiagonals = false;
-
-    void Reset() { points = 1; }
 
     // R-15: a Frozen Monk cannot swap.
     protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
@@ -17,12 +14,12 @@ public class SwapCard : ActionCard
 
     public override void InitiateAction(PlayerManager player)
     {
+        int range = Numbers.range;
         List<Space> spaces = new List<Space>();
-
         foreach (PlayerManager p in Object.FindObjectsByType<PlayerManager>(FindObjectsSortMode.None))
         {
             if (p == player || !player.IsAllyOf(p) || p.currSpace == null || p.playerData.IsDead || p.IsFrozen) continue;   // R-15: a Frozen ally is not offered
-            if (range > 0 && !InRange(player.currSpace, p.currSpace)) continue;
+            if (range > 0 && !InRange(player.currSpace, p.currSpace, range)) continue;
             spaces.Add(p.currSpace);
         }
 
@@ -30,7 +27,7 @@ public class SwapCard : ActionCard
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-22");
     }
 
-    bool InRange(Space a, Space b)
+    bool InRange(Space a, Space b, int range)
     {
         int dx = Mathf.Abs(a.id[0] - b.id[0]), dy = Mathf.Abs(a.id[1] - b.id[1]);
         int dist = includeDiagonals ? Mathf.Max(dx, dy) : dx + dy;

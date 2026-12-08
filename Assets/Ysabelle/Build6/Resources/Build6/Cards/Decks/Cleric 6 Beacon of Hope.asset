@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 5
   icons: 08000000100000000b0000000f000000i
-  effect: '1 hero or yourself within range 5: +2 damage for 4 turns.'
+  effect: '1 hero or yourself within range {range}: +{damage} damage for {turns} turns.'
   cardNumber: 6
   deckSize: 8
   faceNumber: 0
+  range: 5
+  dice:
+    count: 0
+    sides: 0
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 4
+  damageBonus: 2
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

@@ -49,5 +49,4 @@ MonoBehaviour:
   face: {fileID: 11400000, guid: 30b963221175b6b48bd7764db84c2209, type: 2}
   points: 1
   costsAction: 1
-  checkDC: 15
   includeDiagonals: 1

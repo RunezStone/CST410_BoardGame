@@ -1,13 +1,10 @@
 using UnityEngine;
 
-// Tactical Shift (1 pt): teleport to an empty square within range 5. You keep your normal move.
+// Tactical Shift: teleport to an empty square within the card's range. You keep your normal move.
+// Build 8: range and cost are on the Tactical Shift Card asset.
 public class TacticalShiftCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 5).")]
-    [SerializeField] private int teleportRange = 5;
     [SerializeField] private bool includeDiagonals = false;
-
-    void Reset() { points = 1; }
 
     // R-15: a Frozen character cannot teleport.
     protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
@@ -15,7 +12,7 @@ public class TacticalShiftCard : ActionCard
 
     public override void InitiateAction(PlayerManager player)
     {
-        var spaces = GetSpacesInRange(player.currSpace, teleportRange, includeDiagonals, emptyOnly: true);
+        var spaces = GetSpacesInRange(player.currSpace, Numbers.range, includeDiagonals, emptyOnly: true);
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-23");
     }
 

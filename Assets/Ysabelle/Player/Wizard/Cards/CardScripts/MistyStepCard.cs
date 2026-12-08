@@ -1,13 +1,10 @@
 using UnityEngine;
 
-// Misty Step (1 pt): teleport to an empty square within range 5. You keep your normal move.
+// Misty Step: teleport to an empty square within the card's range.
+// Build 8: range and cost are on the Misty Step Card asset. You keep your normal move.
 public class MistyStepCard : ActionCard
 {
-    [Tooltip("Orthogonal range (Cards.xlsx: 5).")]
-    [SerializeField] private int range = 5;
     [SerializeField] private bool includeDiagonals = false;
-
-    void Reset() { points = 1; }   // default cost when the script is first added
 
     // R-15: a Frozen character cannot teleport.
     protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
@@ -15,7 +12,7 @@ public class MistyStepCard : ActionCard
 
     public override void InitiateAction(PlayerManager player)
     {
-        var spaces = GetSpacesInRange(player.currSpace, range, includeDiagonals, emptyOnly: true);
+        var spaces = GetSpacesInRange(player.currSpace, Numbers.range, includeDiagonals, emptyOnly: true);
         player.EnterTargetingMode(spaces, OnTargetChosen, player, "R-23");
     }
 

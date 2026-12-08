@@ -2,6 +2,5 @@ using UnityEngine;
 
 public class WarlockManager : PlayerManager
 {
-    public int magicDamage = 4;
-    
+    // Build 8: the unused magicDamage = 4 field was removed. The Villain's numbers are on the BalanceConfig asset.
 }

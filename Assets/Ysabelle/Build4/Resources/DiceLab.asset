@@ -13,30 +13,5 @@ MonoBehaviour:
   m_Name: DiceLab
   m_EditorClassIdentifier: Assembly-CSharp::Convergence.Rules.DiceLabConfig
   seed: 410
-  attackDie: 20
-  natural20AlwaysHits: 1
-  natural1AlwaysMisses: 1
-  echoBonus: 1
-  minionDefense: 9
-  minionHitPoints: 6
-  minionAttackBonus: 1
-  minionConstitution: 0
-  minionMove: 4
-  minionBite:
-    count: 1
-    sides: 6
-    flat: 0
-  basicMeleeDamage:
-    count: 2
-    sides: 4
-    flat: 0
-  healDice:
-    count: 2
-    sides: 6
-    flat: 0
-  healReferenceTarget: 7
-  stunSaveDC: 12
-  openingDraw: 2
-  handLimit: 5
   histogramRolls: 200
   chiSquareCritical: 18.31

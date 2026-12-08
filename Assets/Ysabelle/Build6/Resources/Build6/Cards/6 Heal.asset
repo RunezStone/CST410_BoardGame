@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 1
   icons: 09000000100000000b000000i
-  effect: 1 ally or yourself within range 10 heals 2d6.
+  effect: '1 ally or yourself within range {range} heals {dice}.'
   cardNumber: 2
   deckSize: 8
   faceNumber: 6
+  range: 10
+  dice:
+    count: 2
+    sides: 6
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

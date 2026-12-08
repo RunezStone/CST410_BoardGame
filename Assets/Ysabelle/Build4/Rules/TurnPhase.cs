@@ -1,3 +1,4 @@
+// literal-audit: presentation only - phase numbers name the GDD's six phases. Its numbers are layout, colour, timing or ids, not balance (Build 8 audit).
 namespace Convergence.Rules
 {
     // One entry per phase on the turn phase card (GDD v4.0, Section 4.4), in the printed order.

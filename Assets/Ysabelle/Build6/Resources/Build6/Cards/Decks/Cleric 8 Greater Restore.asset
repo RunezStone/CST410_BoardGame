@@ -18,7 +18,22 @@ MonoBehaviour:
   art: {fileID: 0}
   type: 5
   icons: 12000000100000000b000000i
-  effect: Roll 1d4; the Fighter, Monk or Wizard within range 4 regains that many action points.
+  effect: 'Roll {dice}; the Fighter, Monk or Wizard within range {range} regains that many action points.'
   cardNumber: 8
   deckSize: 8
   faceNumber: 0
+  range: 4
+  dice:
+    count: 1
+    sides: 4
+    flat: 0
+  pushSquares: 0
+  checkDC: 0
+  durationTurns: 0
+  damageBonus: 0
+  defenseBonus: 0
+  movementBonus: 0
+  extraActions: 0
+  pointsRestored: 0
+  arcPercent: 0
+  arcJumps: 0

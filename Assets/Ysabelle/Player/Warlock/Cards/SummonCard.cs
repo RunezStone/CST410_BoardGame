@@ -1,7 +1,8 @@
 using UnityEngine;
 
-// Summon (Must Have) (4 pts): roll 1d4 and summon that many minions onto empty squares
-// within range 4. Max minions on the board = number of heroes on the board (extra rolls are lost).
+// Summon (Must Have): roll the card's dice and summon that many minions onto empty squares
+// within the card's range (Build 8: dice, range and cost on the Summon Card asset). The minion limit is
+// on the BalanceConfig asset (change B8-1): minionsPerStandingHero x Heroes not downed + minionLimitFlat. Extra rolls are lost.
 // Minions act right after the Villain's turn (see MinionManager).
 //
 // Flow: pick the first square (that's when the cost is paid and the d4 is rolled),
@@ -9,13 +10,8 @@ using UnityEngine;
 // TODO (needs a hand system): Summon always starts in the Villain's opening hand.
 public class SummonCard : ActionCard
 {
-    [Tooltip("Orthogonal range from the Villain (Cards.xlsx: 4).")]
-    [SerializeField] private int range = 4;
     [SerializeField] private bool includeDiagonals = false;
-    [SerializeField] private int countDieSides = 4;
-    [SerializeField] private int countDiceCount = 1;
 
-    void Reset() { points = 4; cardName = "Summon"; }
 
     // R-27: no Summon when the board already holds as many minions as the limit allows.
     protected override Convergence.Rules.Refusal CardCondition(PlayerManager p)
@@ -31,8 +27,8 @@ public class SummonCard : ActionCard
         MinionManager mm = MinionManager.instance;
         if (mm == null) { Debug.LogError("No MinionManager in the scene."); return; }
 
-        var spaces = GetSpacesInRange(player.currSpace, range, includeDiagonals, emptyOnly: true);
-        if (spaces.Count == 0) { Debug.Log($"No empty squares within {range} to summon onto."); return; }
+        var spaces = GetSpacesInRange(player.currSpace, Numbers.range, includeDiagonals, emptyOnly: true);
+        if (spaces.Count == 0) { Debug.Log($"No empty squares within {Numbers.range} to summon onto."); return; }
 
         Debug.Log("Summon: pick a square for the first minion.");
         player.EnterTargetingMode(spaces, OnFirstSquare, player, "R-23");
@@ -44,10 +40,10 @@ public class SummonCard : ActionCard
         if (mm == null || mm.SlotsLeft <= 0) return;   // free
         if (!TrySpend(villain)) return;
 
-        int r = range;
+        int r = Numbers.range;
         bool diag = includeDiagonals;
 
-        RollDice(countDiceCount, countDieSides, roll =>
+        RollDice(Numbers.dice, roll =>
         {
             int count = Mathf.Min(roll, mm.SlotsLeft);
             GameLog.Action($"{villain.name} summons: rolled {roll}, {count} minion(s) " +

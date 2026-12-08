@@ -6,7 +6,7 @@ public class Space : MonoBehaviour
 {
     public Transform objectPlacement;
 
-    public int[] id = new int[2]; // In Unity, Element 0 is X (column), Element 1 is Y (row)
+    public int[] id = new int[2]; // In Unity, Element 0 is X (column), Element 1 is Y (row)   // not balance: x and y
     public string displayName;
     public string spaceKind;
 

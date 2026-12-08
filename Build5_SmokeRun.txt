@@ -1,4 +1,4 @@
-Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
+Build 5 smoke run - 2026-12-03 09:39 - 5 scenarios
 
 == 1. Open Field (Sprawling, lead dial: Component budget) ==
   [PASS] GamePlay scene loaded and GameManager ready
@@ -8,15 +8,15 @@ Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
    adjacency re-derived: 263 links between open squares
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 3/3 tiles on the right squares
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
+  [PASS] Fighter on pad A at (4,1); HP 30, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
+  [PASS] Villain on pad V at (4,13); HP 40, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
+  [PASS] Monk on pad B at (2,0); HP 24, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
+  [PASS] Wizard on pad C at (7,0); HP 18, pts 3/3, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
+  [PASS] Cleric on pad D at (0,0); HP 24, pts 3/3, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
    minion cap 3 (figures available 3, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
-  [PASS] end of round: every character regained 1 point (capped at max)
+  [PASS] end of round: every character regained 1 point (BalanceConfig, change B8-2)
   [PASS] game still running; win = Villain to 0 HP, limit = 14 rounds
 
 == 2. The Last Bridge (Tense, lead dial: Map shape) ==
@@ -28,15 +28,15 @@ Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
+  [PASS] Fighter on pad A at (4,1); HP 30, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
+  [PASS] Villain on pad V at (4,13); HP 40, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
+  [PASS] Monk on pad B at (2,0); HP 24, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
+  [PASS] Wizard on pad C at (7,0); HP 18, pts 3/3, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
+  [PASS] Cleric on pad D at (0,0); HP 24, pts 3/3, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
-  [PASS] end of round: every character regained 1 point (capped at max)
+  [PASS] end of round: every character regained 1 point (BalanceConfig, change B8-2)
   [PASS] game still running; win = Villain to 0 HP, limit = 12 rounds
 
 == 3. No One Left Behind (Cerebral, lead dial: Victory condition) ==
@@ -48,15 +48,15 @@ Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 14/14 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
+  [PASS] Fighter on pad A at (4,1); HP 30, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
+  [PASS] Villain on pad V at (4,13); HP 40, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
+  [PASS] Monk on pad B at (2,0); HP 24, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
+  [PASS] Wizard on pad C at (7,0); HP 18, pts 3/3, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
+  [PASS] Cleric on pad D at (0,0); HP 24, pts 3/3, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
-  [PASS] end of round: every character regained 1 point (capped at max)
+  [PASS] end of round: every character regained 1 point (BalanceConfig, change B8-2)
   [PASS] game still running; win = Villain to 0 HP with no hero downed, limit = 10 rounds
 
 == 4. Ambush at the Ford (Cruel, lead dial: Starting positions) ==
@@ -68,15 +68,15 @@ Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad - at (0,0); HP 20, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
-  [PASS] Villain on pad V at (4,9); HP 20, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
-  [PASS] Monk on pad - at (9,0); HP 20, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
-  [PASS] Wizard on pad - at (8,0); HP 20, pts 6/6, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
-  [PASS] Cleric on pad - at (1,0); HP 20, pts 6/6, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
+  [PASS] Fighter on pad - at (0,0); HP 30, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
+  [PASS] Villain on pad V at (4,9); HP 40, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
+  [PASS] Monk on pad - at (9,0); HP 24, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
+  [PASS] Wizard on pad - at (8,0); HP 18, pts 3/3, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
+  [PASS] Cleric on pad - at (1,0); HP 24, pts 3/3, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
-  [PASS] end of round: every character regained 1 point (capped at max)
+  [PASS] end of round: every character regained 1 point (BalanceConfig, change B8-2)
   [PASS] game still running; win = Villain to 0 HP, limit = 8 rounds
 
 == 5. Siege Clock (Frantic, lead dial: Time limit) ==
@@ -88,15 +88,15 @@ Build 5 smoke run - 2026-12-01 13:49 - 5 scenarios
   [PASS] an orthogonal path of open squares joins the two start zones
   [PASS] 12/12 tiles on the right squares
   [PASS] chokepoint (4,7) is a Bridge linking 2 squares across the river
-  [PASS] Fighter on pad A at (4,1); HP 20, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
-  [PASS] Villain on pad V at (4,13); HP 20, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
-  [PASS] Monk on pad B at (2,0); HP 20, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
-  [PASS] Wizard on pad C at (7,0); HP 20, pts 6/6, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
-  [PASS] Cleric on pad D at (0,0); HP 20, pts 6/6, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
+  [PASS] Fighter on pad A at (4,1); HP 30, pts 3/3, hand 6 (expected 6): Bow Shot, Great Sword Attack, Rage, Second Wind, Secret Sword Technique, Tactical Shift
+  [PASS] Villain on pad V at (4,13); HP 40, pts 5/5, hand 6 (expected 6): Summon, Short Rest, Eldritch Blast, Absorb, Force Blast, Shadow Veil
+  [PASS] Monk on pad B at (2,0); HP 24, pts 4/4, hand 7 (expected 7): Defensive Stance, Mediation, Palm Strike, RoundHouse Kick, Stunning Strike, Swap, Unarmed Strike
+  [PASS] Wizard on pad C at (7,0); HP 18, pts 3/3, hand 6 (expected 6): Acid Lick, Bubble Beam, Lightning Strike, Hoppy Step, Spitfire Cantrip, Surge
+  [PASS] Cleric on pad D at (0,0); HP 24, pts 3/3, hand 8 (expected 8): Beacon Of Hope, Greater Restore, Haste, Heal, Judgement, Mass Heal, Restore, Staff Strike
    minion cap 4 (figures available 4, heroes on board)
   [PASS] turn passes: Player_Fighter ended turn, now Player_Warlock's turn (round 1)
   [PASS] after 5 turns it is round 2 and Player_Fighter acts again
-  [PASS] end of round: every character regained 1 point (capped at max)
+  [PASS] end of round: every character regained 1 point (BalanceConfig, change B8-2)
   [PASS] game still running; win = Villain to 0 HP, limit = 6 rounds
 
 ALL SCENARIOS PASSED

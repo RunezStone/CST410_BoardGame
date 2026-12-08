@@ -2,84 +2,72 @@ using System.Collections.Generic;
 
 namespace Convergence.Rules
 {
-    // Character stats and decks, Build 7: copied from the rewritten rulesheet (section 2 table and the
-    // section 5 card tables), card for card. Build 4 took these from GDD v4.0 and the dice lab; the rulesheet
-    // is now the specification, so where they differ the rulesheet wins (see Build7_NOTES.md).
+    // Character decks for the rules engine.
+    // Build 7: copied from the rewritten rulesheet (section 2 table and the section 5 card tables), card for card.
+    // Build 8: the NUMBERS are no longer here. Each card's cost, range, dice, push, check and buff numbers are read
+    // from its Card asset (CardData, Assets/Ysabelle/Build6/Resources/Build6/Cards), the same asset the GamePlay
+    // card prefab reads. This file only says what KIND of card each one is (how it targets, what it does).
+    // Before Build 8 the same numbers were typed here and on the prefabs, and they drifted: Roundhouse Kick was
+    // 2d12 here and 12d2 on its prefab (Build8_NOTES.md).
     public static class CardCatalog
     {
         public static List<CardDef> DeckFor(Role role)
         {
             switch (role)
             {
-                case Role.Fighter: return new List<CardDef>   // 6 cards, maximum 3 action points
+                case Role.Fighter: return new List<CardDef>
                 {
-                    Attack("Great Sword Attack", 0, Targeting.Adjacent, 0, new DiceSpec(2, 4)),
-                    Attack("Bow Shot", 0, Targeting.Line, 5, new DiceSpec(1, 4)),
-                    SelfHeal("Second Wind", 1, new DiceSpec(1, 12)),
-                    Teleport("Tactical Shift", 1, 5),
-                    new CardDef { name = "Rage", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Self,
-                                  buffName = "Rage", buffTurns = 3, buffDamage = 5, buffMove = 1, cannotReplayWhileActive = true },
-                    Attack("Secret Sword Technique", 3, Targeting.Adjacent, 0, new DiceSpec(4, 6)),
+                    Attack("Great Sword Attack", Targeting.Adjacent),
+                    Attack("Bow Shot", Targeting.Line),
+                    SelfHeal("Second Wind"),
+                    Teleport("Tactical Shift"),
+                    Buff("Rage", Targeting.Self, c => c.cannotReplayWhileActive = true),
+                    Attack("Secret Sword Technique", Targeting.Adjacent),
                 };
 
-                case Role.Monk: return new List<CardDef>      // 7 cards, maximum 4
+                case Role.Monk: return new List<CardDef>
                 {
-                    Attack("Unarmed Strike", 0, Targeting.Adjacent, 0, new DiceSpec(2, 4)),
-                    new CardDef { name = "Defensive Stance", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Self,
-                                  buffName = "Defensive Stance", buffTurns = 3, buffDefense = 3, buffTick = EffectTick.StartOfTurn },
-                    new CardDef { name = "Stunning Strike", verb = PlayerAction.Disable, cost = 1, targeting = Targeting.Adjacent,
-                                  stun = true, saveDC = 15 },
-                    new CardDef { name = "Meditation", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Self,
-                                  heal = new DiceSpec(2, 6), notAtFullHp = true },
-                    new CardDef { name = "Palm Strike", verb = PlayerAction.Strike, cost = 1, targeting = Targeting.Adjacent,
-                                  damage = new DiceSpec(2, 6), push = 6, pushOnAthleticsSave = true },
-                    new CardDef { name = "Swap", verb = PlayerAction.Reposition, cost = 1, targeting = Targeting.Ally, range = 0, swap = true },
-                    Attack("Roundhouse Kick", 2, Targeting.AllAdjacent, 0, new DiceSpec(2, 12)),
+                    Attack("Unarmed Strike", Targeting.Adjacent),
+                    Buff("Defensive Stance", Targeting.Self, c => c.buffTick = EffectTick.StartOfTurn),
+                    Def("Stunning Strike", PlayerAction.Disable, Targeting.Adjacent, c => c.stun = true),
+                    Def("Meditation", PlayerAction.Support, Targeting.Self, c => { c.heal = c.damage; c.damage = default; c.notAtFullHp = true; }),
+                    Def("Palm Strike", PlayerAction.Strike, Targeting.Adjacent, c => c.pushOnAthleticsSave = true),
+                    Def("Swap", PlayerAction.Reposition, Targeting.Ally, c => { c.swap = true; c.damage = default; }),
+                    Attack("Roundhouse Kick", Targeting.AllAdjacent),
                 };
 
-                case Role.Wizard: return new List<CardDef>    // 7 cards, maximum 3
+                case Role.Wizard: return new List<CardDef>
                 {
-                    Attack("Spitfire Cantrip", 0, Targeting.Range, 7, new DiceSpec(1, 12)),
-                    Attack("Acid Lick", 0, Targeting.Range, 4, new DiceSpec(2, 6)),
-                    Teleport("Misty Step", 1, 5),
-                    Push(Attack("Bubble Beam", 1, Targeting.LinePierce, 5, new DiceSpec(1, 8)), 1),
-                    Arc(Attack("Lightning Strike", 1, Targeting.Range, 6, new DiceSpec(2, 12))),
-                    new CardDef { name = "Surge", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Ally, range = 6,
-                                  buffName = "Surge", buffTurns = 1, buffDamage = 3 },
-                    Attack("Ribbit", 3, Targeting.AllAdjacent, 0, new DiceSpec(3, 6)),
+                    Attack("Spitfire Cantrip", Targeting.Range),
+                    Attack("Acid Lick", Targeting.Range),
+                    Teleport("Misty Step"),
+                    Attack("Bubble Beam", Targeting.LinePierce),
+                    Def("Lightning Strike", PlayerAction.Strike, Targeting.Range, c => c.arcsToAdjacent = true),
+                    Buff("Surge", Targeting.Ally),
+                    Attack("Ribbit", Targeting.AllAdjacent),
                 };
 
-                case Role.Cleric: return new List<CardDef>    // 8 cards, maximum 3
+                case Role.Cleric: return new List<CardDef>
                 {
-                    Attack("Staff Strike", 0, Targeting.Adjacent, 0, new DiceSpec(1, 4)),
-                    new CardDef { name = "Haste", verb = PlayerAction.Support, cost = 0, targeting = Targeting.Ally, range = 5,
-                                  allyIncludesSelf = true, buffName = "Haste", buffTurns = 3, buffMove = 2, buffActions = 1 },
-                    new CardDef { name = "Restore", verb = PlayerAction.Support, cost = 0, targeting = Targeting.Ally, range = 5,
-                                  fighterMonkWizard = true, restoreTarget = new DiceSpec(0, 0, 1) },
-                    new CardDef { name = "Heal", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Ally, range = 10,
-                                  allyIncludesSelf = true, heal = new DiceSpec(2, 6) },
-                    new CardDef { name = "Judgement", verb = PlayerAction.Disable, cost = 1, targeting = Targeting.Enemy, range = 6,
-                                  saveDC = 13, buffName = "Frozen", buffTurns = 2 },
-                    new CardDef { name = "Beacon of Hope", verb = PlayerAction.Support, cost = 1, targeting = Targeting.Ally, range = 5,
-                                  allyIncludesSelf = true, heroesOnly = true, buffName = "Beacon of Hope", buffTurns = 4, buffDamage = 2 },
-                    new CardDef { name = "Greater Restore", verb = PlayerAction.Support, cost = 2, targeting = Targeting.Ally, range = 4,
-                                  fighterMonkWizard = true, restoreTarget = new DiceSpec(1, 4) },
-                    new CardDef { name = "Mass Heal", verb = PlayerAction.Support, cost = 3, targeting = Targeting.AllLivingHeroes,
-                                  heal = new DiceSpec(3, 12) },
+                    Attack("Staff Strike", Targeting.Adjacent),
+                    Buff("Haste", Targeting.Ally, c => c.allyIncludesSelf = true),
+                    Def("Restore", PlayerAction.Support, Targeting.Ally, c => { c.fighterMonkWizard = true; c.restoreTarget = c.damage; c.damage = default; }),
+                    Def("Heal", PlayerAction.Support, Targeting.Ally, c => { c.allyIncludesSelf = true; c.heal = c.damage; c.damage = default; }),
+                    Def("Judgement", PlayerAction.Disable, Targeting.Enemy, c => c.buffName = "Frozen"),
+                    Buff("Beacon of Hope", Targeting.Ally, c => { c.allyIncludesSelf = true; c.heroesOnly = true; }),
+                    Def("Greater Restore", PlayerAction.Support, Targeting.Ally, c => { c.fighterMonkWizard = true; c.restoreTarget = c.damage; c.damage = default; }),
+                    Def("Mass Heal", PlayerAction.Support, Targeting.AllLivingHeroes, c => { c.heal = c.damage; c.damage = default; }),
                 };
 
-                case Role.Villain: return new List<CardDef>   // 7 cards, maximum 5
+                case Role.Villain: return new List<CardDef>
                 {
-                    Attack("Eldritch Blast", 0, Targeting.RangeIgnoresPieces, 7, new DiceSpec(1, 12)),
-                    new CardDef { name = "Short Rest", verb = PlayerAction.Rest, cost = 0, targeting = Targeting.Self,
-                                  restorePoints = 2, notAtFullPoints = true },
-                    Push(Attack("Force Blast", 1, Targeting.Line, 4, new DiceSpec(4, 4)), 7),
-                    Teleport("Shadow Veil", 1, 7),
-                    new CardDef { name = "Absorb", verb = PlayerAction.Strike, cost = 2, targeting = Targeting.AllAdjacent,
-                                  damage = new DiceSpec(1, 6), absorb = true },
-                    new CardDef { name = "Steal", verb = PlayerAction.Steal, cost = 2, targeting = Targeting.HeroHand },
-                    new CardDef { name = SummonName, verb = PlayerAction.Summon, cost = 4, targeting = Targeting.Summon, range = 4,
-                                  summonDice = new DiceSpec(1, 4) },
+                    Attack("Eldritch Blast", Targeting.RangeIgnoresPieces),
+                    Def("Short Rest", PlayerAction.Rest, Targeting.Self, c => c.notAtFullPoints = true),
+                    Attack("Force Blast", Targeting.Line),
+                    Teleport("Shadow Veil"),
+                    Def("Absorb", PlayerAction.Strike, Targeting.AllAdjacent, c => c.absorb = true),
+                    Def("Steal", PlayerAction.Steal, Targeting.HeroHand),
+                    Def(SummonName, PlayerAction.Summon, Targeting.Summon, c => { c.summonDice = c.damage; c.damage = default; }),
                 };
             }
             return new List<CardDef>();
@@ -100,18 +88,34 @@ namespace Convergence.Rules
             };
         }
 
-        // ---------------- helpers ----------------
+        // ---------------- helpers: the kind of card here, the numbers from its Card asset ----------------
 
-        static CardDef Attack(string name, int cost, Targeting t, int range, DiceSpec dmg) =>
-            new CardDef { name = name, verb = PlayerAction.Strike, cost = cost, targeting = t, range = range, damage = dmg };
+        // Every number on the card, from the asset. `damage` carries the card's dice until the helper
+        // above moves them to heal / restoreTarget / summonDice for the cards whose dice mean that.
+        static CardDef Def(string name, PlayerAction verb, Targeting t, System.Action<CardDef> kind = null)
+        {
+            CardData n = CardData.Find(name);
+            if (n == null) throw new System.InvalidOperationException($"No Card asset named '{name}' (Resources/{CardGallery.CardsResourcePath}).");
+            var c = new CardDef
+            {
+                name = name, verb = verb, targeting = t,
+                cost = n.cost, range = n.range, damage = n.dice, push = n.pushSquares, saveDC = n.checkDC,
+                arcPercent = n.arcPercent,
+                buffTurns = n.durationTurns, buffDamage = n.damageBonus, buffDefense = n.defenseBonus,
+                buffMove = n.movementBonus, buffActions = n.extraActions, restorePoints = n.pointsRestored
+            };
+            kind?.Invoke(c);
+            return c;
+        }
 
-        static CardDef SelfHeal(string name, int cost, DiceSpec heal) =>
-            new CardDef { name = name, verb = PlayerAction.Support, cost = cost, targeting = Targeting.Self, heal = heal };
+        static CardDef Attack(string name, Targeting t) => Def(name, PlayerAction.Strike, t);
 
-        static CardDef Teleport(string name, int cost, int range) =>
-            new CardDef { name = name, verb = PlayerAction.Reposition, cost = cost, targeting = Targeting.EmptySquare, range = range };
+        static CardDef SelfHeal(string name) =>
+            Def(name, PlayerAction.Support, Targeting.Self, c => { c.heal = c.damage; c.damage = default; });
 
-        static CardDef Push(CardDef c, int squares) { c.push = squares; return c; }
-        static CardDef Arc(CardDef c) { c.arcsToAdjacent = true; return c; }
+        static CardDef Teleport(string name) => Def(name, PlayerAction.Reposition, Targeting.EmptySquare);
+
+        static CardDef Buff(string name, Targeting t, System.Action<CardDef> more = null) =>
+            Def(name, PlayerAction.Support, t, c => { c.buffName = name; more?.Invoke(c); });
     }
 }

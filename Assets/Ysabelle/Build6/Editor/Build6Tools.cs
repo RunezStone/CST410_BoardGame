@@ -261,13 +261,16 @@ public static class Build6Tools
     static void Fill(CardData c, int face, string name, int cost, CardCharacter who, CardType type, IconId[] icons,
                      string effect, int number, int deck)
     {
+        // Build 8: a card that already exists keeps its cost and effect text. Those are tuned on the Card asset now
+        // (the effect text names its numbers as {tokens}), so re-running this Build 6 generator never undoes a retune.
+        bool isNew = string.IsNullOrEmpty(c.cardName);
         c.faceNumber = face;
         c.cardName = name;
-        c.cost = cost;
+        if (isNew) c.cost = cost;
         c.character = who;
         c.type = type;
         c.icons = icons.ToList();
-        c.effect = effect;
+        if (isNew) c.effect = effect;
         c.cardNumber = number;
         c.deckSize = deck;
         EditorUtility.SetDirty(c);
@@ -647,7 +650,7 @@ public static class Build6Tools
             if (v.typeText.text != c.type.ToString()) issues.Add("type word");
             var shown = v.typeIcons.Where(i => i.gameObject.activeSelf).Select(i => i.sprite).ToList();
             if (!shown.SequenceEqual(c.icons.Select(set.Get))) issues.Add("type-line icons");
-            if (v.effectText.text != c.effect) issues.Add("effect");
+            if (v.effectText.text != c.EffectText) issues.Add("effect");
             if (v.footerText.text != c.FooterText) issues.Add("footer");
             if (v.border.color != CardData.BorderColor(c.character)) issues.Add("border colour");
             issues.AddRange(v.OverflowingZones());

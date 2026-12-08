@@ -67,11 +67,11 @@ public class CharacterStart
     [Tooltip("(column, row), row 0 on the heroes' edge.")]
     public Vector2Int square;
 
-    [Tooltip("Cards drawn for the opening hand (heroes draw 4; the Villain draws 3 after taking Summon).")]
-    public int openingDraw = 4;
+    [Tooltip("Cards drawn for the opening hand. -1 = the BalanceConfig value (heroOpeningDraw, or villainOpeningDraw after Summon).")]
+    public int openingDraw = -1;
 
-    [Tooltip("Cards kept from the opening draw: 2 plus the pad bonus (A +0, B +1, C +1, D +2).")]
-    public int cardsKept = 2;
+    [Tooltip("Cards kept from the opening draw: heroOpeningKeep plus the pad bonus (A +0, B +1, C +1, D +2). -1 = the BalanceConfig value.")]
+    public int cardsKept = -1;
 
     [Tooltip("Action points at the start of the game. -1 = start at the character's maximum.")]
     public int startingPoints = -1;
@@ -81,4 +81,12 @@ public class CharacterStart
 
     [Tooltip("Build 7 (playtest reproductions): HP at the start. -1 = the character card's HP (R-02). 0 = starts downed.")]
     public int startingHp = -1;
+
+    // Build 8: -1 means "the shared number on the BalanceConfig asset". A scenario sets its own number only when
+    // it differs (a pad bonus, a playtest reproduction). The Villain keeps everything it draws.
+    public int Draw(bool villain) => openingDraw >= 0 ? openingDraw
+        : villain ? BalanceConfig.Current.villainOpeningDraw : BalanceConfig.Current.heroOpeningDraw;
+
+    public int Keep(bool villain) => cardsKept >= 0 ? cardsKept
+        : villain ? Draw(true) : BalanceConfig.Current.heroOpeningKeep;
 }

@@ -49,7 +49,4 @@ MonoBehaviour:
   face: {fileID: 11400000, guid: ac029b7b2ff88af41b135060c7731e77, type: 2}
   points: 0
   costsAction: 1
-  flatDamage: 0
-  damageDieSides: 4
-  damageDiceCount: 2
   includeDiagonals: 1

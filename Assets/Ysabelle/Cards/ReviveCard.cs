@@ -2,8 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using Convergence.Rules;
 
-// Help a Downed Ally (0 pts, 1 action): an adjacent downed ally rolls d20 + Con.
-// 10 or higher: they're back up at half their max HP, rounded down. (Villain/minions never revive.)
+// Help a Downed Ally (no cost, uses the action): an adjacent downed ally rolls d20 + Con.
+// At or above the revive target (BalanceConfig): back up at max HP / helpReviveHpDivisor, rounded down. (Villain/minions never revive.)
 // Also holds the self-revive roll that PlayerManager makes at the start of a downed hero's turn.
 //
 // Build 7 (stranger test confusion #4): the draft said "higher than 10" for the self-revive and
@@ -22,7 +22,7 @@ public class ReviveCard : ActionCard
     public override void InitiateAction(PlayerManager player)
     {
         List<Space> spaces = new List<Space>();
-        foreach (Space s in GetSpacesInRange(player.currSpace, 1, includeDiagonals: true))
+        foreach (Space s in GetSpacesInRange(player.currSpace, Reach, includeDiagonals: true))
         {
             PlayerManager p = FindCharacterOn(s, player);
             if (CanBeRevived(p) && player.IsAllyOf(p)) spaces.Add(s);
@@ -44,7 +44,7 @@ public class ReviveCard : ActionCard
         if (RuleRefusals.Show(refusal)) return;   // free
         if (!TrySpend(helper)) return;
 
-        RollDie(20, d20 =>
+        RollDie(D20, d20 =>
         {
             int con = target.playerData.constitution;
             int total = d20 + con;
@@ -64,7 +64,7 @@ public class ReviveCard : ActionCard
     // and plays the turn; 9 or lower ends the turn. onDone(true) = revived, onDone(false) = still down.
     public static void RollSelfRevive(PlayerManager player, System.Action<bool> onDone)
     {
-        RollDie(20, d20 =>
+        RollDie(D20, d20 =>
         {
             int con = player.playerData.constitution;
             int total = d20 + con;

@@ -1,10 +1,9 @@
 using UnityEngine;
 
-// Short Rest (0 spell points): regain 2 spell points, up to the Warlock's max.
+// Short Rest: regain the card's points (Build 8: on the Short Rest Card asset), up to the Warlock's max.
 // Uses the turn's action, so resting means not attacking this turn.
 public class ShortRestCard : ActionCard
 {
-    [SerializeField] private int pointsRestored = 2;
 
     // R-25: "Cannot be played at full action points."
     protected override Convergence.Rules.Refusal CardCondition(PlayerManager p) =>
@@ -15,7 +14,7 @@ public class ShortRestCard : ActionCard
         PlayerData data = player.playerData;
         if (!TrySpend(player)) return;
 
-        int gained = data.RestorePoints(pointsRestored);
+        int gained = data.RestorePoints(Numbers.pointsRestored);
         GameLog.Action($"{player.name} takes a short rest: +{gained} spell points ({data.actionPoints}/{data.maxActionPoints}).");
     }
 }
