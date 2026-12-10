@@ -51,7 +51,8 @@ The rule sheet says "Heroes draw 4 cards, keep 2, and shuffle the other 2 back".
 - `Convergence > Build 9 > Run Cold Start Check`: 11 runs, all pass (`Build9_ColdStart.txt`).
 - Unity 6.6 compiles the project with 0 errors. The 16 warnings are the older Build 6 menu methods.
 - `Convergence > Build 5 > Smoke Run All Scenarios`: all 5 pass, now with the table's opening hands. The smoke run skips the Full Game scenario, because that scenario has no fixed tiles to check.
-- `Convergence > Build 7 > Run Rule Checks`: rerun these with the BalanceConfig asset as committed. A run in an editor holding unsaved Inspector edits to the asset (Fighter HP 45 and extra actions, left over from the Build 8 tuning demo) fails R-16. That run's output was not committed.
+- `Convergence > Build 7 > Run Rule Checks`: all 180 pass (`Build7_RuleChecks.txt`).
+- All of the above ran after the editor's copy of the BalanceConfig asset was put back to the committed values. It held unsaved Inspector edits left from the Build 8 tuning demo (Fighter HP 45, 2 actions per turn), and with those edits R-16 failed. After a Build 8 Inspector demo, set the values back or reimport the asset before running the checks.
 
 ## The video (3 to 5 minutes): suggested outline
 
