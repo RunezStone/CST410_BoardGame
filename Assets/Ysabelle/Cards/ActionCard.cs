@@ -324,7 +324,7 @@ public abstract class ActionCard : MonoBehaviour
             for (int step = 1; step <= range; step++)
             {
                 Space s = GetSpaceAt(cx + dir.x * step, cy + dir.y * step);
-                if (s == null || s.BlocksAttacks()) break;   // edge of board, or a river/rock/house (bushes don't stop lines)
+                if (s == null || s.BlocksAttacks()) break;   // edge of board, or any environment piece (Build 9: trees too)
                 result.Add(s);
                 if (stopAtCharacters && s.CharacterExistsInSpace()) break;   // can't shoot past someone
             }

@@ -52,7 +52,7 @@ public class Space : MonoBehaviour
         return isBlocked || TerrainRules.BlocksMovement(terrain);
     }
 
-    // Blocks line attacks passing through it: river, rock and house (a bush does not).
+    // Blocks line attacks passing through it: every environment piece (Build 9: trees too, rule sheet step 2.5).
     public bool BlocksAttacks()
     {
         return isBlocked || TerrainRules.BlocksAttacks(terrain);
