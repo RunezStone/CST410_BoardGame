@@ -24,7 +24,7 @@ The code did not retune anything. Both values below are the table's.
 
 | | |
 |---|---|
-| **Date** | Decided at the table after Playtest 02 (Session 2, Thursday, November 5, 2026) **[CONFIRM date]**. Moved onto the BalanceConfig asset on December 3, 2026 (Build 8). |
+| **Date** | Decided at the table after Playtest 02 (Session 2, Thursday, November 5, 2026). Moved onto the BalanceConfig asset on December 3, 2026 (Build 8). |
 | **Reason from the table** | Action points were the one rule both groups misread in both sessions. In Session 2, 2 of 3 exit surveys said action points were "hard to keep track of from one turn to the next", and testers asked how they work. With no refill, a character that spent its points was stuck for the rest of the game. The team settled on one point back at the end of every round. |
 | **Before** | No points back at the end of a round: `actionPointsPerRound = 0`  |
 | **After** | `actionPointsPerRound = 1`, and never past the character card's maximum (`roundPointsOverMax = 0`). |

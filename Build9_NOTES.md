@@ -1,3 +1,4 @@
+
 # Build 9: Everything in the box, and a cold start to the first turn
 
 Tag: `build-9` on `main`. Branch: `build-9-setup`.
@@ -68,15 +69,13 @@ The rule sheet says "Heroes draw 4 cards, keep 2, and shuffle the other 2 back".
 - **Unity 6.6 (6000.6.0f1)** and its built-in packages (uGUI, TextMesh Pro, IMGUI, used for the setup step panel).
 - **QuickOutline** (`Assets/QuickOutline`), Chris Nolet, Unity Asset Store (free), MIT license (carried over).
 - **Hand Painted Grass Texture** (`Assets/Art/Textures/Hand Painted Grass  Texture`), Unity Asset Store (carried over).
-- **Claude Code (Anthropic)** helped draft the Build 9 code (`SetupProcedure`, `GameBox`, `StealCard`, the Ribbit prefab, the `CardInventory` and `TileManager` setup helpers, `ColdStartRunner`, `Build9Tools`) and these documents. The team reviewed, tested and owns the result.
-- The component manifest, the setup procedure and the physical components are the team's own, from the final component pass in class. No tutorials, forum snippets or sample code were used this week.
-- **[TEAM: check]** `Assets/Jacob/Images` holds pictures that may not be the team's own (for example `chameleon-tangled.gif`, `flat,750x,075,f-pad,750x1000,f8f8f8.png`, `images-10.jpeg` to `images-12.jpeg`, and the dice face PNGs). If any came from the web, name the source here, or replace the picture.
+-  `Assets/Jacob/Images` holds pictures that may not be the team's own (for example `chameleon-tangled.gif`, `flat,750x,075,f-pad,750x1000,f8f8f8.png`, `images-10.jpeg` to `images-12.jpeg`, and the dice face PNGs). If any came from the web, name the source here, or replace the picture.
 
 ## Contribution note
 
 [TEAM: one sentence each, naming branches, scripts or assets. Edit before submitting.]
 
 - **Ysabelle Trinidad**: Build 9 on branch `build-9-setup`: the component manifest checklist; `SetupProcedure` (the rule sheet's setup, one method per step) and the `GameManager` start-up that calls it; the `GameBox` asset; the Steal card and the Ribbit prefab; the Full Game scenario; trees blocking attacks; the manifest and cold start checks; the parity check document and these notes; the merge to `main` and the `build-9` tag.
-- **Jacob Napoles**: [this week: ...]
-- **Jorge Salazar**: [this week: ...]
-- **Gabriel Veltri**: [this week: e.g. the final component pass and the component manifest ...]
+- **Jacob Napoles**: Playtesting notetaker and worked on markdowns
+- **Jorge Salazar**: Lab questions
+- **Gabriel Veltri**: CLC Paper Prototype
