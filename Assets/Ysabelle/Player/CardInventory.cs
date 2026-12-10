@@ -56,6 +56,66 @@ public class CardInventory : MonoBehaviour
         Shuffle(deck);
     }
 
+    // ---------------- Build 9: setup step 1, one physical action per call ----------------
+
+    // Before step 1: every card the character owns goes into its deck, face down, minus cards the scenario takes out.
+    public void GatherDeck(ScenarioConfig scenario)
+    {
+        List<ActionCard> full = new List<ActionCard>(cards);
+        full.AddRange(deck);
+        cards.Clear();
+        deck.Clear();
+        foreach (ActionCard card in full)
+        {
+            if (card == null) continue;
+            if (scenario != null && scenario.IsRemoved(card.cardName)) { GameLog.Action($"{name}: {card.DisplayName} is removed in {scenario.displayName}."); continue; }
+            deck.Add(card);
+        }
+    }
+
+    // Step 1.1 and 1.3: "shuffles their character's deck".
+    public void ShuffleDeck() => Shuffle(deck);
+
+    // Step 1.3: "takes the Must Have card out of their deck first". Returns the cards taken (normally Summon).
+    public List<ActionCard> TakeOut(List<string> names)
+    {
+        List<ActionCard> taken = deck.FindAll(c => names.Exists(n => CardNames.Same(n, c.cardName) || CardNames.Same(n, c.DisplayName)));
+        foreach (ActionCard c in taken) { deck.Remove(c); cards.Add(c); }
+        return taken;
+    }
+
+    // Step 1.2 and 1.3: draw the top `count` cards of the deck.
+    public List<ActionCard> DrawFromDeck(int count)
+    {
+        List<ActionCard> seen = new List<ActionCard>();
+        for (int i = 0; i < count && deck.Count > 0; i++) { seen.Add(deck[0]); deck.RemoveAt(0); }
+        return seen;
+    }
+
+    // Step 1.2: "keep 2, and shuffle the other 2 back into their deck".
+    // At the table the player chooses which to keep. The code has to choose by a rule: keep the cheapest cards
+    // (fewest action points), so the character can play something on its first turn; ties keep the one drawn first.
+    public List<ActionCard> KeepAndShuffleBack(List<ActionCard> seen, int keep)
+    {
+        List<ActionCard> byCost = new List<ActionCard>(seen);
+        byCost.Sort((a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : seen.IndexOf(a).CompareTo(seen.IndexOf(b)));
+        List<ActionCard> kept = byCost.GetRange(0, Mathf.Min(keep, byCost.Count));
+        foreach (ActionCard c in seen)
+        {
+            if (kept.Contains(c)) cards.Add(c);
+            else deck.Add(c);
+        }
+        Shuffle(deck);
+        return kept;
+    }
+
+    // The digital option (GameManager > Whole Deck In Hand): every card goes straight to the hand.
+    public void TakeWholeDeck()
+    {
+        cards.AddRange(deck);
+        deck.Clear();
+    }
+
     // End of round: draw `count` cards, then return extras over the hand limit to the deck.
     public void Draw(int count, int handLimit)
     {

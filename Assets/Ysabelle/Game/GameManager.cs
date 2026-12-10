@@ -19,8 +19,19 @@ public class GameManager : MonoBehaviour
     [Tooltip("On: every character starts holding its whole deck (minus cards the scenario removes), and the " +
              "hand limit is not applied. Off: the table rule from GDD 4.4 and the player aid, draw 4 keep 2 " +
              "(Villain: Summon + draw 3), +1 card each round, hand limit 5.")]
-    [SerializeField] bool wholeDeckInHand = true;
+    [SerializeField] bool wholeDeckInHand = false;   // Build 9: off, so setup step 1 deals the table's opening hands
     public bool WholeDeckInHand => wholeDeckInHand;
+
+    [Header("Setup (Build 9)")]
+    [Tooltip("0 = new shuffles and rolls every game. Any other number replays the same setup, so the table can copy it " +
+             "for the parity check.")]
+    [SerializeField] int setupSeed = 0;
+    [Tooltip("Seconds between setup steps, so each step can be seen. 0 = as fast as possible.")]
+    [SerializeField] float setupStepPause = 0.35f;   // not balance: presentation timing
+    private SetupProcedure setup;
+    public SetupProcedure Setup => setup;
+    public int SetupSeed { get => setupSeed; set => setupSeed = value; }
+    public float SetupStepPause { get => setupStepPause; set => setupStepPause = value; }
 
     [Header("Startup")]
     [Tooltip("Extra pause after everything has loaded, before the first turn starts")]
@@ -49,7 +60,7 @@ public class GameManager : MonoBehaviour
         // Hide every player's UI so nothing is clickable while loading
         foreach (var player in players) player.HidePlayerUI();
 
-        // 1. Which scenario? (chosen on the select screen, or the editor test one)
+        // Which scenario? (chosen on the select screen, or the editor test one)
         scenario = ScenarioSession.Selected != null ? ScenarioSession.Selected
                  : editorTestScenario != null ? editorTestScenario
                  : ScenarioSession.SelectedOrDefault();
@@ -61,72 +72,13 @@ public class GameManager : MonoBehaviour
         foreach (string problem in scenario.Validate())
             Debug.LogWarning($"Scenario '{scenario.displayName}': {problem}");
 
-        // 2. Build the board and place the pieces, all from the scenario asset
-        tileManager.InitializeBoard(scenario);
-        SetUpFigures();
-
-        // 3. Tell physics about the new tiles right away, so mouse raycasts can hit them
-        Physics.SyncTransforms();
-
-        // 4. Let every other script finish its own Start(), then one physics step
+        // Let every other script finish its own Awake/Start (MinionManager, the card panels), then one physics step
         yield return null;
         yield return new WaitForFixedUpdate();
 
-        // Minions placed by the scenario (if any) need MinionManager awake, so they come after the first frame
-        SetUpStartingMinions();
-        LogSetup();
-
-        // 5. Short breather so the first click isn't swallowed by the scene loading
-        if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
-
-        gameReady = true;
-        StartCoroutine(GameLoop());
-    }
-
-    // Every figure goes to the square its scenario start names, with the points and opening hand it lists.
-    void SetUpFigures()
-    {
-        if (gameUIManager != null) gameUIManager.SetScenario(scenario);
-        HelpDownedAllyButton.Ensure(this);
-
-        foreach (PlayerManager player in new List<PlayerManager>(players))
-        {
-            CharacterStart start = scenario.StartFor(player.Role);
-            if (start == null)
-            {
-                // Player-count dial: a figure the scenario doesn't use sits this game out.
-                GameLog.Action($"{player.name} is not in {scenario.displayName}.");
-                players.Remove(player);
-                player.gameObject.SetActive(false);
-                continue;
-            }
-
-            Space space = tileManager.GetSpace(start.square);
-            if (space == null || space.IsBlocked() || space.CharacterExistsInSpace())
-            {
-                Debug.LogError($"{scenario.displayName}: {player.Role} cannot start at {start.square}.");
-                continue;
-            }
-            player.PlaceCharacter(space);
-
-            PlayerData data = player.playerData;
-            ApplyCharacterCard(player.Role, data);                       // Build 7, R-02
-            player.SetActionsPerTurn(BalanceConfig.Current.For(player.Role).actionsPerTurn);   // Build 8
-            data.actionPoints = start.startingPoints < 0 ? data.maxActionPoints
-                              : Mathf.Min(start.startingPoints, data.maxActionPoints);
-            if (start.movementOverride >= 0) data.movement = start.movementOverride;
-            if (start.startingHp >= 0) { data.hitPoints = Mathf.Min(start.startingHp, data.maxHitPoints); GameLog.Action($"{player.name} starts at {data.hitPoints} HP (playtest reproduction)."); }
-            else RuleRefusals.Show(Convergence.Rules.Rulings.TrackerStart(player.name, data.hitPoints, data.maxHitPoints,
-                     data.actionPoints, start.startingPoints < 0 ? data.maxActionPoints : data.actionPoints));
-
-            if (player.team == Team.HERO && !player.isMinion) HelpDownedAllyButton.GiveTo(player);   // Build 7: R-29
-            CardInventory inventory = player.Inventory;
-            if (inventory != null) inventory.SetUpOpeningHand(scenario, start, player.Role == CharacterRole.Villain, wholeDeckInHand);
-            else Debug.LogWarning($"{player.name} has no CardInventory; opening hand skipped.");
-        }
-
-        if (MinionManager.instance != null)
-            MinionManager.instance.FiguresAvailable = scenario.minionFiguresAvailable;
+        // Build 9: the whole setup is the rule sheet's procedure, step for step (Build9/Scripts/SetupProcedure.cs).
+        setup = gameObject.AddComponent<SetupProcedure>();
+        yield return StartCoroutine(setup.Run(this, scenario, setupSeed, setupStepPause));
 
         // Collectables (obstacle course): placed from the scenario, picked up by a hero ending a move on them.
         if (scenario.collectables.Count > 0)
@@ -137,6 +89,13 @@ public class GameManager : MonoBehaviour
             if (scenario.victoryCondition == VictoryCondition.CollectAll)
                 collectables.OnAllCollected += OnEndTurnPressed;
         }
+        LogSetup();
+
+        // Short breather so the first click isn't swallowed by the scene loading
+        if (startDelay > 0f) yield return new WaitForSeconds(startDelay);
+
+        gameReady = true;
+        StartCoroutine(GameLoop());
     }
 
     // Build 7 (R-02): every tracker starts at the numbers printed on the character card (rulesheet section 2).
@@ -164,26 +123,15 @@ public class GameManager : MonoBehaviour
     public CollectableManager Collectables => collectables;
     bool AllCollected() => collectables != null && collectables.AllCollected;
 
-    void SetUpStartingMinions()
-    {
-        if (MinionManager.instance == null) return;
-        foreach (Vector2Int sq in scenario.startingMinions)
-            MinionManager.instance.Spawn(tileManager.GetSpace(sq));
-    }
 
     void LogSetup()
     {
+        int pieces = scenario.ruleSheetSetup ? setup.Placements.Count : scenario.tiles.Count;
         GameLog.Action($"Scenario: {scenario.displayName} ({scenario.experience}). {scenario.fourWords}");
         GameLog.Action($"Board: {tileManager.Columns}x{tileManager.Rows} = {tileManager.Columns * tileManager.Rows} spaces, " +
-                       $"{scenario.tiles.Count} tiles, {tileManager.OpenSquares} open, {tileManager.AdjacencyEdges} links. " +
+                       $"{pieces} piece(s), {tileManager.OpenSquares} open, {tileManager.AdjacencyEdges} links. " +
                        $"Win: {scenario.VictoryText()}. Limit: {scenario.RoundLimitText()}.");
-        foreach (PlayerManager p in players)
-        {
-            CharacterStart s = scenario.StartFor(p.Role);
-            string hand = p.Inventory != null ? p.Inventory.HandText() : "-";
-            Debug.Log($"[Setup] {p.name} pad {s.padLabel} at ({s.square.x},{s.square.y}), " +
-                      $"HP {p.playerData.hitPoints}, pts {p.playerData.actionPoints}/{p.playerData.maxActionPoints}, hand: {hand}");
-        }
+        GameLog.Action($"Setup done. {players[0].name} takes the first turn.");
     }
 
     IEnumerator GameLoop()

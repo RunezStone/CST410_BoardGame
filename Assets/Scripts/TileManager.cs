@@ -43,7 +43,8 @@ public class TileManager : MonoBehaviour
     }
 
     // Builds the board for a scenario. Called once by GameManager at start-up.
-    public void InitializeBoard(ScenarioConfig scenario)
+    // Build 9: placeTiles = false lays out the empty board only (setup step 2.1); the pieces come in step 2.4.
+    public void InitializeBoard(ScenarioConfig scenario, bool placeTiles = true)
     {
         if (scenario != null && scenario.board != null) board = scenario.board;
         if (board == null) board = LoadDefaultBoard();
@@ -79,7 +80,7 @@ public class TileManager : MonoBehaviour
             }
         }
 
-        if (scenario != null)
+        if (scenario != null && placeTiles)
             foreach (TilePlacement t in scenario.tiles)
                 PlaceTile(t);
 
@@ -106,6 +107,22 @@ public class TileManager : MonoBehaviour
             return;
         }
         space.SetTerrain(t.type, board.ColorFor(t.type), MakeProp(space, t.type));
+    }
+
+    // Build 9 (setup step 2.4): pieces are placed one at a time while the board is being built, and the path rule is
+    // checked after each one. Both calls re-derive the adjacency, so StartZonesConnected() sees the board as it is now.
+    public void PlacePiece(TerrainType type, Vector2Int square)
+    {
+        PlaceTile(new TilePlacement { type = type, square = square });
+        BuildAdjacency();
+    }
+
+    public void RemovePiece(Vector2Int square)
+    {
+        Space space = GetSpace(square);
+        if (space == null) return;
+        space.SetTerrain(TerrainType.Open, board.InStartZone(square) ? board.startZoneColor : board.openColor, null);
+        BuildAdjacency();
     }
 
     // A simple piece standing on the square so the tile reads from the camera (no collider, so clicks hit the square).
