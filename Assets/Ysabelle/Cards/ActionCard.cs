@@ -83,6 +83,7 @@ public abstract class ActionCard : MonoBehaviour
             ?? Convergence.Rules.Rulings.NotDowned(who, p.playerData.IsDead)                                 // R-09
             ?? (costsAction ? Convergence.Rules.Rulings.HasAction(who, p.ActionsLeft, p.ActionsPerTurn) : null) // R-16
             ?? Convergence.Rules.Rulings.CanPay(who, DisplayName, p.playerData.actionPoints, Cost)            // R-17
+            ?? StealCard.WhyNotStolen(p, this)                                                              // R-28, Build 9
             ?? CardCondition(p);                                                                            // card text
     }
 

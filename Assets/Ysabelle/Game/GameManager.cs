@@ -205,7 +205,9 @@ public class GameManager : MonoBehaviour
                 gameUIManager.ChangePlayerTurnDisplay(player.gameObject.name);
 
                 // Waits here until this player presses End Turn (PlayerTurn shows/hides its own UI)
+                StealCard.StartOfTurn(player);    // Build 9, R-28: a stolen card is playable from the thief's next turn
                 yield return StartCoroutine(player.PlayerTurn());
+                StealCard.EndOfTurn(player);      // ... for stolenCardTurns turns, then it goes back
 
                 if (IsGameOver()) break;
 
