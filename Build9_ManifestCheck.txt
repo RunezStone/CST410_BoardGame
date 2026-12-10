@@ -1,0 +1,36 @@
+Build 9 manifest check - 2026-12-10 01:14
+Every row of the component manifest, the count in the box, the count found in the project, and what stands for it.
+
+Component                                           Box  Project  Stands for it in Unity
+Board (grid, two start zones)                         1        1  BoardDefinition Build5/Resources/Board/RepairedFoamBoard.asset, built by TileManager
+Rule sheet                                            1        1  RuleBook.cs (R-01..R-43), Rulesheet.cs, PlayerAid asset and HelpPanel prefab (Build 6); setup = SetupProcedure.cs
+Hero figures (Fighter, Monk, Wizard, Cleric)          4        4  Player_Fighter, Player_Monk, Player_Wizard, Player_Cleric in GamePlay.unity
+Villain figure                                        1        1  Player_Warlock in GamePlay.unity
+Minion figures                                        4        4  Minion.prefab, spawned by MinionManager; GameBox.minionFigures
+Character stat cards                                  5        5  BalanceConfig asset: fighter, monk, wizard, cleric, villain rows
+Fighter action cards                                  6        6  Card assets (Build6/Resources/Build6/Cards) + card prefabs in the GamePlay hands
+Monk action cards                                     7        7  Card assets (Build6/Resources/Build6/Cards) + card prefabs in the GamePlay hands
+Wizard action cards                                   7        7  Card assets (Build6/Resources/Build6/Cards) + card prefabs in the GamePlay hands
+Cleric action cards                                   8        8  Card assets (Build6/Resources/Build6/Cards) + card prefabs in the GamePlay hands
+Villain action cards (Summon is the Must Have)        7        7  Card assets (Build6/Resources/Build6/Cards) + card prefabs in the GamePlay hands
+Minion card (stats and Bite)                          1        1  BalanceConfig.minion + Minion 1 Bite Card asset
+Environment cards                                     8        8  GameBox.environmentDeck (drawn in setup step 2.4)
+Building/roof pieces                                  3        3  GameBox.pieces + TerrainType, drawn by TileManager
+Big rock pieces                                       2        2  GameBox.pieces + TerrainType, drawn by TileManager
+Tree pieces                                           3        3  GameBox.pieces + TerrainType, drawn by TileManager
+Bridge pieces                                         2        2  GameBox.pieces + TerrainType, drawn by TileManager
+River pieces                                          2        2  GameBox.pieces + TerrainType, drawn by TileManager
+d4                                                    2        2  GameBox.dice + BaseD4.prefab (DicePrefabs)
+d6                                                    7        7  GameBox.dice + BaseD6.prefab (DicePrefabs)
+d8                                                    2        2  GameBox.dice + BaseD8.prefab (DicePrefabs)
+d10                                                   4        4  GameBox.dice; rolled as a number by DiceService (no 3D model: out of scope)
+d12                                                   2        2  GameBox.dice + BaseD12.prefab (DicePrefabs)
+d20                                                   2        2  GameBox.dice + BaseD20.prefab (DicePrefabs)
+
+Cards in the box: 49 (action, stat, minion and environment cards). In the project: 49.
+
+Out of scope, with the reason (also in Docs/Build9/ComponentManifest.md):
+  d10 3D model: no card or rule in the game rolls a d10 yet, and the dice roller has no d10 mesh. DiceService rolls any die as a number.
+  GameBox problems: none
+
+EVERY MANIFEST ROW IS IN THE PROJECT
