@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc900b2ecd914a2bb25196512309ae50, type: 3}
   m_Name: Playtest P1 - Boxed-in Villain
   m_EditorClassIdentifier: 
-  displayName: Playtest P1: Boxed-in Villain
+  displayName: 'Playtest P1: Boxed-in Villain'
   description: 'Build 7 reproduction of stranger test confusions #1 and #2: the Fighter, Monk and Wizard stand on all three squares around the Villain in the corner. On the Villain turn every move is refused (R-14), but Shadow Veil, Force Blast and Eldritch Blast are still legal, as rulesheet section 7 now says.'
   experience: Playtest
   leadDial: Playtest reproduction

@@ -53,7 +53,8 @@ public class ScenarioSmokeRunner : MonoBehaviour
         QuitEditorWhenDone = false;
         // Build 7: the playtest reproductions (lead dial "Playtest reproduction") start mid-situation on purpose,
         // so they are not part of the Build 5 setup smoke run.
-        List<ScenarioConfig> all = ScenarioSession.All().FindAll(s => s.leadDial != "Playtest reproduction");
+        // Build 9: a rule-sheet-setup scenario rolls its pieces, so it has no fixed tiles to check; the Build 9 cold start check covers it.
+        List<ScenarioConfig> all = ScenarioSession.All().FindAll(s => s.leadDial != "Playtest reproduction" && !s.ruleSheetSetup);
         Line($"Build 5 smoke run - {System.DateTime.Now:yyyy-MM-dd HH:mm} - {all.Count} scenarios");
         Line("");
 

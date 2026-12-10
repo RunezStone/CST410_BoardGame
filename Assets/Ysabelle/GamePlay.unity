@@ -5381,6 +5381,7 @@ MonoBehaviour:
   - {fileID: 1294737140861446000, guid: 297f42880888d5e41844f82edacfdd65, type: 3}
   - {fileID: 7199473866362284502, guid: c4de5ccc3aec4fe42992d9405ca14b1b, type: 3}
   - {fileID: 3927313660564229601, guid: 6b1432661fd8aa74da7dbf96c33f7b1f, type: 3}
+  - {fileID: 5831363719039238936, guid: b9a1c3e5d7f24a6b8c0e1f2a3b4c5d64, type: 3}
   deck: []
 --- !u!4 &338695747
 Transform:
@@ -9116,7 +9117,7 @@ MonoBehaviour:
   - {fileID: 1674361897}
   - {fileID: 712819447}
   editorTestScenario: {fileID: 0}
-  wholeDeckInHand: 1
+  wholeDeckInHand: 0
   startDelay: 0.5
 --- !u!114 &513143089
 MonoBehaviour:
@@ -21231,6 +21232,7 @@ MonoBehaviour:
   - {fileID: 2625103260520607189, guid: c02979d2ebdab8d40b1777bdbef52345, type: 3}
   - {fileID: 41423959876204521, guid: 23dd3fd5c99064644b2666fd2e1c3a4a, type: 3}
   - {fileID: 6999879514920497248, guid: 3228734514211724aab964e7f55a7a6f, type: 3}
+  - {fileID: 8255350479701741201, guid: b9a1c3e5d7f24a6b8c0e1f2a3b4c5d62, type: 3}
   deck: []
 --- !u!4 &1064854478
 Transform:

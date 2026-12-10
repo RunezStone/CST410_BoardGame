@@ -28,6 +28,12 @@ public class ScenarioConfig : ScriptableObject
     [Tooltip("Figures at the table: four heroes plus the Villain.")]
     public int playerCount;
 
+    [Header("Setup (Build 9)")]
+    [Tooltip("On: the board and the figures are set up by the rule sheet's procedure (roll for pieces, draw environment " +
+             "cards, place figures in the start zones), and the tiles and start squares below are ignored. " +
+             "Off: this scenario's setup card fixes the pieces and the start squares, and those steps lay them out as listed.")]
+    public bool ruleSheetSetup;
+
     [Header("Board (map-shape dial)")]
     [Tooltip("The physical board this scenario is laid out on (the repaired foam board).")]
     public BoardDefinition board;
@@ -100,6 +106,7 @@ public class ScenarioConfig : ScriptableObject
         HashSet<Vector2Int> taken = new HashSet<Vector2Int>();
         foreach (CharacterStart s in starts)
         {
+            if (ruleSheetSetup) continue;   // Build 9: squares are chosen by setup step 3.2, not listed
             if (!board.InBounds(s.square)) problems.Add($"{s.role} starts off the board at {s.square}.");
             if (tileSquares.Contains(s.square) && TerrainRules.BlocksMovement(TileAt(s.square)))
                 problems.Add($"{s.role} starts on a blocked tile at {s.square}.");

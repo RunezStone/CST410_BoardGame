@@ -12,3 +12,12 @@ Team: Ysabelle Trinidad, Jorge Salazar, Gabriel Veltri, Jacob Napoles.
 - **Gabriel Veltri**: [this week: ...]
 
 Earlier builds: see the contribution note in each `BuildN_NOTES.md`.
+
+## Build 9: Everything in the box, cold start to the first turn
+
+[TEAM: one sentence each, naming branches, scripts or assets. Edit before submitting.]
+
+- **Ysabelle Trinidad**: branch `build-9-setup`: `Docs/Build9/ComponentManifest.md`, `SetupProcedure.cs` (the rule sheet's setup, one method per step) and the `GameManager` start-up that calls it, the `GameBox` asset, the Steal card and the Ribbit prefab, the Full Game scenario, the manifest and cold start checks, `Docs/Build9/ParityCheck.md`, `Build9_NOTES.md`, the merge to `main` and the `build-9` tag.
+- **Jacob Napoles**: [this week: ...]
+- **Jorge Salazar**: [this week: ...]
+- **Gabriel Veltri**: [this week: ...]

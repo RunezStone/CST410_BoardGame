@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc900b2ecd914a2bb25196512309ae50, type: 3}
   m_Name: Playtest P2 - Downed Fighter
   m_EditorClassIdentifier: 
-  displayName: Playtest P2: Downed Fighter
+  displayName: 'Playtest P2: Downed Fighter'
   description: 'Build 7 reproduction of stranger test confusion #4: the Fighter starts downed at [4,6] with the Cleric two squares away. Help from there is refused (R-29); one step closer it is legal. The Fighter rolls to stand at the start of its turn: d20 + Constitution, 10 or higher (R-36).'
   experience: Playtest
   leadDial: Playtest reproduction

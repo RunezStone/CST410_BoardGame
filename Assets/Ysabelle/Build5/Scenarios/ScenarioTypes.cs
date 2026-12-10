@@ -33,8 +33,10 @@ public static class TerrainRules
     public static bool BlocksMovement(TerrainType t) =>
         t == TerrainType.River || t == TerrainType.Rock || t == TerrainType.House || t == TerrainType.Bush;
 
+    // Build 9: the finished rule sheet (The Setup, step 2.5) says "Environment pieces block movement and block attacks
+    // that would pass through them", with no exception for trees. Before Build 9 a bush (the tree piece) let attacks through.
     public static bool BlocksAttacks(TerrainType t) =>
-        t == TerrainType.River || t == TerrainType.Rock || t == TerrainType.House;
+        t == TerrainType.River || t == TerrainType.Rock || t == TerrainType.House || t == TerrainType.Bush;
 }
 
 // Victory-condition dial (GDD 5.1). Standard: heroes win when the Villain reaches 0 HP.

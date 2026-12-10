@@ -81,7 +81,8 @@ public class ScenarioSelectMenu : MonoBehaviour
         sb.AppendLine(s.description);
         sb.AppendLine();
         sb.AppendLine($"<b>Players</b>  {s.playerCount} (four heroes and the Villain)");
-        sb.AppendLine($"<b>Board</b>  {s.tiles.Count} tiles, {s.OpenSquareCount()} of {(s.board != null ? s.board.SpaceCount : 0)} squares open");
+        if (s.ruleSheetSetup) sb.AppendLine("<b>Board</b>  empty; 1d6 environment pieces are drawn and placed at setup (rule sheet step 2)");
+        else sb.AppendLine($"<b>Board</b>  {s.tiles.Count} tiles, {s.OpenSquareCount()} of {(s.board != null ? s.board.SpaceCount : 0)} squares open");
         sb.AppendLine($"<b>Victory</b>  {s.VictoryText()}");
         sb.AppendLine($"<b>Time limit</b>  {s.RoundLimitText()}");
         sb.AppendLine($"<b>Minion figures</b>  {(s.minionFiguresAvailable > 0 ? s.minionFiguresAvailable.ToString() : "no figure limit")}");
@@ -89,7 +90,8 @@ public class ScenarioSelectMenu : MonoBehaviour
         sb.AppendLine();
         sb.AppendLine("<b>Starts</b>");
         foreach (CharacterStart c in s.starts)
-            sb.AppendLine($"  {c.role}: pad {c.padLabel} ({c.square.x},{c.square.y}), keeps {c.Keep(c.role == CharacterRole.Villain)} of {c.Draw(c.role == CharacterRole.Villain)}");
+            sb.AppendLine(s.ruleSheetSetup ? $"  {c.role}: any square in its start zone (rule sheet step 3), keeps {c.Keep(c.role == CharacterRole.Villain)} of {c.Draw(c.role == CharacterRole.Villain)}"
+                : $"  {c.role}: pad {c.padLabel} ({c.square.x},{c.square.y}), keeps {c.Keep(c.role == CharacterRole.Villain)} of {c.Draw(c.role == CharacterRole.Villain)}");
         return sb.ToString();
     }
 

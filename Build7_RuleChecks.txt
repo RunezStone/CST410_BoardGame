@@ -1,5 +1,4 @@
-Headless run (.NET 10.0.401, same source files as Assets/Ysabelle/Build4/Rules and Build7/Rules), 2026-12-01 15:25
-In Unity: Convergence > Build 7 > Run Rule Checks writes this same report.
+Unity 6000.6.0f1, 2026-12-10 01:23
 Build 7 rule checks: the rewritten Convergence rulesheet as code that refuses illegal moves
 43 rules on the list (25 legality, 6 setup, 12 resolution); 3 left out (end of file).
 Path 1 = not offered by LegalMoves.For. Path 2 = TurnStateMachine.Attempt refuses it and names the rule.
@@ -206,7 +205,7 @@ Path 1 = not offered by LegalMoves.For. Path 2 = TurnStateMachine.Attempt refuse
    "There can never be more minions on the board than Heroes who are not downed. Summon places only up to that limit."
    PASS  legal and offered: Villain Summon - Summon (Must Have) onto [4,11] [3,12] [5,12] [4,13] ... (4 AP)
    PASS  path 1, not offered: Villain Summon - Summon (Must Have) onto [5,11] (4 AP)
-   PASS  path 2, refused: REFUSED R-27 (Minion limit): 3 minions on the board and 3 Heroes not downed; there can never be more minions than that.
+   PASS  path 2, refused: REFUSED R-27 (Minion limit): 3 minions on the board and 3 Heroes not downed; the limit is 3.
    PASS  after Summon: 4 minions, 4 Heroes standing (never more)
 
 == R-28 Steal (Legality, rulesheet section 5 (Steal))
