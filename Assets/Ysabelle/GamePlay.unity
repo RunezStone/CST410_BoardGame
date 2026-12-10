@@ -9117,7 +9117,7 @@ MonoBehaviour:
   - {fileID: 1674361897}
   - {fileID: 712819447}
   editorTestScenario: {fileID: 0}
-  wholeDeckInHand: 1
+  wholeDeckInHand: 0
   startDelay: 0.5
 --- !u!114 &513143089
 MonoBehaviour:
