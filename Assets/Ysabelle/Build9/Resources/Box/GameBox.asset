@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2d604c1bb3f45b7bf350c1c415c44ef, type: 3}
+  m_Name: GameBox
+  m_EditorClassIdentifier: Assembly-CSharp::GameBox
+  pieces:
+  - tableName: Building/roof
+    terrain: 4
+    count: 3
+    squares: 1
+  - tableName: Big rock
+    terrain: 3
+    count: 2
+    squares: 1
+  - tableName: Tree
+    terrain: 5
+    count: 3
+    squares: 1
+  - tableName: Bridge
+    terrain: 2
+    count: 2
+    squares: 1
+  - tableName: River
+    terrain: 1
+    count: 2
+    squares: 5
+  environmentDeck:
+  - cardName: Building
+    piece: 4
+    text: Place 1 building/roof piece on any empty square.
+  - cardName: Building
+    piece: 4
+    text: Place 1 building/roof piece on any empty square.
+  - cardName: Big Rock
+    piece: 3
+    text: Place 1 big rock on any empty square.
+  - cardName: Big Rock
+    piece: 3
+    text: Place 1 big rock on any empty square.
+  - cardName: Tree
+    piece: 5
+    text: Place 1 tree on any empty square.
+  - cardName: Tree
+    piece: 5
+    text: Place 1 tree on any empty square.
+  - cardName: River
+    piece: 1
+    text: Place 1 river across empty squares. The next player places a bridge on it.
+  - cardName: River
+    piece: 1
+    text: Place 1 river across empty squares. The next player places a bridge on it.
+  dice:
+  - sides: 4
+    count: 2
+    prefab: {fileID: 2843668063302700347, guid: 43c38a45b379d5843b2626d5b972a4a3, type: 3}
+  - sides: 6
+    count: 7
+    prefab: {fileID: 8694191806100219905, guid: 72978f4946971a24eb422c097529d947, type: 3}
+  - sides: 8
+    count: 2
+    prefab: {fileID: 5903515618571899963, guid: b441d948d0991384f806932c91bad734, type: 3}
+  - sides: 10
+    count: 4
+    prefab: {fileID: 0}
+  - sides: 12
+    count: 2
+    prefab: {fileID: 4726650187298162596, guid: a1e22624f0ec8c6499dbc6811c73649b, type: 3}
+  - sides: 20
+    count: 2
+    prefab: {fileID: 6452509542026964673, guid: 8f80d50e77182674ba7ad79866f27564, type: 3}
+  minionFigures: 4
+  seatsClockwise:
+  - 5
+  - 1
+  - 2
+  - 4
+  - 3
