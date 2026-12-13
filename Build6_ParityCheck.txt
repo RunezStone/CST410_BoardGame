@@ -1,5 +1,5 @@
 Build 6 parity check: digital card and help panel against the table artifacts (GDD v6.0 Part 6)
-Unity 6000.6.0f1, 2026-12-13 00:05
+Unity 6000.6.0f1, 2026-12-13 00:17
 
 1. Card layout grid (template 63 x 88 mm, 10 px per mm)
 PASS  one card prefab exists: Assets/Ysabelle/Build6/Resources/Build6/CardView.prefab
