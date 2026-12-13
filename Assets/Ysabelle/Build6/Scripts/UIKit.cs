@@ -47,7 +47,7 @@ public static class UIKit
                                        bool bold = false, bool wrap = true)
     {
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-        if (t.font == null) t.font = TMP_Settings.defaultFontAsset;
+        t.font = Palette.Current.regular;   // Sprint 3: the one font family; bold is its second weight
         t.text = text;
         t.fontSize = size;
         t.color = color;
@@ -64,14 +64,12 @@ public static class UIKit
                                 float fontSize, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rt = Rect(parent, name, x, y, w, h);
-        Image bg = Image(rt, new Color32(0x22, 0x22, 0x22, 0xFF), raycast: true);
+        Image bg = Image(rt, Palette.Dominant, raycast: true);
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = bg;
-        var colors = b.colors;
-        colors.highlightedColor = new Color(0.8f, 0.8f, 0.8f);
-        colors.pressedColor = new Color(0.6f, 0.6f, 0.6f);
-        b.colors = colors;
-        Text(Fill(rt, "Label"), label, fontSize, Color.white, TextAlignmentOptions.Center, bold: true, wrap: false);
+        b.transition = Selectable.Transition.None;        // a tint would be a sixth colour
+        rt.gameObject.AddComponent<PressFeedback>();      // presses answer by size instead
+        Text(Fill(rt, "Label"), label, fontSize, Palette.Paper, TextAlignmentOptions.Center, bold: true, wrap: false);
         if (onClick != null) b.onClick.AddListener(onClick);
         return b;
     }
@@ -85,6 +83,7 @@ public static class UIKit
         if (canvas == null) canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = sortingOrder;
+        canvas.vertexColorAlwaysGammaSpace = true;   // otherwise dark colours are rounded and ink is drawn as #160D16
         var scaler = go.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

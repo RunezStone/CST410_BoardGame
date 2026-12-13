@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08df41ec8c500b04a927867c8bc00880, type: 3}
+  m_Name: Palette
+  m_EditorClassIdentifier: Assembly-CSharp::Palette
+  paper:
+    color: {r: 0.8862745, g: 0.8862745, b: 0.8784314, a: 1}
+    job: 'ground: the board, cards and panels'
+    sampledFrom: the blank card stock on the table
+    photo: {fileID: 2800000, guid: 222fc5c7396e3d44f88ad0456346b4e9, type: 3}
+  ink:
+    color: {r: 0.07058824, g: 0.0627451, b: 0.07450981, a: 1}
+    job: text, outlines, board lines, icons and dice
+    sampledFrom: the black dice case
+    photo: {fileID: 2800000, guid: dd1f796ac9474544f91792a1237f60b7, type: 3}
+  dominant:
+    color: {r: 0.18039216, g: 0.38431373, b: 0.40392157, a: 1}
+    job: the heroes, the main button, the river
+    sampledFrom: the teal robe on the Wizard figure
+    photo: {fileID: 2800000, guid: fdab5b69c74adfb4481315d6bbd67b32, type: 3}
+  secondary:
+    color: {r: 0.83137256, g: 0.52156866, b: 0.43137255, a: 1}
+    job: the Villain's side, houses and bridges
+    sampledFrom: the orange house tile for the board
+    photo: {fileID: 2800000, guid: ba4d1e6242c6a3b4f893dcf16507ecd1, type: 3}
+  accent:
+    color: {r: 0.7019608, g: 0.41568628, b: 0.64705884, a: 1}
+    job: 'what needs you now: targets, refusals, points and HP changing'
+    sampledFrom: the magenta hat on the Cleric figure
+    photo: {fileID: 2800000, guid: d3e683949fff2cf46b2e46eb72e35b3a, type: 3}
+  regular: {fileID: 11400000, guid: 3d854fcdba87320428b6a742808bd412, type: 2}
+  semiBold: {fileID: 11400000, guid: cbd90b213fecba347ad30bdcb6d4de0b, type: 2}
+  titleSize: 44
+  bodySize: 26
+  smallSize: 20
+  logo: {fileID: 21300000, guid: 386a9a46646000449b9701674d8b3c24, type: 3}

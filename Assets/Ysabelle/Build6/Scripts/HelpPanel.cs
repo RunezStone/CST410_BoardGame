@@ -20,9 +20,10 @@ public class HelpPanel : MonoBehaviour
     const float PanelLift = 34;   // keeps the bottom edge clear of the Help button
     public const float AidW = PanelW, AidH = PanelH - HeaderH;
 
-    static readonly Color Paper = new Color32(0xFE, 0xFC, 0xF7, 0xFF);
-    static readonly Color Ink = new Color32(0x11, 0x11, 0x11, 0xFF);
-    static readonly Color Grey = new Color32(0x55, 0x55, 0x55, 0xFF);
+    static Color Paper => Palette.Paper;
+    static Color Ink => Palette.Ink;
+    static float BodySize => Palette.Current.bodySize;
+    static float SmallSize => Palette.Current.smallSize;
 
     Canvas canvas;
     RectTransform panel;
@@ -85,12 +86,12 @@ public class HelpPanel : MonoBehaviour
         canvas = UIKit.OverlayCanvas(gameObject, 500);
 
         // The button that opens and closes the panel: bottom-left, clear of End Turn / Use Deck (bottom-right).
-        Button helpButton = UIKit.Button(transform, "Help Button", "Help  (H)", 0, 0, 200, 60, 26, Toggle);
+        Button helpButton = UIKit.Button(transform, "Help Button", "Help  (H)", 0, 0, 200, 60, BodySize, Toggle);
         helpButton.GetComponent<RectTransform>().SetAnchorBottomLeft(24, 24);
 
-        // Dim the board behind the panel; clicking outside the aid closes it.
+        // A sheet of paper over the screen behind the panel; clicking outside the aid closes it.
         panel = UIKit.Fill(transform, "Help Panel");
-        var dim = UIKit.Image(panel, new Color(0, 0, 0, 0.55f), raycast: true);
+        var dim = UIKit.Image(panel, Paper, raycast: true);
         dim.gameObject.AddComponent<Button>().onClick.AddListener(Close);
 
         RectTransform frame = UIKit.Rect(panel, "Aid Frame", 0, 0, PanelW, PanelH);
@@ -102,12 +103,13 @@ public class HelpPanel : MonoBehaviour
 
         // Header: not part of the aid, just the panel's own controls.
         RectTransform header = UIKit.Rect(inner, "Header", 0, 0, PanelW - 6, HeaderH);
-        UIKit.Image(header, new Color32(0xEE, 0xEA, 0xE0, 0xFF));
-        sideLabel = UIKit.Text(UIKit.Rect(header, "Side Label", 24, 0, 700, HeaderH), "", 22, Grey,
+        UIKit.Image(header, Paper);
+        Rule(header, 0, HeaderH - 3, PanelW - 6);
+        sideLabel = UIKit.Text(UIKit.Rect(header, "Side Label", 24, 0, 700, HeaderH), "", BodySize, Ink,
                                TextAlignmentOptions.MidlineLeft, bold: true, wrap: false);
-        Button flip = UIKit.Button(header, "Flip Button", "", PanelW - 6 - 24 - 180 - 16 - 220, 8, 220, 48, 22, Flip);
+        Button flip = UIKit.Button(header, "Flip Button", "", PanelW - 6 - 24 - 180 - 16 - 220, 6, 220, 48, BodySize, Flip);
         flipLabel = flip.GetComponentInChildren<TMP_Text>();
-        UIKit.Button(header, "Close Button", "Close  (H)", PanelW - 6 - 24 - 180, 8, 180, 48, 22, Close);
+        UIKit.Button(header, "Close Button", "Close  (H)", PanelW - 6 - 24 - 180, 6, 180, 48, BodySize, Close);
 
         side1 = UIKit.Rect(inner, "Side 1", 0, HeaderH, AidW - 6, AidH - 6);
         side2 = UIKit.Rect(inner, "Side 2", 0, HeaderH, AidW - 6, AidH - 6);
@@ -121,7 +123,7 @@ public class HelpPanel : MonoBehaviour
     void BuildSide1(RectTransform root)
     {
         float W = root.sizeDelta.x;
-        const float body = 24, head = 27;
+        float body = BodySize, head = BodySize, small = SmallSize;
         IconSet icons = IconSet.Main;
 
         Line(root, "Win", aid.winLine, 30, 22, W - 60, 46, head, TextAlignmentOptions.Center, bold: true);
@@ -144,39 +146,39 @@ public class HelpPanel : MonoBehaviour
             Line(root, $"Cost {i + 1} Action", c.action, 1160, y, 380, 40, body);
             Line(root, $"Cost {i + 1} Value", c.cost, 1500, y, 150, 40, body, TextAlignmentOptions.TopRight, bold: true);
         }
-        Line(root, "Cost Note", aid.costNote, 1300, y + 2, 350, 30, 19, TextAlignmentOptions.TopRight, color: Grey);
+        Line(root, "Cost Note", aid.costNote, 1300, y + 2, 350, 30, small, TextAlignmentOptions.TopRight);
         Rule(root, 30, 446, W - 60);
 
         // Setup and first player
         y = 466;
-        foreach (string s in aid.setupLines) { Line(root, "Setup", s, 42, y, W - 84, 38, body); y += 46; }
-        Line(root, "First Player", aid.firstPlayer, 42, y + 8, W - 84, 38, body, bold: true);
+        foreach (string s in aid.setupLines) { Line(root, "Setup", s, 42, y, W - 84, 38, small); y += 46; }
+        Line(root, "First Player", aid.firstPlayer, 42, y + 8, W - 84, 38, small, bold: true);
         Rule(root, 30, 624, W - 60);
 
         // Icon legend along the bottom edge: two rows of nine, as on the aid.
-        Line(root, "Legend Heading", aid.legendHeading, 42, 640, 400, 36, 25, bold: true);
+        Line(root, "Legend Heading", aid.legendHeading, 42, 640, 400, 40, head, bold: true);
         for (int i = 0; i < aid.legend.Count; i++)
         {
             int row = i / 9, col = i % 9;
-            float x = 40 + col * 181, iy = 694 + row * 96;
-            Icon(root, icons, aid.legend[i], x, iy, 46);
-            Line(root, "Legend " + aid.legend[i], IconNames.Label(aid.legend[i]), x + 54, iy + 9, 128, 30, 19);
+            float x = 24 + col * 184, iy = 694 + row * 96;
+            Icon(root, icons, aid.legend[i], x, iy, 40);
+            Line(root, "Legend " + aid.legend[i], IconNames.Label(aid.legend[i]), x + 46, iy + 6, 142, 30, small);
         }
     }
 
     void BuildSide2(RectTransform root)
     {
         float W = root.sizeDelta.x;
-        Line(root, "Side 2 Heading", aid.side2Heading, 30, 22, W - 60, 46, 28, TextAlignmentOptions.Center, bold: true);
+        Line(root, "Side 2 Heading", aid.side2Heading, 30, 22, W - 60, 46, BodySize, TextAlignmentOptions.Center, bold: true);
         Rule(root, 30, 82, W - 60);
         float y = 112;
         for (int i = 0; i < aid.rules.Count; i++, y += 62)
         {
             PlayerAid.RuleRow r = aid.rules[i];
-            if (!string.IsNullOrEmpty(r.label)) Line(root, "Rule " + r.label, r.label, 54, y, 200, 40, 25, bold: true);
-            Line(root, $"Rule {i + 1} Text", r.text, 255, y + 1, W - 255 - 40, 40, 23);
+            if (!string.IsNullOrEmpty(r.label)) Line(root, "Rule " + r.label, r.label, 54, y, 200, 40, BodySize, bold: true);
+            Line(root, $"Rule {i + 1} Text", r.text, 255, y + 5, W - 255 - 40, 40, SmallSize);
         }
-        Line(root, "Side 2 Footer", aid.side2Footer, 30, y + 14, W - 60, 40, 25, TextAlignmentOptions.Center, bold: true);
+        Line(root, "Side 2 Footer", aid.side2Footer, 30, y + 14, W - 60, 40, BodySize, TextAlignmentOptions.Center, bold: true);
     }
 
     static TMP_Text Line(RectTransform parent, string name, string text, float x, float y, float w, float h, float size,
@@ -192,7 +194,7 @@ public class HelpPanel : MonoBehaviour
 
     static void Icon(RectTransform parent, IconSet icons, IconId id, float x, float y, float size)
     {
-        Image img = UIKit.Image(UIKit.Rect(parent, IconNames.SpriteName(id), x, y, size, size), Color.white);
+        Image img = UIKit.Image(UIKit.Rect(parent, IconNames.SpriteName(id), x, y, size, size), Ink);
         if (icons != null) img.sprite = icons.Get(id);
         img.preserveAspect = true;
     }

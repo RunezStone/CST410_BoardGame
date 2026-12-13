@@ -59,6 +59,7 @@ public class GameManager : MonoBehaviour
     {
         // Hide every player's UI so nothing is clickable while loading
         foreach (var player in players) player.HidePlayerUI();
+        GameHud.Ensure(this);   // Sprint 3: the screen the players see
 
         // Which scenario? (chosen on the select screen, or the editor test one)
         scenario = ScenarioSession.Selected != null ? ScenarioSession.Selected
@@ -195,7 +196,7 @@ public class GameManager : MonoBehaviour
                    : AllHeroesDown() ? "all four heroes are down"
                    : timeUp ? $"round {scenario.roundLimit} ended with the Villain standing" : "";
         GameLog.Action($"Game over: {ResultText} ({why})");
-        if (gameUIManager != null) gameUIManager.ShowGameOver(ResultText);
+        if (gameUIManager != null) gameUIManager.ShowGameOver(ResultText, why);
     }
 
     // GDD 4.4: if you were the last player in the round, every player regains points and draws.
@@ -227,6 +228,7 @@ public class GameManager : MonoBehaviour
     // Hook a shared End Turn button's OnClick to this
     public void OnEndTurnPressed()
     {
+        if (GameHud.Instance != null && GameHud.Instance.Busy) return;   // backlog T-03: the turn waits for the dice
         if (currentPlayer != null)
             currentPlayer.EndTurn();
     }

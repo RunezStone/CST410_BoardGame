@@ -17,9 +17,6 @@ public class CardGallery : MonoBehaviour
 
     public const string CardsResourcePath = "Build6/Cards";
 
-    static readonly Color Background = new Color32(0x2A, 0x2E, 0x35, 0xFF);
-    static readonly Color FaceNumber = new Color32(0xE0, 0x2B, 0x2B, 0xFF);
-
     readonly List<CardView> views = new List<CardView>();
     RectTransform zoomLayer;
     CardView zoomed;
@@ -47,11 +44,11 @@ public class CardGallery : MonoBehaviour
 
         Canvas canvas = UIKit.OverlayCanvas(gameObject, 0);
         RectTransform root = (RectTransform)canvas.transform;
-        UIKit.Image(UIKit.Fill(root, "Background"), Background);
+        UIKit.Image(UIKit.Fill(root, "Background"), Palette.Paper);
 
         UIKit.Text(UIKit.Rect(root, "Title", 40, 18, 1840, 44),
                    "The eight card faces  ·  one CardView prefab, filled from eight Card assets  ·  click a card for full size",
-                   24, new Color(0.85f, 0.87f, 0.9f), TextAlignmentOptions.Center, wrap: false);
+                   Palette.Current.bodySize, Palette.Ink, TextAlignmentOptions.Center, wrap: false);
 
         List<CardData> list = Ordered();
         float w = 630 * cardScale, h = 880 * cardScale;
@@ -66,7 +63,7 @@ public class CardGallery : MonoBehaviour
             float x = left + col * (w + gapX), y = top + row * (h + numberH + gapY);
 
             UIKit.Text(UIKit.Rect(root, $"Face {list[i].faceNumber}", x, y, 60, numberH),
-                       list[i].faceNumber.ToString(), 28, FaceNumber, TextAlignmentOptions.BottomLeft, bold: true);
+                       list[i].faceNumber.ToString(), Palette.Current.bodySize, Palette.Ink, TextAlignmentOptions.BottomLeft, bold: true);
 
             RectTransform slot = UIKit.Rect(root, $"Slot {list[i].faceNumber}", x, y + numberH, w, h);
             CardView view = Instantiate(cardPrefab, slot);
@@ -81,7 +78,7 @@ public class CardGallery : MonoBehaviour
         }
 
         zoomLayer = UIKit.Fill(root, "Zoom Layer");
-        UIKit.Image(zoomLayer, new Color(0, 0, 0, 0.7f), raycast: true);
+        UIKit.Image(zoomLayer, Palette.Paper, raycast: true);
         AddClick(zoomLayer.gameObject, Unzoom);
         zoomLayer.gameObject.SetActive(false);
 

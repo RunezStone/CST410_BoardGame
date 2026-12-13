@@ -1,4 +1,4 @@
-Build 9 cold start check - 2026-12-10 01:21
+Build 9 cold start check - 2026-12-13 00:10
 Path for every run: Start Screen -> Scenario Select -> pick the scenario -> Play -> first turn. No scene editing.
 
 == Full Game (Rule Sheet Setup), seed 410 ==

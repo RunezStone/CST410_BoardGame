@@ -122,16 +122,14 @@ public class CardData : ScriptableObject
         : $"{character.ToString().ToUpperInvariant()}  ·  {cardNumber}/{deckSize}";
 
     // The border colour of each character, taken from the printed character cards (GDD §6.2 accessibility table).
-    public static Color BorderColor(CardCharacter c) => c switch
+    // Sprint 3: two sides, two colours. The character is named in the footer and on the art panel.
+    public static PaletteRole Side(CardCharacter c) => c switch
     {
-        CardCharacter.Fighter => new Color32(0xF4, 0x7C, 0x20, 0xFF),  // orange
-        CardCharacter.Monk => new Color32(0x7F, 0xE3, 0xE3, 0xFF),     // cyan
-        CardCharacter.Wizard => new Color32(0x00, 0x47, 0xAB, 0xFF),   // blue
-        CardCharacter.Cleric => new Color32(0xD8, 0x9B, 0xE6, 0xFF),   // lilac
-        CardCharacter.Villain => new Color32(0xA5, 0x00, 0x30, 0xFF),  // crimson
-        CardCharacter.Minion => new Color32(0x5E, 0x10, 0x26, 0xFF),   // dark crimson: the Villain's side, not the Villain
-        _ => new Color32(0x9C, 0xA3, 0xAE, 0xFF),                      // template grey
+        CardCharacter.Villain or CardCharacter.Minion => PaletteRole.Secondary,
+        CardCharacter.Template => PaletteRole.Ink,
+        _ => PaletteRole.Dominant,
     };
+    public static Color BorderColor(CardCharacter c) => Palette.Current[Side(c)].color;
 
     public List<string> Validate()
     {

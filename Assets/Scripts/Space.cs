@@ -19,7 +19,6 @@ public class Space : MonoBehaviour
 
     private bool isBlocked = false;
     private GameObject currentCharacter = null;
-    private Color baseColor = Color.white;
     private GameObject terrainProp;
 
     public TerrainType Terrain => terrain;
@@ -32,8 +31,10 @@ public class Space : MonoBehaviour
 
     public void PlaceObject(GameObject character)
     {
+        Vector3 from = character.transform.position;
         character.transform.position = objectPlacement.position;
         currentCharacter = character;
+        GameHud.FigureMoved(character, from);   // Sprint 3: shows it getting there
     }
 
     public void RemoveObject()
@@ -60,14 +61,16 @@ public class Space : MonoBehaviour
 
     // ---------------- Build 5: terrain and colour ----------------
 
-    public void SetTerrain(TerrainType type, Color color, GameObject prop)
+    public void SetTerrain(TerrainType type, GameObject prop)
     {
         terrain = type;
         spaceKind = type.ToString();
         displayName = $"{type} ({id[0]},{id[1]})";
         if (terrainProp != null) Destroy(terrainProp);
         terrainProp = prop;
-        SetBaseColor(color);
+        ClearMark();
+        var tile = GetComponent<Renderer>();
+        if (tile != null) tile.sharedMaterial = Palette.Flat(BoardLook.Tile(type));   // Sprint 3: colours come from Palette.asset
     }
 
     void OnDestroy()
@@ -75,22 +78,23 @@ public class Space : MonoBehaviour
         if (terrainProp != null) Destroy(terrainProp);
     }
 
-    public void SetBaseColor(Color color)
+    // ---------------- Sprint 3: marks ----------------
+    // A legal move is a dominant dot; a legal target is the whole square in the accent colour.
+
+    private GameObject mark;
+
+    public void MarkMove() => Mark("Legal Move", PrimitiveType.Cylinder, PaletteRole.Dominant, 0.3f);   // not balance: size of a drawn dot
+    public void MarkTarget() => Mark("Legal Target", PrimitiveType.Cube, PaletteRole.Accent, 1f);
+
+    void Mark(string what, PrimitiveType shape, PaletteRole role, float size)
     {
-        baseColor = color;
-        ClearHighlight();
+        ClearMark();
+        mark = BoardLook.Patch(transform, what, shape, role, size, 0.01f);   // not balance: height above the square
     }
 
-    // Puts the square back to its own colour after a move/target highlight.
-    public void ClearHighlight()
+    public void ClearMark()
     {
-        Renderer r = GetComponent<Renderer>();
-        if (r != null) r.material.color = baseColor;
-    }
-
-    public void Highlight(Color color)
-    {
-        Renderer r = GetComponent<Renderer>();
-        if (r != null) r.material.color = color;
+        if (mark != null) Destroy(mark);
+        mark = null;
     }
 }

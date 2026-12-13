@@ -31,6 +31,7 @@ public class GameUIManager : MonoBehaviour
     public void DisplayActions(string displayString)
     {
         AddMessage(displayString);
+        if (GameHud.Instance != null) GameHud.Instance.Log(displayString);
     }
 
     void AddMessage(string text)
@@ -74,6 +75,7 @@ public class GameUIManager : MonoBehaviour
         else { playerTurnDisplay.text = $"{name}'s Turn"; }   // minions ("Minion 1"), etc.
 
         if (!string.IsNullOrEmpty(roundLine)) playerTurnDisplay.text += "\n" + roundLine;
+        if (GameHud.Instance != null) GameHud.Instance.TurnPasses(roundLine);
     }
 
     // ---------------- Build 5: scenario, round marker, result ----------------
@@ -92,8 +94,9 @@ public class GameUIManager : MonoBehaviour
         roundLine = $"{scenarioName} - Round {round}" + (roundLimit > 0 ? $" / {roundLimit}" : "");
     }
 
-    public void ShowGameOver(string result)
+    public void ShowGameOver(string result, string why = "")
     {
+        if (GameHud.Instance != null) GameHud.Instance.GameWon(result, why);
         if (playerTurnDisplay != null) playerTurnDisplay.text = $"{result}\n{scenarioName}";
     }
 }

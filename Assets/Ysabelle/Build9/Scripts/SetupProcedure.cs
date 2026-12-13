@@ -64,7 +64,6 @@ public class SetupProcedure : MonoBehaviour
     List<PlayerManager> seats = new List<PlayerManager>();   // the players in the game, clockwise
     List<GameBox.EnvironmentCard> environmentDeck;
     Dictionary<TerrainType, int> piecesLeft;
-    bool showPanel = true;
 
     bool ByRuleSheet => scenario.ruleSheetSetup;
     bool IsPlaytestReproduction => scenario.leadDial == "Playtest reproduction";
@@ -136,7 +135,6 @@ public class SetupProcedure : MonoBehaviour
     void Step0_OpenTheBoxAndSeatThePlayers()
     {
         if (gm.gameUIManager != null) gm.gameUIManager.SetScenario(scenario);
-        HelpDownedAllyButton.Ensure(gm);
         StealCard.ClearAll();
 
         foreach (PlayerManager player in new List<PlayerManager>(gm.players))
@@ -565,21 +563,4 @@ public class SetupProcedure : MonoBehaviour
 
     // ================================================================== on-screen step list (for the video)
 
-    void OnGUI()
-    {
-        if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F2) showPanel = !showPanel;
-        if (!showPanel)
-        {
-            if (GUI.Button(new Rect(10, 10, 130, 24), "Setup steps (F2)")) showPanel = true;
-            return;
-        }
-
-        float w = 470, h = 26 + 19 * (StepsDone.Count + (Done ? 1 : 2));
-        GUI.Box(new Rect(10, 10, w, h), Done ? "Setup complete (F2 hides this)" : "Setting up: the rule sheet's steps");
-        float y = 32;
-        foreach (string s in StepsDone) { GUI.Label(new Rect(20, y, w - 20, 20), "✓ " + s); y += 19; }
-        if (!Done && CurrentStep != "") { GUI.Label(new Rect(20, y, w - 20, 20), "▶ " + CurrentStep); y += 19; }
-        if (Done) GUI.Label(new Rect(20, y, w - 20, 20), $"First player: {FirstPlayer?.name}");
-        if (GUI.Button(new Rect(w - 60, 12, 54, 18), "Hide")) showPanel = false;
-    }
 }

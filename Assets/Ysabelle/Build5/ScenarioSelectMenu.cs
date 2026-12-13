@@ -16,20 +16,13 @@ public class ScenarioSelectMenu : MonoBehaviour
     [Tooltip("Scene the Back button returns to. Empty = no Back button.")]
     [SerializeField] string backSceneName = "Start Screen";
 
-    [Header("Colours")]
-    [SerializeField] Color background = new Color(0.10f, 0.12f, 0.16f);
-    [SerializeField] Color panel = new Color(0.16f, 0.19f, 0.25f);
-    [SerializeField] Color button = new Color(0.24f, 0.29f, 0.38f);
-    [SerializeField] Color selected = new Color(0.86f, 0.62f, 0.20f);
-    [SerializeField] Color text = new Color(0.95f, 0.95f, 0.95f);
-
-    readonly List<Image> listButtons = new List<Image>();
+    // Sprint 3: every colour and text size comes from Palette.asset, through HudKit.
+    readonly List<Button> listButtons = new List<Button>();
     List<ScenarioConfig> scenarios;
     ScenarioConfig current;
 
     TextMeshProUGUI titleText, detailText;
     RectTransform mapRoot;
-    Button playButton;
 
     void Start()
     {
@@ -46,12 +39,15 @@ public class ScenarioSelectMenu : MonoBehaviour
     {
         current = scenario;
         for (int i = 0; i < scenarios.Count; i++)
-            listButtons[i].color = scenarios[i] == scenario ? selected : button;
+        {
+            PaletteRole fill = scenarios[i] == scenario ? PaletteRole.Dominant : PaletteRole.Paper;
+            listButtons[i].transform.Find("Fill").GetComponent<Image>().color = Palette.Current[fill].color;
+            listButtons[i].GetComponentInChildren<TMP_Text>().color = Palette.TextOn(fill);
+        }
 
         titleText.text = scenario.displayName;
         detailText.text = Describe(scenario);
         DrawMap(scenario);
-        playButton.interactable = true;
     }
 
     public void Play()
@@ -97,6 +93,8 @@ public class ScenarioSelectMenu : MonoBehaviour
 
     // ---------------- Layout (all in code) ----------------
 
+    const float MapCell = 48;
+
     void BuildUI()
     {
         if (FindAnyObjectByType<EventSystem>() == null)
@@ -105,121 +103,62 @@ public class ScenarioSelectMenu : MonoBehaviour
             es.transform.SetParent(transform, false);
         }
 
-        GameObject canvasGo = new GameObject("Scenario Select Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        var canvasGo = new GameObject("Scenario Select Canvas", typeof(RectTransform));
         canvasGo.transform.SetParent(transform, false);
-        Canvas canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-        RectTransform root = (RectTransform)canvasGo.transform;
-
-        Panel(root, "Background", background, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-
-        Label(root, "Heading", "Choose a Scenario", 56, FontStyles.Bold, TextAlignmentOptions.Left,
-              new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -110), new Vector2(-60, -30));
+        UIKit.OverlayCanvas(canvasGo, 0);
+        Transform root = canvasGo.transform;
+        UIKit.Image(UIKit.Fill(root, "Background"), Palette.Paper);
+        HudKit.Text(root, "Heading", "Choose a scenario", 60, 36, 900, 70, HudKit.Title, bold: true);
 
         // Left: one button per scenario, in teaching order
-        RectTransform list = Panel(root, "List", panel, new Vector2(0, 0), new Vector2(0.3f, 1),
-                                   new Vector2(60, 140), new Vector2(-20, -130));
         for (int i = 0; i < scenarios.Count; i++)
         {
             ScenarioConfig s = scenarios[i];
-            float top = -20 - i * 110;
-            Button b = MakeButton(list, $"{s.teachingOrder}. {s.displayName}\n<size=22>{s.experience} - {s.RoundLimitText()}</size>", 30,
-                                  new Vector2(0, 1), new Vector2(1, 1), new Vector2(20, top - 95), new Vector2(-20, top));
-            b.onClick.AddListener(() => Select(s));
-            listButtons.Add(b.GetComponent<Image>());
+            Button b = HudKit.Button(root, $"{s.teachingOrder}. {s.displayName}\n<size={HudKit.Small}>{s.experience} - {s.RoundLimitText()}</size>",
+                                     null, 60, 130 + i * 101, 520, 93, PaletteRole.Paper, () => Select(s));
+            b.name = s.displayName;
+            listButtons.Add(b);
         }
 
         // Right: details and a small map of the setup
-        RectTransform details = Panel(root, "Details", panel, new Vector2(0.3f, 0), new Vector2(1, 1),
-                                      new Vector2(20, 140), new Vector2(-60, -130));
-        titleText = Label(details, "Title", "", 44, FontStyles.Bold, TextAlignmentOptions.TopLeft,
-                          new Vector2(0, 1), new Vector2(0.62f, 1), new Vector2(30, -90), new Vector2(0, -20));
-        detailText = Label(details, "Text", "", 26, FontStyles.Normal, TextAlignmentOptions.TopLeft,
-                           new Vector2(0, 0), new Vector2(0.62f, 1), new Vector2(30, 20), new Vector2(0, -100));
+        RectTransform details = HudKit.Box(root, "Details", 610, 130, 1250, 800, PaletteRole.Paper);
+        titleText = HudKit.Text(details, "Title", "", 30, 16, 660, 60, HudKit.Title, bold: true);
+        detailText = HudKit.Text(details, "Text", "", 30, 90, 660, 690, HudKit.Small, align: TextAlignmentOptions.TopLeft, wrap: true);
+        mapRoot = UIKit.Rect(details, "Map", 722, 36, 500, 740);
 
-        mapRoot = new GameObject("Map", typeof(RectTransform)).GetComponent<RectTransform>();
-        mapRoot.SetParent(details, false);
-        mapRoot.anchorMin = new Vector2(0.64f, 0.05f);
-        mapRoot.anchorMax = new Vector2(0.98f, 0.95f);
-        mapRoot.offsetMin = mapRoot.offsetMax = Vector2.zero;
-
-        // Bottom buttons
-        playButton = MakeButton(root, "Play", 40, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-380, 30), new Vector2(-60, 115));
-        playButton.onClick.AddListener(Play);
-        playButton.GetComponent<Image>().color = selected;
-        playButton.interactable = false;
-
-        if (!string.IsNullOrEmpty(backSceneName))
-        {
-            Button back = MakeButton(root, "Back", 36, new Vector2(0, 0), new Vector2(0, 0), new Vector2(60, 30), new Vector2(320, 115));
-            back.onClick.AddListener(Back);
-        }
+        HudKit.Button(root, "Play", null, 1540, 958, 320, 78, PaletteRole.Dominant, Play);
+        if (!string.IsNullOrEmpty(backSceneName)) HudKit.Button(root, "Back", null, 60, 958, 260, 78, PaletteRole.Paper, Back);
     }
 
-    // The papermap: one cell per square, coloured by tile, with the start squares lettered. Row 0 (heroes) at the bottom.
+    // The papermap, in the same colours as the board (BoardLook), with the start squares lettered.
+    // Row 0 (heroes) is at the bottom; the accent frame is the scenario's chokepoint.
     void DrawMap(ScenarioConfig s)
     {
         foreach (Transform child in mapRoot) Destroy(child.gameObject);
         if (s.board == null) return;
 
         int cols = s.board.columns, rows = s.board.rows;
-        Dictionary<Vector2Int, string> labels = new Dictionary<Vector2Int, string>();
-        foreach (CharacterStart c in s.starts)
-            labels[c.square] = c.role == CharacterRole.Villain ? "V" : c.role.ToString().Substring(0, 1);
-
+        UIKit.Image(UIKit.Rect(mapRoot, "Lines", 0, 0, cols * MapCell + 2, rows * MapCell + 2), Palette.Ink);
         for (int x = 0; x < cols; x++)
-        {
             for (int y = 0; y < rows; y++)
             {
-                Vector2Int sq = new Vector2Int(x, y);
+                var sq = new Vector2Int(x, y);
                 TerrainType t = s.TileAt(sq);
-                Color c = t == TerrainType.Open
-                    ? (s.board.InStartZone(sq) ? new Color(0.55f, 0.7f, 0.55f) : new Color(0.35f, 0.6f, 0.3f))
-                    : s.board.ColorFor(t);
-                if (sq == s.chokepoint) c = Color.Lerp(c, Color.yellow, 0.35f);
-
-                RectTransform cell = Panel(mapRoot, $"{x},{y}", c,
-                    new Vector2((float)x / cols, (float)y / rows), new Vector2((float)(x + 1) / cols, (float)(y + 1) / rows),
-                    new Vector2(1, 1), new Vector2(-1, -1));
-                if (labels.TryGetValue(sq, out string l))
-                    Label(cell, "Start", l, 20, FontStyles.Bold, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+                float px = x * MapCell, py = (rows - 1 - y) * MapCell;
+                bool choke = sq == s.chokepoint;
+                if (choke) Fill(px + 2, py + 2, MapCell - 2, PaletteRole.Accent);
+                Fill(px + (choke ? 7 : 2), py + (choke ? 7 : 2), MapCell - (choke ? 12 : 2), BoardLook.Tile(t));
+                if (t != TerrainType.Open && t != TerrainType.River) Fill(px + 12, py + 12, MapCell - 22, BoardLook.Piece(t));
             }
+        foreach (CharacterStart c in s.starts)
+        {
+            PaletteRole side = Palette.Side(c.role == CharacterRole.Villain);
+            float px = c.square.x * MapCell, py = (rows - 1 - c.square.y) * MapCell;
+            Fill(px + 6, py + 6, MapCell - 10, side);
+            HudKit.Text(mapRoot, "Start", c.role.ToString().Substring(0, 1), px, py, MapCell, MapCell, HudKit.Body, Palette.TextRoleOn(side), true, TextAlignmentOptions.Center);
         }
-    }
 
-    RectTransform Panel(RectTransform parent, string name, Color color, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = oMin; rt.offsetMax = oMax;
-        go.GetComponent<Image>().color = color;
-        return rt;
-    }
-
-    TextMeshProUGUI Label(RectTransform parent, string name, string value, float size, FontStyles style,
-                          TextAlignmentOptions align, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
-        rt.anchorMin = aMin; rt.anchorMax = aMax; rt.offsetMin = oMin; rt.offsetMax = oMax;
-        TextMeshProUGUI t = go.GetComponent<TextMeshProUGUI>();
-        t.text = value; t.fontSize = size; t.fontStyle = style; t.alignment = align; t.color = text;
-        t.richText = true; t.raycastTarget = false;
-        return t;
-    }
-
-    Button MakeButton(RectTransform parent, string label, float size, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
-    {
-        RectTransform rt = Panel(parent, label.Split('\n')[0], button, aMin, aMax, oMin, oMax);
-        Button b = rt.gameObject.AddComponent<Button>();
-        b.targetGraphic = rt.GetComponent<Image>();
-        Label(rt, "Label", label, size, FontStyles.Bold, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, new Vector2(10, 5), new Vector2(-10, -5));
-        return b;
+        void Fill(float px, float py, float size, PaletteRole role) =>
+            UIKit.Image(UIKit.Rect(mapRoot, role.ToString(), px, py, size, size), Palette.Current[role].color);
     }
 }

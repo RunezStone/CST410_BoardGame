@@ -1,4 +1,4 @@
-Build 8 tuning check - 2026-12-03 09:37 - Unity 6000.6.0f1
+Build 8 tuning check - 2026-12-13 00:09 - Unity 6000.6.0f1
 Each block runs the same rules-engine situation with different values on the BalanceConfig asset.
 Only the asset changes between runs; no script is edited. The live asset is put back after every run.
 Asset: Assets/Ysabelle/Build8/Resources/Balance/BalanceConfig.asset

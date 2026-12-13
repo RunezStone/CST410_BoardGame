@@ -69,16 +69,11 @@ public class CollectableManager : MonoBehaviour
         coin.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
         Renderer r = coin.GetComponent<Renderer>();
-        r.material.color = new Color(1f, 0.8f, 0.15f);
-        if (r.material.HasProperty("_EmissionColor"))
-        {
-            r.material.EnableKeyword("_EMISSION");
-            r.material.SetColor("_EmissionColor", new Color(0.6f, 0.4f, 0.05f));
-        }
+        r.sharedMaterial = Palette.Flat(PaletteRole.Accent);
 
         Outline outline = coin.AddComponent<Outline>();
         outline.OutlineMode = Outline.Mode.OutlineVisible;
-        outline.OutlineColor = Color.white;
+        outline.OutlineColor = Palette.Ink;
         outline.OutlineWidth = 4f;
 
         coin.AddComponent<CollectableSpin>();
@@ -105,7 +100,7 @@ public class CollectableManager : MonoBehaviour
         pr.anchoredPosition = new Vector2(0, -20);
         pr.sizeDelta = new Vector2(620, 70);
         Image bg = panel.GetComponent<Image>();
-        bg.color = new Color(0f, 0f, 0f, 0.6f);
+        bg.color = Palette.Ink;
         bg.raycastTarget = false;
 
         GameObject textGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -115,8 +110,9 @@ public class CollectableManager : MonoBehaviour
         tr.offsetMin = tr.offsetMax = Vector2.zero;
         counter = textGo.GetComponent<TextMeshProUGUI>();
         counter.alignment = TextAlignmentOptions.Center;
-        counter.fontSize = 34;
-        counter.color = new Color(1f, 0.85f, 0.3f);
+        counter.font = Palette.Current.regular;
+        counter.fontSize = Palette.Current.bodySize;
+        counter.color = Palette.Paper;
         counter.raycastTarget = false;
     }
 

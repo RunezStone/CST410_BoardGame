@@ -60,10 +60,8 @@ public class PlayerManager : MonoBehaviour
     [SerializeField] CardInventory inventory;
     [SerializeField] UIManager uiManager;
 
-    [Header("Highlight Colors")]
-    [SerializeField] Color moveColor = Color.green;
-    [SerializeField] Color targetColor = Color.red;
-    [SerializeField] Color normalColor = Color.white;
+    // Sprint 3: how the squares are marked. The colours are BoardLook's, from Palette.asset.
+    enum SquareMark { None, Move, Target }
 
     private List<Space> validMovementSpaces = new List<Space>();
     private List<Space> validTargetSpaces = new List<Space>();
@@ -85,6 +83,8 @@ public class PlayerManager : MonoBehaviour
     }
 
     public bool IsTurn => isTurn;
+    public bool HasMoved => hasMoved;
+    public bool IsTargeting => isInTargetingMode;
     public int ActionsLeft => actionsLeft;
     public int ActionsPerTurn => actionsPerTurn;
 
@@ -129,7 +129,7 @@ public class PlayerManager : MonoBehaviour
             {
                 // Build 7: a direct attempt at a square the card can't take is refused, naming the rule.
                 RuleRefusals.Show(targetMissRule, $"[{clicked.id[0]}, {clicked.id[1]}] is not a legal target for this card; " +
-                                                  "the legal ones are lit red. Escape cancels without spending anything.");
+                                                  "the legal ones are marked. Escape cancels without spending anything.");
             }
         }
         else if (!hasMoved && validMovementSpaces.Contains(clicked))
@@ -138,7 +138,7 @@ public class PlayerManager : MonoBehaviour
         }
         else if (clicked != currSpace)
         {
-            // Build 7: the green squares are the legal moves; clicking anywhere else is a direct attempt and is refused.
+            // Build 7: the dotted squares are the legal moves; clicking anywhere else is a direct attempt and is refused.
             RuleRefusals.Show(WhyCantMoveTo(clicked));
         }
     }
@@ -164,23 +164,32 @@ public class PlayerManager : MonoBehaviour
     public bool HasBitten => isMinion && isTurn && actionsLeft < actionsPerTurn;
 
     // Shortest up/down/left/right walk to `target` that never enters a piece or another figure (-1 = none).
-    int WalkSteps(Space target)
+    int WalkSteps(Space target) => WalkPath(target).Count - 1;
+
+    // The squares of that walk, first to last (empty = none).
+    List<Space> WalkPath(Space target)
     {
-        var dist = new Dictionary<Space, int> { { currSpace, 0 } };
+        if (currSpace == null) return new List<Space>();   // not on the board yet: setup puts it down
+        var cameFrom = new Dictionary<Space, Space> { { currSpace, null } };
         var queue = new Queue<Space>();
         queue.Enqueue(currSpace);
         while (queue.Count > 0)
         {
             Space s = queue.Dequeue();
-            if (s == target) return dist[s];
+            if (s == target)
+            {
+                var path = new List<Space>();
+                for (Space at = s; at != null; at = cameFrom[at]) path.Insert(0, at);
+                return path;
+            }
             foreach (Space n in s.neighbors)
             {
-                if (dist.ContainsKey(n) || n.IsBlocked() || n.CharacterExistsInSpace()) continue;
-                dist[n] = dist[s] + 1;
+                if (cameFrom.ContainsKey(n) || n.IsBlocked() || n.CharacterExistsInSpace()) continue;
+                cameFrom[n] = s;
                 queue.Enqueue(n);
             }
         }
-        return -1;
+        return new List<Space>();
     }
 
     // Returns the tile under the mouse. Clicking a player counts as clicking the tile they stand on.
@@ -198,6 +207,7 @@ public class PlayerManager : MonoBehaviour
     // Normal walk: uses up this turn's move.
     public void PlaceCharacter(Space space)
     {
+        GameHud.Path = WalkPath(space);   // Sprint 3: the figure is shown walking these squares
         MoveTo(space);
         hasMoved = true;
         ClearMovementSpaces();   // only clears movement; targeting is untouched
@@ -262,11 +272,11 @@ public class PlayerManager : MonoBehaviour
     {
         if (!isTurn || hasMoved) return;
 
-        Paint(validMovementSpaces, normalColor);
+        Paint(validMovementSpaces, SquareMark.None);
         validMovementSpaces = ComputeMovementSpaces();
 
-        if (isInTargetingMode) Paint(validTargetSpaces, targetColor);   // aiming: keep only red showing
-        else Paint(validMovementSpaces, moveColor);
+        if (isInTargetingMode) Paint(validTargetSpaces, SquareMark.Target);   // aiming: keep only red showing
+        else Paint(validMovementSpaces, SquareMark.Move);
     }
 
     // Where this character can walk this turn. Empty while Frozen.
@@ -319,19 +329,19 @@ public class PlayerManager : MonoBehaviour
         targetingCallback = callback;
 
         // Hide the green move tiles while aiming so only red targets show
-        Paint(validMovementSpaces, normalColor);
-        Paint(validTargetSpaces, targetColor);
+        Paint(validMovementSpaces, SquareMark.None);
+        Paint(validTargetSpaces, SquareMark.Target);
     }
 
     public void ExitTargetingMode()
     {
-        Paint(validTargetSpaces, normalColor);
+        Paint(validTargetSpaces, SquareMark.None);
         validTargetSpaces.Clear();
         targetingCallback = null;
         isInTargetingMode = false;
 
         // Bring the move tiles back if they haven't moved yet (attack first, then move)
-        if (!hasMoved) Paint(validMovementSpaces, moveColor);
+        if (!hasMoved) Paint(validMovementSpaces, SquareMark.Move);
     }
 
     // ---------------- Turn ----------------
@@ -382,7 +392,7 @@ public class PlayerManager : MonoBehaviour
 
         if (IsFrozen) GameLog.Action($"{name} is frozen and can't move this turn.");
         validMovementSpaces = ComputeMovementSpaces();
-        Paint(validMovementSpaces, moveColor);
+        Paint(validMovementSpaces, SquareMark.Move);
 
         // Player can move and play cards freely until they press End Turn
         yield return new WaitUntil(() => turnEnded);
@@ -401,21 +411,21 @@ public class PlayerManager : MonoBehaviour
 
     void ClearMovementSpaces()
     {
-        Paint(validMovementSpaces, normalColor);
+        Paint(validMovementSpaces, SquareMark.None);
         validMovementSpaces.Clear();
 
         // Re-apply red in case a target tile overlapped a move tile
-        if (isInTargetingMode) Paint(validTargetSpaces, targetColor);
+        if (isInTargetingMode) Paint(validTargetSpaces, SquareMark.Target);
     }
 
-    void Paint(List<Space> spaces, Color color)
+    void Paint(List<Space> spaces, SquareMark mark)
     {
         foreach (Space space in spaces)
         {
             if (space == null) continue;
-            // Build 5: "normal" means the square's own colour (river, start zone, ...), not plain white.
-            if (color == normalColor) space.ClearHighlight();
-            else space.Highlight(color);
+            if (mark == SquareMark.Move) space.MarkMove();
+            else if (mark == SquareMark.Target) space.MarkTarget();
+            else space.ClearMark();
         }
     }
 

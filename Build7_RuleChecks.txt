@@ -1,4 +1,4 @@
-Unity 6000.6.0f1, 2026-12-10 01:23
+Unity 6000.6.0f1, 2026-12-13 00:08
 Build 7 rule checks: the rewritten Convergence rulesheet as code that refuses illegal moves
 43 rules on the list (25 legality, 6 setup, 12 resolution); 3 left out (end of file).
 Path 1 = not offered by LegalMoves.For. Path 2 = TurnStateMachine.Attempt refuses it and names the rule.

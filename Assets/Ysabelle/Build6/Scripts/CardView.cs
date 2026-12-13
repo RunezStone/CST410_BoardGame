@@ -22,15 +22,20 @@ public class CardView : MonoBehaviour
     // Minimum text sizes from the zone table, converted at 1 pt = 0.3528 mm, 10 px per mm.
     public const float PtToPx = 0.3528f * PxPerMm;
     // The zone table gives 7 pt / 5.5 pt as minimums; the finished faces (Figure 14) print names at about 10 pt / 7 pt.
-    public const float NamePt = 10f, LongNamePt = 7f, LongNameLetters = 16;
-    public const float TypePt = 6f, FooterPt = 5f;   // type word: 5 pt minimum, printed nearer 6 pt on the faces
-    public const float EffectPt = 8f;   // "6 pt (8 pt target at print)": the target, so it reads at screen distance
+    // Sprint 3: two text sizes on the whole card. In the hand the card is drawn at HandScale, where they come out as
+    // exactly the palette's body and small sizes. Both are above every minimum in the zone table.
+    public const float HandScale = 0.7f, LongNameLetters = 16;
+    public static float NamePt => Palette.Current.bodySize / HandScale / PtToPx;
+    public static float LongNamePt => EffectPt;
+    public static float TypePt => EffectPt;
+    public static float FooterPt => EffectPt;
+    public static float EffectPt => Palette.Current.smallSize / HandScale / PtToPx;
 
     public const string GameTitle = "CONVERGENCE";
 
     [Header("Zone 1 - Name")] public TMP_Text nameText;
     [Header("Zone 2 - Cost")] public List<Image> costPips = new List<Image>();
-    [Header("Zone 3 - Art")] public Image artImage; public TMP_Text artLabel;
+    [Header("Zone 3 - Art")] public Image artImage; public Image artIcon; public TMP_Text artLabel;
     [Header("Zone 4 - Type line")] public TMP_Text typeText; public List<Image> typeIcons = new List<Image>();
     [Header("Zone 5 - Effect")] public TMP_Text effectText;
     [Header("Zone 6 - Footer")] public TMP_Text footerText; public TMP_Text footerTitle;
@@ -44,7 +49,17 @@ public class CardView : MonoBehaviour
 
     public CardData Card => card;
 
-    static readonly Color ArtGrey = new Color32(0xCB, 0xD2, 0xDB, 0xFF);
+    // Every colour and the font on the card, from Palette.asset, whatever was saved in the prefab.
+    void Dress(PaletteRole side)
+    {
+        foreach (Image img in GetComponentsInChildren<Image>(true)) img.color = Palette.Ink;       // rules, pips, icons
+        foreach (TMP_Text t in GetComponentsInChildren<TMP_Text>(true)) { t.color = Palette.Ink; t.font = Palette.Current.regular; }
+        border.color = Palette.Current[side].color;
+        border.transform.Find("Face").GetComponent<Image>().color = Palette.Paper;
+        if (useButton == null) return;
+        useButton.image.color = Palette.Dominant;
+        useButton.GetComponentInChildren<TMP_Text>(true).color = Palette.Paper;
+    }
 
     void Awake()
     {
@@ -58,7 +73,8 @@ public class CardView : MonoBehaviour
 
         IconSet icons = IconSet.Main;
 
-        border.color = CardData.BorderColor(data.character);
+        PaletteRole side = CardData.Side(data.character);
+        Dress(side);
 
         // 1 Name: left-aligned, up to two lines; 5.5 pt for names over 16 letters.
         nameText.text = data.cardName;
@@ -73,10 +89,13 @@ public class CardView : MonoBehaviour
             costPips[i].gameObject.SetActive(i < data.cost);
         }
 
-        // 3 Art: the illustration, or the grey panel naming whose art goes there.
+        // 3 Art: the illustration, or a panel in the side's colour with the card's main icon and whose art goes there.
         bool hasArt = data.art != null;
         artImage.sprite = data.art;
-        artImage.color = hasArt ? Color.white : ArtGrey;
+        artImage.color = hasArt ? Color.white : Palette.Current[side].color;
+        artIcon.gameObject.SetActive(!hasArt && icons != null && data.icons.Count > 0);
+        if (artIcon.gameObject.activeSelf) artIcon.sprite = icons.Get(data.icons[0]);
+        artIcon.color = artLabel.color = Palette.TextOn(side);
         artImage.preserveAspect = hasArt;
         artLabel.gameObject.SetActive(!hasArt);
         artLabel.text = data.ArtLabel;
@@ -110,7 +129,7 @@ public class CardView : MonoBehaviour
         if (useButton == null) return;
         useButton.gameObject.SetActive(show);
         TMP_Text label = useButton.GetComponentInChildren<TMP_Text>(true);
-        if (label != null) label.text = "USE CARD";
+        if (label != null) label.text = "PLAY THIS CARD";   // the player aid's verb
     }
 
     // Zones whose text does not fit inside them: the same defect it would be on cardboard.

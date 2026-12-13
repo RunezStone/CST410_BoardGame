@@ -1,0 +1,13 @@
+From the press to the first changed frame (the rule is under 0.5 s)
+
+Open the hand (Play 1 card)                   0.018 s
+Refused action (Revive with nobody down)      0.017 s
+End turn                                      0.038 s
+Move a figure                                 0.005 s
+Play a card                                   0.015 s
+Move a figure                                 0.005 s
+End turn                                      0.040 s
+Move a figure                                 0.006 s
+Play a card                                   0.013 s
+End turn pressed while the dice roll: nothing happened (correct)
+End turn                                      0.046 s

@@ -35,6 +35,7 @@ public class DiceScript : MonoBehaviour
     public int state = 0; // 0 = Dormant, 1 = Rolling, 2 = Showing result
 
     private float rollStartTime;
+    private string rolling = "";   // what is in the air, e.g. "2d6"
     private System.Action<int[]> onRolled;
 
     public bool IsBusy => state != 0;
@@ -58,6 +59,9 @@ public class DiceScript : MonoBehaviour
         value1 = values.Length > 0 ? values[0] : 0;
         value2 = values.Length > 1 ? values[1] : 0;
         GameLog.Action("Dice: " + string.Join(", ", values));
+        int sum = 0;
+        foreach (int v in values) sum += v;
+        if (GameHud.Instance != null) GameHud.Instance.ShowDice($"{rolling}:  {sum}");
 
         state = 2;
         StartCoroutine(ShowResultThenFinish());
@@ -72,6 +76,7 @@ public class DiceScript : MonoBehaviour
             if (die != null) Destroy(die);
         activeDice.Clear();
 
+        if (GameHud.Instance != null) GameHud.Instance.ShowDice(null);
         state = 0;   // free BEFORE the callback, so the callback can roll the next dice
 
         var callback = onRolled;
@@ -103,6 +108,19 @@ public class DiceScript : MonoBehaviour
         return true;
     }
 
+    // Sprint 3: ink dice with paper numbers, like the dice in the box.
+    static void Dress(GameObject die)
+    {
+        foreach (Renderer r in die.GetComponentsInChildren<Renderer>())
+            if (r.GetComponent<TMPro.TMP_Text>() == null) r.sharedMaterial = Palette.Flat(PaletteRole.Ink);
+        foreach (var number in die.GetComponentsInChildren<TMPro.TMP_Text>())
+        {
+            number.font = Palette.Current.regular;
+            number.color = Palette.Paper;
+            number.enableVertexGradient = false;
+        }
+    }
+
     private void Throw(int type, int count, System.Action<int[]> callback)
     {
         if (state != 0) return;
@@ -113,6 +131,8 @@ public class DiceScript : MonoBehaviour
         }
 
         onRolled = callback;   // remember who asked
+        rolling = (count > 1 ? count.ToString() : "") + new[] { "d4", "d6", "d8", "d12", "d20" }[type];
+        if (GameHud.Instance != null) GameHud.Instance.ShowDice($"{rolling}:  rolling");
         state = 1;
         rollStartTime = Time.time;
 
@@ -130,6 +150,7 @@ public class DiceScript : MonoBehaviour
             rb.AddForce(new Vector3(dice.Range(-50, 50), dice.Range(-20, 0), dice.Range(-50, 50)), ForceMode.Impulse);
             rb.AddTorque(new Vector3(dice.Range(-50, 50), dice.Range(-50, 50), dice.Range(-50, 50)), ForceMode.Impulse);
 
+            Dress(die);
             activeDice.Add(die);
         }
     }

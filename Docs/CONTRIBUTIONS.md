@@ -21,3 +21,12 @@ Earlier builds: see the contribution note in each `BuildN_NOTES.md`.
 - **Jacob Napoles**: [this week: ...]
 - **Jorge Salazar**: [this week: ...]
 - **Gabriel Veltri**: [this week: ...]
+
+## Sprint 3: One style, feedback, and the interface in the aid's words
+
+[TEAM: one sentence each, naming branches, scripts or assets. Edit before submitting.]
+
+- **Ysabelle Trinidad**: branch `sprint-3-style`: [confirm: the palette and font assets, the restyled screens, the six feedback moments, the interface and player aid reconciliation]
+- **Jacob Napoles**: branch `art/palette` (the Evershore font and its preview scene) [and: ...]
+- **Jorge Salazar**: [this sprint: ...]
+- **Gabriel Veltri**: [this sprint: ...]

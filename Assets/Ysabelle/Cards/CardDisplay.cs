@@ -55,7 +55,7 @@ public class CardDisplay : MonoBehaviour
             rt.sizeDelta = new Vector2(0f, 26f); rt.anchoredPosition = new Vector2(0f, 2f);
             badge = go.AddComponent<TextMeshProUGUI>();
             badge.fontSize = 18; badge.fontStyle = FontStyles.Bold; badge.alignment = TextAlignmentOptions.Center;
-            badge.color = new Color(1f, 0.35f, 0.3f); badge.raycastTarget = false;
+            badge.color = Palette.Ink; badge.raycastTarget = false;
         }
         badge.text = refusal == null ? "" : $"not legal: {refusal.ruleId} {refusal.Rule?.title}";
     }

@@ -296,11 +296,11 @@ public static class Build6Tools
         a.turnSteps = new List<string>
         {
             "1  START: tick start-of-turn effects. Stunned? Skip turn.  Downed? Roll revive.",
-            "2  MOVE up to Movement, orthogonal (once).",
+            "2  MOVE up to Movement, orthogonal (once, free).",
             "3  ACT: 1 action each = play 1 card / revive an adjacent ally.",
-            "4  END: tick end-of-turn effects. Hand over 5? Return extras.",
+            "4  END: tick end-of-turn effects. Say \"done.\"",
         };
-        a.endOfRound = "END OF ROUND (after last player): everyone +1 action point, draw 1.";
+        a.endOfRound = "END OF ROUND: everyone +1 action point, draw 1. Hand over 5? Return extras.";
         a.costsHeading = "ACTION COSTS";
         a.costs = new List<PlayerAid.CostRow>
         {
@@ -323,17 +323,17 @@ public static class Build6Tools
         a.side2Heading = "RESOLVING CARDS  (side 2)";
         a.rules = new List<PlayerAid.RuleRow>
         {
-            R("ATTACK", "Roll d20 + Attack. HIGHER than Defense = full damage. Otherwise = HALF damage (round down, never 0)."),
+            R("ATTACK", "Roll d20 + Attack. HIGHER than Defense = full damage. Otherwise = HALF damage (round down; 1 halves to 0)."),
             R("", "Natural 20 = always full. Natural 1 = always half. Push, stun, arc: on a FULL hit only."),
             R("AREA", "One d20 against each target's Defense; roll damage once for everyone hit. Hits allies too."),
             R("RANGE", "Count orthogonal steps. ADJACENT = the 8 squares around you, diagonals included."),
             R("LINE", "Up, down, left or right. Stops at pieces and the board edge (Bubble Beam passes characters)."),
             R("PUSH", "Farthest target first. Stops early at an edge, piece or character. No collision damage."),
-            R("DOWNED", "0 HP: no move, no actions. Your turn: d20 + Con, OVER 10 = back at 1 HP."),
+            R("DOWNED", "0 HP: no move, no actions. Your turn: d20 + Con, 10 OR MORE = back at 1 HP."),
             R("REVIVE", "Adjacent ally spends an action: d20 + Con, 10 OR MORE = back at half HP."),
             R("BUFFS", "Same name refreshes, never stacks. Rage, Haste, Surge tick at END of turn;"),
             R("", "Defensive Stance, Frozen tick at START of turn. Stunned: lose your next turn."),
-            R("PIECES", "River, Rock, House block moves and attacks. Bush blocks moves only. Bridge is open."),
+            R("PIECES", "River, Rock, House and Tree block moves and attacks. Bridge is open."),
         };
         a.side2Footer = "Hand limit 5.  Action points do not reset each turn; Actions do.";
         EditorUtility.SetDirty(a);
@@ -344,11 +344,7 @@ public static class Build6Tools
 
     // ================================================================== card prefab
 
-    static readonly Color Ink = new Color32(0x22, 0x22, 0x22, 0xFF);
-    static readonly Color Hairline = new Color32(0xC8, 0xCC, 0xD2, 0xFF);
-    static readonly Color FooterInk = new Color32(0x44, 0x44, 0x44, 0xFF);
-    static readonly Color TitleInk = new Color32(0x88, 0x88, 0x88, 0xFF);
-    static readonly Color ArtInk = new Color32(0x7A, 0x82, 0x90, 0xFF);
+    static Color Ink => Palette.Ink;   // Sprint 3: CardView.Bind colours the whole card from Palette.asset again
 
     static RectTransform Zone(Transform parent, string name, Rect mm) =>
         UIKit.Rect(parent, name, mm.x * CardView.PxPerMm, mm.y * CardView.PxPerMm,
@@ -359,7 +355,6 @@ public static class Build6Tools
     {
         EnsureFolder(PrefabDir);
         float px = CardView.PxPerMm, pt = CardView.PtToPx;
-        Sprite rounded = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
         var go = new GameObject("CardView", typeof(RectTransform));
         go.layer = 5;
@@ -380,7 +375,7 @@ public static class Build6Tools
         view.nameText.lineSpacing = -12;
 
         // Hairline between Name and Cost, in the 2 mm gap
-        UIKit.Image(UIKit.Rect(root, "Name|Cost Rule", 43.9f * px, 4 * px, 2, 10 * px), Hairline);
+        UIKit.Image(UIKit.Rect(root, "Name|Cost Rule", 43.9f * px, 4 * px, 2, 10 * px), Ink);
 
         // Zone 2 - Cost (45, 3) 15 x 12: hollow circles 4.6 mm, two per row, up to 4
         RectTransform cost = Zone(root, "Zone 2 Cost", CardView.CostMm);
@@ -402,14 +397,15 @@ public static class Build6Tools
         // Zone 3 - Art (3, 15) 57 x 34
         RectTransform art = Zone(root, "Zone 3 Art", CardView.ArtMm);
         view.artImage = UIKit.Image(UIKit.Fill(art, "Art Image", 0.6f * px, 0.6f * px, 0.6f * px, 0.6f * px), Color.white);
-        Rounded(view.artImage, rounded, 1.5f);
-        view.artLabel = UIKit.Text(UIKit.Fill(art, "Art Label"), "", 6f * pt, ArtInk, TextAlignmentOptions.Center);
+        view.artIcon = UIKit.Image(UIKit.Rect(art, "Art Icon", 18.5f * px, 3 * px, 20 * px, 20 * px), Ink);
+        view.artIcon.preserveAspect = true;
+        view.artLabel = UIKit.Text(UIKit.Rect(art, "Art Label", 0, 25 * px, 57 * px, 7 * px), "", CardView.EffectPt * pt, Ink, TextAlignmentOptions.Center);
 
         // Zone 4 - Type line (3, 49) 57 x 6: type word (5 pt bold caps), then up to 5 icons at 4.2 mm
         RectTransform type = Zone(root, "Zone 4 Type Line", CardView.TypeMm);
-        view.typeText = UIKit.Text(UIKit.Rect(type, "Type Word", 1.2f * px, 0, 13f * px, 6 * px), "",
+        view.typeText = UIKit.Text(UIKit.Rect(type, "Type Word", 1.2f * px, 0, 17f * px, 6 * px), "",
                                    CardView.TypePt * pt, Ink, TextAlignmentOptions.MidlineLeft, bold: true, wrap: false);
-        RectTransform iconRow = UIKit.Rect(type, "Icon Row", 14.5f * px, 0.9f * px, 41f * px, 4.2f * px);
+        RectTransform iconRow = UIKit.Rect(type, "Icon Row", 19f * px, 0.9f * px, 37f * px, 4.2f * px);
         var row = iconRow.gameObject.AddComponent<HorizontalLayoutGroup>();
         row.spacing = 0.7f * px;
         row.childAlignment = TextAnchor.MiddleLeft;
@@ -418,36 +414,27 @@ public static class Build6Tools
         view.typeIcons = new List<Image>();
         for (int i = 0; i < CardData.MaxIcons; i++)
             view.typeIcons.Add(UIKit.Image(UIKit.Rect(iconRow, $"Icon {i + 1}", 0, 0, 4.2f * px, 4.2f * px), Color.white));
-        UIKit.Image(UIKit.Rect(root, "Type|Effect Rule", 3 * px, 54.8f * px, 57 * px, 2), Hairline);
+        UIKit.Image(UIKit.Rect(root, "Type|Effect Rule", 3 * px, 54.8f * px, 57 * px, 2), Ink);
 
         // Zone 5 - Effect (3, 55) 57 x 25, one rule per sentence
         RectTransform effect = Zone(root, "Zone 5 Effect", CardView.EffectMm);
         view.effectText = UIKit.Text(UIKit.Fill(effect, "Effect Text", 1.2f * px, 1.2f * px, 1.2f * px, 0.6f * px), "",
                                      CardView.EffectPt * pt, Ink, TextAlignmentOptions.TopLeft);
-        UIKit.Image(UIKit.Rect(root, "Effect|Footer Rule", 3 * px, 79.8f * px, 57 * px, 2), Hairline);
+        UIKit.Image(UIKit.Rect(root, "Effect|Footer Rule", 3 * px, 79.8f * px, 57 * px, 2), Ink);
 
         // Zone 6 - Footer (3, 80) 57 x 5: character and card number; holds the Use Card button in play
         RectTransform footer = Zone(root, "Zone 6 Footer", CardView.FooterMm);
         view.footerText = UIKit.Text(UIKit.Rect(footer, "Footer Text", 1.2f * px, 0, 34 * px, 5 * px), "",
-                                     CardView.FooterPt * pt, FooterInk, TextAlignmentOptions.MidlineLeft, wrap: false);
+                                     CardView.FooterPt * pt, Ink, TextAlignmentOptions.MidlineLeft, wrap: false);
         view.footerTitle = UIKit.Text(UIKit.Rect(footer, "Footer Title", 35 * px, 0, 20.8f * px, 5 * px), "",
-                                      CardView.FooterPt * pt * 0.9f, TitleInk, TextAlignmentOptions.MidlineRight, wrap: false);
-        Button use = UIKit.Button(footer, "Use Card Button", "", 0, 0, 57 * px, 5 * px, CardView.FooterPt * pt * 1.2f, null);
+                                      CardView.FooterPt * pt, Ink, TextAlignmentOptions.MidlineRight, wrap: false);
+        Button use = UIKit.Button(footer, "Use Card Button", "", 0, 0, 57 * px, 5 * px, CardView.FooterPt * pt, null);
         view.useButton = use;
         use.gameObject.SetActive(false);
 
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, CardPrefabPath);
         Object.DestroyImmediate(go);
         return saved.GetComponent<CardView>();
-    }
-
-    static void Rounded(Image img, Sprite sprite, float radiusMm)
-    {
-        if (sprite == null) return;
-        img.sprite = sprite;
-        img.type = Image.Type.Sliced;
-        // UISprite's corners are ~10 px; scale them to the wanted radius at 10 px per mm.
-        img.pixelsPerUnitMultiplier = 10f / (radiusMm * CardView.PxPerMm);
     }
 
     // ================================================================== help panel prefab
@@ -479,7 +466,7 @@ public static class Build6Tools
         camGo.tag = "MainCamera";
         var cam = camGo.GetComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color32(0x2A, 0x2E, 0x35, 0xFF);
+        cam.backgroundColor = Palette.Paper;
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
         var galleryGo = new GameObject("Card Gallery", typeof(RectTransform));
@@ -514,7 +501,7 @@ public static class Build6Tools
                 if (img == null) continue;
                 Undo.RecordObject(img, "Action point sprite");
                 img.sprite = pip;
-                img.color = Color.white;
+                img.color = Palette.Ink;
                 img.preserveAspect = true;
                 EditorUtility.SetDirty(img);
             }
@@ -732,7 +719,7 @@ public static class Build6Tools
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var cam = new GameObject("Camera", typeof(Camera)).GetComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color32(0x2A, 0x2E, 0x35, 0xFF);
+        cam.backgroundColor = Palette.Paper;
         cam.orthographic = true;
 
         // Gallery at 1920 x 1080

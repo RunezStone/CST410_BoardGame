@@ -16,9 +16,6 @@ public class TileManager : MonoBehaviour
 
     [SerializeField] float spacing = 1.025f;
 
-    [Header("Materials")]
-    [SerializeField] Material grassMaterial;
-
     [Header("Build 5: board")]
     [Tooltip("The repaired foam board. Empty = the one in Resources/Board.")]
     [SerializeField] BoardDefinition board;
@@ -66,19 +63,16 @@ public class TileManager : MonoBehaviour
                 go.name = $"Space ({i},{j})";
                 spaces[i, j] = go;
 
-                Renderer r = go.GetComponent<Renderer>();
-                if (r != null && grassMaterial != null) r.sharedMaterial = grassMaterial;
-
                 Space space = go.GetComponent<Space>();
                 space.id[0] = i;
                 space.id[1] = j;
                 // Centred on the origin, same layout as before: x across the columns, z along the rows.
                 go.transform.position = new Vector3((i - (cols - 1) / 2f) * spacing, 0, (j - (rows - 1) / 2f) * spacing);
 
-                Vector2Int sq = new Vector2Int(i, j);
-                space.SetTerrain(TerrainType.Open, board.InStartZone(sq) ? board.startZoneColor : board.openColor, null);
+                space.SetTerrain(TerrainType.Open, null);
             }
         }
+        DrawLines();
 
         if (scenario != null && placeTiles)
             foreach (TilePlacement t in scenario.tiles)
@@ -89,6 +83,31 @@ public class TileManager : MonoBehaviour
 
     // Kept for anything that still calls the old signature.
     public void InitializeBoard() => InitializeBoard(null);
+
+    // Sprint 3: the marker lines of the foam board. An ink slab shows through the gaps between the paper squares,
+    // and a thicker line closes off the start zone at each end.
+    GameObject lines;
+
+    void DrawLines()
+    {
+        if (lines != null) Destroy(lines);
+        lines = new GameObject("Board Lines (ink)");
+        float w = Columns * spacing + 0.06f, top = spaces[0, 0].GetComponent<Renderer>().bounds.max.y;
+        Slab(new Vector3(0, top - 0.15f, 0), new Vector3(w, 0.02f, Rows * spacing + 0.06f));
+        for (int j = 0; j + 1 < Rows; j++)
+            if (board.InStartZone(new Vector2Int(0, j)) != board.InStartZone(new Vector2Int(0, j + 1)))
+                Slab(new Vector3(0, top + 0.003f, (j + 0.5f - (Rows - 1) / 2f) * spacing), new Vector3(w, 0.006f, 0.12f));
+    }
+
+    void Slab(Vector3 at, Vector3 size)
+    {
+        GameObject s = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(s.GetComponent<Collider>());
+        s.transform.SetParent(lines.transform, false);
+        s.transform.localScale = size;
+        s.transform.position = at;
+        s.GetComponent<Renderer>().sharedMaterial = Palette.Flat(PaletteRole.Ink);
+    }
 
     void ClearBoard()
     {
@@ -106,7 +125,7 @@ public class TileManager : MonoBehaviour
             Debug.LogWarning($"Scenario tile {t.type} at {t.square} is off the board; skipped.");
             return;
         }
-        space.SetTerrain(t.type, board.ColorFor(t.type), MakeProp(space, t.type));
+        space.SetTerrain(t.type, MakeProp(space, t.type));
     }
 
     // Build 9 (setup step 2.4): pieces are placed one at a time while the board is being built, and the path rule is
@@ -121,7 +140,7 @@ public class TileManager : MonoBehaviour
     {
         Space space = GetSpace(square);
         if (space == null) return;
-        space.SetTerrain(TerrainType.Open, board.InStartZone(square) ? board.startZoneColor : board.openColor, null);
+        space.SetTerrain(TerrainType.Open, null);
         BuildAdjacency();
     }
 
@@ -135,7 +154,7 @@ public class TileManager : MonoBehaviour
             case TerrainType.River:  shape = PrimitiveType.Cube;     size = new Vector3(0.98f, 0.06f, 0.98f); break;
             case TerrainType.Bridge: shape = PrimitiveType.Cube;     size = new Vector3(0.6f, 0.12f, 1.0f); break;
             case TerrainType.Rock:   shape = PrimitiveType.Sphere;   size = new Vector3(0.75f, 0.5f, 0.75f); break;
-            case TerrainType.House:  shape = PrimitiveType.Cube;     size = new Vector3(0.75f, 0.75f, 0.75f); break;
+            case TerrainType.House:  shape = PrimitiveType.Cube;     size = new Vector3(0.7f, 0.5f, 0.7f); break;
             case TerrainType.Bush:   shape = PrimitiveType.Sphere;   size = new Vector3(0.7f, 0.55f, 0.7f); break;
             default: return null;
         }
@@ -151,7 +170,7 @@ public class TileManager : MonoBehaviour
         prop.transform.position = new Vector3(space.transform.position.x, top + s.y / 2f, space.transform.position.z);
 
         Renderer pr = prop.GetComponent<Renderer>();
-        if (pr != null) pr.material.color = board.ColorFor(type);
+        if (pr != null) pr.sharedMaterial = Palette.Flat(BoardLook.Piece(type));
         return prop;
     }
 

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b32047fdb3b34ad458020b93665fcfdd, type: 3}
+  m_Name: FeelTimings
+  m_EditorClassIdentifier: Assembly-CSharp::FeelTimings
+  cardPlayed:
+    name: Card played
+    startsWhen: the click on PLAY THIS CARD
+    shows: the card lifts, flies to Card In Play and lands
+    before: 0
+    anticipation: 0.06
+    impact: 0.12
+    settle: 0.06
+    timesPerGame: 28.35
+  pointsSpent:
+    name: Points spent
+    startsWhen: the card's cost is paid
+    shows: the spent circles swell and drop off the row
+    before: 0
+    anticipation: 0.05
+    impact: 0.11
+    settle: 0.04
+    timesPerGame: 12.65
+  hitPointsTick:
+    name: Hit points tick
+    startsWhen: damage or healing lands
+    shows: that row lights and its number and bar run to the new value
+    before: 0
+    anticipation: 0.04
+    impact: 0.12
+    settle: 0.04
+    timesPerGame: 35.3
+  figureMoved:
+    name: Figure moved
+    startsWhen: the click on a dotted square
+    shows: the figure leans back, then slides to its square
+    before: 0
+    anticipation: 0.03
+    impact: 0.13
+    settle: 0.04
+    timesPerGame: 18
+  turnPassed:
+    name: Turn passed
+    startsWhen: End turn
+    shows: the old banner leaves and the next one lands in its side's colour
+    before: 0
+    anticipation: 0.06
+    impact: 0.13
+    settle: 0.05
+    timesPerGame: 43.4
+  gameWon:
+    name: Game won
+    startsWhen: a win condition is met
+    shows: the result grows over the board and says why
+    before: 0.2
+    anticipation: 0.25
+    impact: 0.15
+    settle: 0.4
+    timesPerGame: 1
