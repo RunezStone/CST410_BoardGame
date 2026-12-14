@@ -47,7 +47,7 @@ All on `GameBox.pieces`. Each piece's look is drawn by `TileManager.MakeProp`, a
 | [x] | Big rocks | 2 | `TerrainType.Rock` |
 | [x] | Trees | 3 | `TerrainType.Bush` (the Build 5 name for the tree piece) |
 | [x] | Bridges | 2 | `TerrainType.Bridge` (open ground) |
-| [~] | Rivers | 2 | `TerrainType.River`, 5 squares in a straight line along one row. **Gap:** the paper river is a long curved strip. The code needs a length and a shape. **[TEAM: count how many squares the paper river covers and set `squares` on the River row of the GameBox asset.]** |
+| [~] | Rivers | 2 | `TerrainType.River`, 10 squares in a straight line along one row: the full width of the board (`squares` on the River row of the GameBox asset). **Gap:** the paper river is curved; the build lays it straight. |
 
 ## Dice (19)
 

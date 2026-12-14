@@ -1,4 +1,4 @@
-Build 9 cold start check - 2026-12-13 00:10
+Build 9 cold start check - 2026-12-13 19:46
 Path for every run: Start Screen -> Scenario Select -> pick the scenario -> Play -> first turn. No scene editing.
 
 == Full Game (Rule Sheet Setup), seed 410 ==
@@ -13,12 +13,12 @@ Path for every run: Start Screen -> Scenario Select -> pick the scenario -> Play
   [PASS] no piece in a start zone
   [PASS] no more of any piece than the box holds
   [PASS] a path of open squares joins the two start zones
+  [PASS] Player_Wizard    at (5,1) hero zone; HP 18/18, pts 3/3; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
   [PASS] Player_Cleric    at (7,1) hero zone; HP 24/24, pts 3/3; hand 2 (rule: 2), deck 6, hand + deck 8 of 8
   [PASS] Player_Warlock   at (5,13) Villain zone; HP 40/40, pts 5/5; hand 4 (rule: 4), deck 3, hand + deck 7 of 7
   [PASS] Player_Fighter   at (1,1) hero zone; HP 30/30, pts 3/3; hand 2 (rule: 2), deck 4, hand + deck 6 of 6
   [PASS] Player_Monk      at (3,1) hero zone; HP 24/24, pts 4/4; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
-  [PASS] Player_Wizard    at (5,1) hero zone; HP 18/18, pts 3/3; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
-  [PASS] first player Player_Cleric rolled the highest d20 (20); order Player_Cleric -> Player_Warlock -> Player_Fighter -> Player_Monk -> Player_Wizard
+  [PASS] first player Player_Wizard rolled the highest d20 (13); order Player_Wizard -> Player_Cleric -> Player_Warlock -> Player_Fighter -> Player_Monk
   [PASS] play goes clockwise around the seats from the first player
 
 == Full Game (Rule Sheet Setup), seed 1 ==
@@ -33,12 +33,12 @@ Path for every run: Start Screen -> Scenario Select -> pick the scenario -> Play
   [PASS] no piece in a start zone
   [PASS] no more of any piece than the box holds
   [PASS] a path of open squares joins the two start zones
-  [PASS] Player_Warlock   at (5,13) Villain zone; HP 40/40, pts 5/5; hand 4 (rule: 4), deck 3, hand + deck 7 of 7
   [PASS] Player_Fighter   at (1,1) hero zone; HP 30/30, pts 3/3; hand 2 (rule: 2), deck 4, hand + deck 6 of 6
   [PASS] Player_Monk      at (3,1) hero zone; HP 24/24, pts 4/4; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
   [PASS] Player_Wizard    at (5,1) hero zone; HP 18/18, pts 3/3; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
   [PASS] Player_Cleric    at (7,1) hero zone; HP 24/24, pts 3/3; hand 2 (rule: 2), deck 6, hand + deck 8 of 8
-  [PASS] first player Player_Warlock rolled the highest d20 (13); order Player_Warlock -> Player_Fighter -> Player_Monk -> Player_Wizard -> Player_Cleric
+  [PASS] Player_Warlock   at (5,13) Villain zone; HP 40/40, pts 5/5; hand 4 (rule: 4), deck 3, hand + deck 7 of 7
+  [PASS] first player Player_Fighter rolled the highest d20 (15); order Player_Fighter -> Player_Monk -> Player_Wizard -> Player_Cleric -> Player_Warlock
   [PASS] play goes clockwise around the seats from the first player
 
 == Full Game (Rule Sheet Setup), seed 2 ==
@@ -53,12 +53,12 @@ Path for every run: Start Screen -> Scenario Select -> pick the scenario -> Play
   [PASS] no piece in a start zone
   [PASS] no more of any piece than the box holds
   [PASS] a path of open squares joins the two start zones
+  [PASS] Player_Fighter   at (1,1) hero zone; HP 30/30, pts 3/3; hand 2 (rule: 2), deck 4, hand + deck 6 of 6
   [PASS] Player_Monk      at (3,1) hero zone; HP 24/24, pts 4/4; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
   [PASS] Player_Wizard    at (5,1) hero zone; HP 18/18, pts 3/3; hand 2 (rule: 2), deck 5, hand + deck 7 of 7
   [PASS] Player_Cleric    at (7,1) hero zone; HP 24/24, pts 3/3; hand 2 (rule: 2), deck 6, hand + deck 8 of 8
   [PASS] Player_Warlock   at (5,13) Villain zone; HP 40/40, pts 5/5; hand 4 (rule: 4), deck 3, hand + deck 7 of 7
-  [PASS] Player_Fighter   at (1,1) hero zone; HP 30/30, pts 3/3; hand 2 (rule: 2), deck 4, hand + deck 6 of 6
-  [PASS] first player Player_Monk rolled the highest d20 (14); order Player_Monk -> Player_Wizard -> Player_Cleric -> Player_Warlock -> Player_Fighter
+  [PASS] first player Player_Fighter rolled the highest d20 (16); order Player_Fighter -> Player_Monk -> Player_Wizard -> Player_Cleric -> Player_Warlock
   [PASS] play goes clockwise around the seats from the first player
 
 == Full Game (Rule Sheet Setup), seed 3 ==
@@ -208,12 +208,12 @@ Environment pieces rolled: 5
   Tree           (5,2)                            placed by Player_Warlock (Tree)
   Building/roof  (4,2)                            placed by Player_Fighter (Building)
   Big rock       (8,5)                            placed by Player_Monk (Big Rock)
-  River          (0,11) (1,11) (2,11) (3,11) (4,11) placed by Player_Wizard (River)
-  Bridge         (2,11)                           placed by Player_Cleric ((bridge for the river))
+  River          (0,3) (1,3) (2,3) (3,3) (4,3) (5,3) (6,3) (7,3) (8,3) (9,3) placed by Player_Wizard (River)
+  Bridge         (8,3)                            placed by Player_Cleric ((bridge for the river))
+  Player_Wizard    (5,1)    HP 18/18  points 3/3  hand (2): Surge, Lightning Strike  deck 5
   Player_Cleric    (7,1)    HP 24/24  points 3/3  hand (2): Haste, Heal  deck 6
   Player_Warlock   (5,13)   HP 40/40  points 5/5  hand (4): Summon, Absorb, Short Rest, Eldritch Blast  deck 3
   Player_Fighter   (1,1)    HP 30/30  points 3/3  hand (2): Rage, Bow Shot  deck 4
   Player_Monk      (3,1)    HP 24/24  points 4/4  hand (2): Swap, Palm Strike  deck 5
-  Player_Wizard    (5,1)    HP 18/18  points 3/3  hand (2): Surge, Lightning Strike  deck 5
-First player: Player_Cleric. Order: Player_Cleric -> Player_Warlock -> Player_Fighter -> Player_Monk -> Player_Wizard
+First player: Player_Wizard. Order: Player_Wizard -> Player_Cleric -> Player_Warlock -> Player_Fighter -> Player_Monk
 

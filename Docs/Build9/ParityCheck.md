@@ -44,7 +44,7 @@ The Fighter's HP should read 30, the value on the BalanceConfig asset. If the bu
 | 2.1 | Lay out the board, 2-row start zones | 10 x 15, rows 0-1 and 13-14 | | |
 | 2.2 | One player rolls 1d6 | 1d6 (seat 1 rolls) | | |
 | 2.3 | Everyone rolls 1d20, highest places first, clockwise, reroll ties | Same | | |
-| 2.4 | Draw environment card, place the piece; no start zone; path stays open; river → next player places a bridge, or move the river | Same rules, **squares chosen at random among the legal ones** (judgement → rule); river is 5 squares in a row | | |
+| 2.4 | Draw environment card, place the piece; no start zone; path stays open; river → next player places a bridge, or move the river | Same rules, **squares chosen at random among the legal ones** (judgement → rule); river is 10 squares in a row (the full board width) | | |
 | 2.5 | Pieces block movement and attacks | Every piece blocks both (trees too, **fixed this week**) | | |
 | 3.1 | Heroes choose a starting edge | **Always the row-0 edge** (judgement → rule) | | |
 | 3.2 | Each player places their figure anywhere in their zone | **Heroes spread along the front row; the Villain in the middle of its front row** (judgement → rule) | | |
@@ -62,7 +62,7 @@ Fixed this week:
 
 Still different (listed, not fixed):
 - **Judgement steps** (1.2 which cards to keep, 2.4 where a piece goes and which square gets the bridge, 3.1 which edge, 3.2 which square). The code follows a fixed rule. With the same seed, the table has to copy the build's choice to reach the same position. Copying is easy, since the log names every square.
-- **The river's shape.** The paper river is a curved strip. The build lays a straight 5-square river along one row. [TEAM: measure the paper river.]
+- **The river's shape.** The paper river is a curved strip. The build lays a straight 10-square river along one row, spanning the full width of the board.
 - **Environment card faces.** The build assumes 2 Building, 2 Big Rock, 2 Tree, 2 River. [TEAM: check against the 8 cards.]
 - **The headless rules engine** (`TurnStateMachine.NewGame`, Builds 4 and 7) still rolls one d20 per team for piece placement, as the older rulesheet said. The GamePlay build follows the finished rule sheet (one d20 per player). The engine is a test harness, and the starting position players see comes from GamePlay.
 - **Bridges beyond the roll.** "This can go over the rolled number of pieces": the build places the bridge without counting it toward the d6. The rule sheet doesn't say whether the bridge uses up the next player's placing turn. The build says it does.

@@ -32,7 +32,7 @@ MonoBehaviour:
   - tableName: River
     terrain: 1
     count: 2
-    squares: 5
+    squares: 10
   environmentDeck:
   - cardName: Building
     piece: 4

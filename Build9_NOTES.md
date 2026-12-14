@@ -38,7 +38,7 @@ The rule sheet says "Heroes draw 4 cards, keep 2, and shuffle the other 2 back".
 - **Steal and Ribbit were not in the digital hands.** The Villain held 6 of 7 cards and the Wizard 6 of 7. The engine already played both. GamePlay now does too.
 - **Turn order was the scene's order**, so the Fighter always went first. Now everyone rolls d20, the highest goes first, and play goes clockwise (step 4).
 - **The manifest's "7 action cards each" is an average.** The decks are 6, 7, 7 and 8, which total 28 = 4 x 7. The total of 49 cards matches.
-- **The river is a curved strip on the table.** The code needs a length. It uses 5 squares in a straight line, which is marked for the team to measure.
+- **The river is a curved strip on the table.** The code needs a length. It uses 10 squares in a straight line, so the river spans the full width of the board and the bridge is the only way across.
 - **Only the count of the environment cards is in the manifest**, not what each one says. The asset assumes 2 Building, 2 Big Rock, 2 Tree, 2 River, which is marked for the team to check.
 
 ## Also fixed while working the checklist
