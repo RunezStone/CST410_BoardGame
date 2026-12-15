@@ -1,0 +1,524 @@
+PADLET POSTS: Backlog section, in this order. Colour labels: MUST, SHOULD, COULD, WON'T.
+TITLE is the post title. Everything under it is the post body.
+
+======================================================================
+TITLE: AVAILABILITY, SPRINT 1
+Ysabelle Trinidad: 10 h
+Jorge Salazar: 10 h
+Gabriel Veltri: 10 h
+Jacob Napoles: 10 h
+Raw 40 h, less 40% = 24 usable h, at 2.0 h per point = 12 points
+
+======================================================================
+TITLE: (3) T-01 Two turns in a row, no editor
+LABEL: MUST
+
+As a player, I can end my turn and have the next character start from the board I left, so that the game runs without anyone resetting it.
+Epic: Main play | Owner: Ysabelle Trinidad | Sprint 1
+
+Done when:
+- From Start Screen > Full Game, two turns in a row finish with no GameObject selected and no Inspector value edited.
+- Turn 2 starts with the same HP, action points and figure squares that turn 1 ended with.
+- Turn 2 belongs to the next character in the rolled turn order.
+- An illegal move tried in each turn shows the red REFUSED banner and changes no HP, points or squares.
+- A text file in the repository lists the state at the end of turn 1 and the start of turn 2.
+
+Touches: GameManager.GameLoop, PlayerManager.PlayerTurn. NEW: TwoTurnRunner, modelled on ColdStartRunner (which stops at the first turn today)
+Evidence: Sprint 1 build target. The Build 9 cold start check ends when turn 1 opens, so no recorded run shows turn 2 yet.
+Branch: s1/T-01-two-turns
+
+======================================================================
+TITLE: (3) T-02 HP, points and actions on screen
+LABEL: MUST
+
+As a player, I can see my HP, action points and actions left during my turn, so that I know what I can still pay for.
+Epic: Main play | Owner: Gabriel Veltri | Sprint 1
+
+Done when:
+- The HUD shows HP, action points and actions left for the character whose turn it is.
+- Playing a card with a cost of 1 lowers the action point number on screen by 1.
+- The health bar over a figure shortens when that figure takes damage.
+- Each character card shows its own class name and stats; no card reads "000" or "+00".
+- The numbers match the BalanceConfig asset at the start of the game.
+
+Touches: UIManager (empty script today), the CharacterCard and _HealthBar objects in GamePlay.unity, PlayerData.DiplayCurrPlayerDataUI (empty)
+Evidence: Session 1, Rotation 1, minute 4 (Oct 27): testers had nowhere on the board to track damage. Session 2 exit surveys (Nov 5): 2 of 3 found action points hard to keep track of.
+Branch: s1/T-02-hud-trackers
+
+======================================================================
+TITLE: (2) T-03 End Turn waits for the dice
+LABEL: MUST
+
+As a player, I can trust that my attack finishes before the next turn opens, so that damage never lands in somebody else's turn.
+Epic: Main play | Owner: Jacob Napoles | Sprint 1
+
+Done when:
+- End Turn is greyed out from the moment dice are thrown until the result is applied.
+- Pressing End Turn while dice are moving does not change whose turn it is.
+- A second card cannot be played while dice are moving.
+- End Turn is clickable again after the damage line appears on the message board.
+
+Touches: DiceScript.IsBusy, PlayerManager.EndTurn, ActionCard.Play
+Evidence: Cold start code trace: PlayerManager.EndTurn never checks whether dice are still rolling.
+Branch: s1/T-03-dice-lock
+
+======================================================================
+TITLE: (2) T-04 Player aid and buttons use one set of words
+LABEL: MUST
+
+As a first-time player, I can find every button's name on the player aid, so that I know what my choices are.
+Epic: Main play | Owner: Jorge Salazar | Sprint 1
+
+Done when:
+- Every action button in GamePlay has a label that also appears on the player aid (H key).
+- The aid says a downed Hero stands up on 10 or higher (R-36). Today it says over 10.
+- The aid says a half hit can round down to 0 (R-32). Today it says never 0.
+- The aid says trees block moves and attacks (step 2.5). Today it says bushes block moves only.
+- The aid states that moving costs no action points.
+
+Touches: PlayerAid.asset, the "Use Deck" and "EndTurn" labels in GamePlay.unity, HelpDownedAllyButton
+Evidence: Session 2, Rotation 1, minute 8:30 (Nov 5): testers asked how action points work and what happens in each phase. Rotation 2, minute 4:30: testers spent action points on movement.
+Branch: s1/T-04-aid-names
+
+======================================================================
+TITLE: (1) T-05 Hide empty hand slots
+LABEL: MUST
+
+As a player, I can see only the cards I hold, so that I never click a card that does not exist.
+Epic: Main play | Owner: Jorge Salazar | Sprint 1
+
+Done when:
+- A 2-card hand shows 2 cards and no third slot.
+- The text "<Action Card Name>" never appears in the Game view.
+- A card that Steal took is gone from the Hero's hand the next time that hand opens.
+
+Touches: CardUIManager.UpdateDisplay (hides empty slots for minions only)
+Evidence: Cold start code trace: Heroes open with 2 cards and the panel has 3 slots, so slot 3 keeps its template text.
+Branch: s1/T-05-empty-slots
+
+======================================================================
+TITLE: (1) T-06 Space bar stops throwing dice
+LABEL: SHOULD
+
+As a player, I can fly the camera up with Space, so that I can look at the board without rolling by accident.
+Epic: Main play | Owner: Jacob Napoles | Sprint 1
+
+Done when:
+- Pressing Space in GamePlay throws no dice.
+- Pressing Space posts no "Dice:" line on the message board.
+- Space still moves the camera up.
+
+Touches: SpaceButtonRoll.Update, CameraMovement.Update
+Evidence: Cold start code trace: both scripts listen for Space in GamePlay.unity.
+Branch: s1/T-06-space-key
+
+======================================================================
+TITLE: CUT LINE: 12 POINTS COMMITTED, SPRINT 1, DECEMBER 12, 2026
+
+======================================================================
+TITLE: (3) T-07 End screen with the result
+LABEL: SHOULD
+
+As a player, I can read who won and why when the game ends, so that the table agrees it is over.
+Epic: End screen | Owner: Jacob Napoles | Sprint 2
+
+Done when:
+- When the Villain reaches 0 HP, a full-screen panel says "The Heroes win!" and gives the reason.
+- When all four Heroes are downed at once, the panel says "The Villain wins!" and gives the reason.
+- The panel lists every character's final HP and the number of rounds played.
+- Play Again starts the same scenario from setup; Main Menu loads the Start Screen.
+
+Touches: GameUIManager.ShowGameOver (changes one line of text today), GameManager.ResultText. NEW: EndScreen panel
+Evidence: Invisible work: the end-of-game check runs, but a player has no way out of a finished game.
+
+======================================================================
+TITLE: (3) T-08 Heroes choose which 2 cards to keep
+LABEL: SHOULD
+
+As a Hero player, I can look at my 4 opening cards and keep 2, so that my hand is my decision.
+Epic: Setup | Owner: Ysabelle Trinidad | Sprint 2
+
+Done when:
+- Each Hero sees 4 card faces during setup step 1.2.
+- Confirm is disabled unless exactly 2 cards are selected.
+- The 2 selected cards are in the hand on turn 1.
+- The other 2 are in the deck, and hand plus deck equals the full deck.
+
+Touches: CardInventory.KeepAndShuffleBack (keeps the 2 cheapest today), SetupProcedure.Step1_2_HeroesDrawFourKeepTwo. NEW: OpeningHandPicker
+Evidence: Build 9 parity check: keep 2 is a choice at the table and a fixed rule in the code.
+
+======================================================================
+TITLE: (2) T-09 Minion turns say what to do
+LABEL: SHOULD
+
+As the Villain player, I can see which minion is acting and what it may still do, so that I can run several minions without losing track.
+Epic: Main play | Owner: Jorge Salazar | Sprint 2
+
+Done when:
+- The turn display names the active minion and its place, such as "Minion 2 of 3".
+- The active minion is outlined on the board; the others are not.
+- The panel shows "Move up to 5" and "Bite", and each is crossed off when used.
+- After the last minion ends, play passes to the next character in turn order.
+
+Touches: MinionManager.RunMinionTurns, Minion Canvas, QuickOutline Outline component
+Evidence: Session 2, Rotation 1, minutes 3:30 to 6:40 (Nov 5): testers could not move the wolves. The villain's turn was the longest turn in both rotations.
+
+======================================================================
+TITLE: (2) T-10 Attack result readout
+LABEL: SHOULD
+
+As a player, I can see my roll compared with the target's Defense, so that I know why a hit was full or half.
+Epic: Main play | Owner: Ysabelle Trinidad | Sprint 2
+
+Done when:
+- Each attack shows the d20, the attack bonus, the total and the target's Defense in one panel.
+- The panel says FULL HIT or HALF HIT and the damage dealt.
+- An area card shows one result line per target.
+- The panel stays up at least 2 seconds or until clicked.
+
+Touches: ActionCard.IsFullHit, ActionCard.ApplyDamage (message board only today). NEW: AttackReadout
+Evidence: Session 2, Rotation 1, minutes 3:30 to 30:11 (Nov 5): testers moved and attacked without making attack rolls.
+
+======================================================================
+TITLE: (1) T-11 Turn order strip
+LABEL: SHOULD
+
+As a player, I can see who goes next, so that I can plan while I wait.
+Epic: Main play | Owner: Gabriel Veltri | Sprint 2
+
+Done when:
+- All 5 characters are listed in the order rolled in setup step 4.
+- The current character is marked, and the mark moves when End Turn is pressed.
+- A downed Hero is shown as downed.
+
+Touches: GameManager.players, GameUIManager.ChangePlayerTurnDisplay. NEW: TurnOrderStrip
+Evidence: Session 1, Rotation 2, minute 2 (Oct 27): testers asked who rolls first.
+
+======================================================================
+TITLE: (1) T-12 Class names over the figures
+LABEL: SHOULD
+
+As a player, I can read each figure's class on the board, so that I target the character I mean to.
+Epic: Main play | Owner: Gabriel Veltri | Sprint 2
+
+Done when:
+- Fighter, Monk, Wizard, Cleric and Villain each show their class name above the figure.
+- The name faces the camera from every camera angle.
+- Each minion shows its number.
+
+Touches: The WorldUI object under each Player_ object in GamePlay.unity, Minion.prefab
+Evidence: Session 2, Rotation 2, minute 2:00 (Nov 5): nobody could identify the Cleric. Session 1, Rotation 1, minute 1 (Oct 27): a tester could not tell the Cleric from the Monk.
+
+======================================================================
+TITLE: (5) T-13 Character figures
+LABEL: SHOULD
+
+As a player, I can recognise my character by its shape, so that I find my figure without reading a label.
+Epic: Main play | Owner: Gabriel Veltri | Sprint 3
+
+Done when:
+- No player figure in GamePlay is a Unity capsule.
+- The Bunny Warrior, Chameleon Monk, Frog Wizard, Cat Cleric and Villain each use a different model or sprite.
+- A downed figure looks different from a standing one and still fills its square.
+- Clicking a figure still selects the square it stands on.
+- The source of each figure is listed in Docs/CREDITS.md.
+
+Touches: Player_ objects in GamePlay.unity (capsule meshes today), PlayerManager.GetClickedSpace. NEW: figure prefabs
+Evidence: Session 2, Rotation 2, minute 2:00 (Nov 5): figures were not recognised. Changelog entry 8 is still open.
+
+======================================================================
+TITLE: (3) T-14 One palette and one font
+LABEL: SHOULD
+
+As a player, I can see one set of colours and one font on every screen, so that the screens read as one game.
+Epic: Main menu | Owner: Jacob Napoles | Sprint 3
+
+Done when:
+- A Palette asset holds exactly 5 colours, one per role.
+- The Start Screen, Scenario Select and GamePlay HUD take their colours from that asset.
+- All three screens use the same TextMeshPro font family.
+- Card rules text can be read at 1280 x 720.
+
+Touches: Start Screen.unity, ScenarioSelectMenu, GamePlay.unity, the Evershore font on the art/palette branch. NEW: Palette.asset
+Evidence: Sprint 3 art pass. The art/palette branch has the font files and no Palette asset.
+
+======================================================================
+TITLE: (2) T-15 Card zoom with a glossary
+LABEL: SHOULD
+
+As a player new to these games, I can open one card large with its terms explained, so that I can use it without asking anyone.
+Epic: Card zoom | Owner: Jorge Salazar | Sprint 3
+
+Done when:
+- Right-clicking a card in the hand opens it at full size with its cost, range and effect.
+- Each rules term on that card (adjacent, range, line, push) has a one-line meaning beside it.
+- A Close button and Escape both dismiss the zoom.
+- Opening and closing the zoom spends no action and no points.
+
+Touches: CardDisplay, CardView.prefab, CardGallery.Unzoom (zoom exists in the gallery scene only). NEW: CardZoom panel
+Evidence: Session 1, Rotation 2, minute 10 (Oct 27): "The average person will not know what half of these things mean."
+
+======================================================================
+TITLE: (2) T-16 Figures walk to their square
+LABEL: SHOULD
+
+As a player, I can watch a figure travel to its new square, so that I see what changed on the board.
+Epic: Main play | Owner: Ysabelle Trinidad | Sprint 3
+
+Done when:
+- A move shows the figure passing through the squares on its path.
+- A pushed figure slides in the direction of the push.
+- End Turn cannot be pressed until the figure arrives.
+- The figure ends on the same square the rules code reports.
+
+Touches: Space.PlaceObject (sets the position in one frame today), PlayerManager.MoveTo
+Evidence: Build trace: every move is instant.
+
+======================================================================
+TITLE: (3) T-17 Standalone Windows build
+LABEL: SHOULD
+
+As a tester, I can start Convergence from an .exe, so that I can play on a computer without Unity.
+Epic: Main menu | Owner: Ysabelle Trinidad | Sprint 4
+
+Done when:
+- The .exe opens on the Start Screen.
+- A Full Game played in the .exe reaches a win or a loss.
+- The player log has no exceptions after that game.
+- The build opens on a computer that does not have the project.
+
+Touches: EditorBuildSettings.asset, Assets/Settings/Build Profiles/Windows.asset
+Evidence: Build trace: every check so far ran inside the editor.
+
+======================================================================
+TITLE: (3) T-18 Choose who plays which Hero
+LABEL: SHOULD
+
+As a group of 2 to 5 players, we can assign the Heroes before the game, so that everyone knows which turns are theirs.
+Epic: Setup | Owner: Jacob Napoles | Sprint 4
+
+Done when:
+- The screen offers 2, 3, 4 and 5 players.
+- Exactly 1 player has the Villain, and all 4 Heroes are assigned before Play is enabled.
+- The turn display shows the player's name beside the character's name.
+- Back returns to Scenario Select with nothing started.
+
+Touches: CharacterSelect.unity and SelectionManager (built, but not in the build list and not connected to GamePlay), rule R-01
+Evidence: Session 2, Rotation 2 notes (Nov 5): it should be stated that people can choose their roles.
+
+======================================================================
+TITLE: (3) T-19 Outside playtest of the digital game
+LABEL: SHOULD
+
+As a tester from another team, I can finish a full game from the .exe with no help, so that the team learns what still stops a new player.
+Epic: End screen | Owner: Jorge Salazar | Sprint 4
+
+Done when:
+- At least 2 testers from outside the team play one Full Game to the end screen.
+- The designers do not speak or touch the mouse during the game.
+- Every pause over 2 seconds is logged with its time, screen and what the tester expected.
+- The log records who won and the round, so changes B8-1 and B8-2 have a result.
+- The log is committed under Docs.
+
+Touches: CHANGELOG.md entries B8-1 and B8-2. NEW: playtest log under Docs
+Evidence: CHANGELOG.md: no outside playtest has been run with B8-1 (minion limit) or B8-2 (action point each round).
+
+======================================================================
+TITLE: (1) T-20 Quit and Options work
+LABEL: SHOULD
+
+As a player, I can leave the game from the Start Screen, so that every button I see does something.
+Epic: Main menu | Owner: Jacob Napoles | Sprint 4
+
+Done when:
+- Quit closes the standalone build.
+- Options opens a panel with a volume slider and a Back button, or the Options button is removed.
+- No button on the Start Screen does nothing when clicked.
+
+Touches: Start Screen.unity (only Start has an OnClick), ChangeScenes
+Evidence: Build trace: Quit and Options have no OnClick event.
+
+======================================================================
+TITLE: (1) T-21 Credits and image sources
+LABEL: SHOULD
+
+As a grader or player, I can read where every outside asset came from, so that the team's own work is separate from borrowed work.
+Epic: Main menu | Owner: Gabriel Veltri | Sprint 4
+
+Done when:
+- Every file in Assets/Jacob/Images has a source in Docs/CREDITS.md or has been replaced.
+- A Credits panel opens from the Start Screen and lists the team and every outside asset.
+- The panel has a Back button.
+
+Touches: Docs/CREDITS.md, Assets/Jacob/Images, Start Screen.unity
+Evidence: Build 9 notes: several images in Assets/Jacob/Images have no recorded source.
+
+======================================================================
+TITLE: (1) T-22 Choose the card to return at 5+
+LABEL: SHOULD
+
+As a player over the hand limit, I can pick which card goes back, so that I keep the card I planned around.
+Epic: Main play | Owner: Ysabelle Trinidad | Sprint 4
+
+Done when:
+- A player holding 6 cards at the end of a round is asked to pick 1.
+- The picked card goes to the bottom of that character's deck.
+- Play does not continue until the hand is 5 cards.
+- The prompt says that the other cards stay in hand between rounds.
+
+Touches: CardInventory.Draw (returns the newest card today), GameManager.EndOfRound
+Evidence: Session 2 exit survey (Nov 5): 1 of 3 said the rules do not say that action cards stay with you between rounds.
+
+======================================================================
+TITLE: (2) T-23 Pass-the-mouse screen
+LABEL: COULD
+
+As a player sharing one screen, I can hide my hand until I am in the seat, so that the other side does not see my cards.
+Epic: Main play | Owner: Jorge Salazar | Sprint 2
+
+Done when:
+- After End Turn, a panel covers the screen and names the next character.
+- No card face is visible until Ready is clicked.
+- The panel does not appear between two minions.
+
+Touches: GameManager.GameLoop, PlayerManager.DisplayPlayerUI. NEW: HandoverPanel
+Evidence: Build trace: the next character's controls open the moment End Turn is pressed.
+
+======================================================================
+TITLE: (3) T-24 Environment piece art
+LABEL: COULD
+
+As a player, I can tell a building, rock, tree, river and bridge apart by looking, so that I know what blocks my path.
+Epic: Main play | Owner: Gabriel Veltri | Sprint 3
+
+Done when:
+- Buildings, rocks, trees, rivers and bridges use 5 different models.
+- No environment piece is a plain cube or sphere.
+- Clicking a square that has a piece on it still selects that square.
+- The source of each model is in Docs/CREDITS.md.
+
+Touches: TileManager.MakeProp (cubes and spheres today)
+Evidence: Build trace: rocks and trees are both coloured spheres.
+
+======================================================================
+TITLE: (2) T-25 Sound for dice, hits and turns
+LABEL: COULD
+
+As a player, I can hear a roll, a hit and a turn change, so that I notice them while looking elsewhere.
+Epic: Main play | Owner: Jorge Salazar | Sprint 3
+
+Done when:
+- A dice throw plays a sound.
+- A full hit and a half hit play two different sounds.
+- A new turn plays a sound.
+- The source of each clip is in Docs/CREDITS.md.
+
+Touches: DiceScript.Throw, ActionCard.ApplyDamage, Assets/Audio (no clips today). NEW: SoundPlayer
+Evidence: Build trace: the project has no AudioSource in any team script.
+
+======================================================================
+TITLE: (3) T-26 Players place their own figures
+LABEL: COULD
+
+As a player, I can choose my starting square inside my zone, so that my opening position is my own plan.
+Epic: Setup | Owner: Gabriel Veltri | Sprint 4
+
+Done when:
+- Each player clicks one empty square in their own start zone.
+- A click outside the zone or on a taken square is refused and names rule R-06.
+- Turn order is not rolled until all 5 figures are placed.
+
+Touches: SetupProcedure.Step3_2_PlaceFiguresInStartZones (fixed squares today), rule R-06
+Evidence: Session 1, Rotation 1, minute 1 (Oct 27): testers placed their characters on the board themselves.
+
+======================================================================
+TITLE: (2) T-27 One terrain roll per side
+LABEL: COULD
+
+As a group, we can place terrain with one roll per side, so that the first turn comes sooner.
+Epic: Setup | Owner: Jorge Salazar | Sprint 4
+
+Done when:
+- Setup step 2.3 rolls 2 d20s, one for the Heroes and one for the Villain.
+- The sides take turns placing pieces until the d6 count is reached.
+- The rulesheet and the setup log describe the same steps.
+
+Touches: SetupProcedure.Step2_3_RollD20ForWhoPlacesFirst, Step2_4_DrawCardsAndPlacePieces
+Evidence: Session 2 exit surveys (Nov 5): 2 of 3 testers called setup slow. Changelog entry 12 is still open.
+
+======================================================================
+TITLE: (3) T-28 Refusals and Help drawn in the game UI
+LABEL: COULD
+
+As a player, I can see refusals and the Help action in the same style as the cards, so that I read them as part of the game.
+Epic: Main play | Owner: Jacob Napoles | Sprint 4
+
+Done when:
+- RuleRefusals and HelpDownedAllyButton contain no OnGUI method.
+- The refusal banner still shows the rule ID, the reason and the rulesheet section.
+- The Help button is visible only on a Hero's turn.
+- Both fit on screen at 1280 x 720 and 1920 x 1080.
+
+Touches: RuleRefusals.OnGUI, HelpDownedAllyButton.OnGUI
+Evidence: Build trace: both are drawn with Unity's debug GUI.
+
+======================================================================
+TITLE: (1) W-01 Villain starts with more cards
+LABEL: WON'T
+
+As the Villain player, I can open with more cards than the Heroes, so that I feel powerful from the first turn.
+Epic: Setup | Owner: Jorge Salazar | Won't as of December 12, 2026; could return in Sprint 4
+
+Done when:
+- The Villain's opening hand has 1 more card than it has today.
+- The number is read from the BalanceConfig asset.
+- The change has an entry in CHANGELOG.md.
+
+Touches: BalanceConfig.asset, SetupProcedure.Step1_3_VillainTakesMustHaveThenDrawsThree
+Evidence: Session 2 exit survey (Nov 5): 1 of 3 asked for it; another tester already found the Villain balanced. Wait for the T-19 result.
+
+======================================================================
+TITLE: (8) W-02 Computer-played Villain
+LABEL: WON'T
+
+As a group of Heroes, we can play against a Villain run by the game, so that nobody has to take that side.
+Epic: Main play | Owner: Ysabelle Trinidad | Won't as of December 12, 2026; could return in Sprint 4
+
+Done when:
+- The Villain takes a full turn with no mouse input.
+- Every action it takes is on the legal move list.
+- Its minions move and Bite with no mouse input.
+
+Touches: PlaceholderPolicy and LegalMoves (rules engine only; not connected to GamePlay)
+Evidence: An 8, so it must be split before it can cross the line. The game is designed for a person as the Villain.
+
+======================================================================
+TITLE: (8) W-03 Online multiplayer
+LABEL: WON'T
+
+As players in different places, we can join one game, so that we do not need to share a computer.
+Epic: Setup | Owner: Jacob Napoles | Won't as of December 12, 2026; could return in Sprint 4
+
+Done when:
+- Two computers join the same game with a code.
+- A move on one computer shows on the other.
+- Each player sees only their own hand.
+
+Touches: NEW: nothing in the project is networked
+Evidence: An 8, so it must be split before it can cross the line. Every playtest so far was at one table.
+
+======================================================================
+TITLE: (5) W-04 Padlet scenarios (Isolated, Rescue, Stranded)
+LABEL: WON'T
+
+As a returning player, I can pick a scenario with a goal other than defeating the other side, so that a second game plays differently.
+Epic: Setup | Owner: Gabriel Veltri | Won't as of December 12, 2026; could return in Sprint 4
+
+Done when:
+- Each of the three scenarios is listed on Scenario Select.
+- Each one ends on its own win condition.
+- Each one shows its round limit during play.
+
+Touches: ScenarioConfig assets, GameManager.HeroesWin
+Evidence: Index Cards Padlet, Scenarios section (Oct 13). The build already has 5 scenarios, and one finished game comes first.
+
